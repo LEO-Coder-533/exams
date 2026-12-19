@@ -273,7 +273,7 @@
   }
 
   function markSeenOnView(list) {
-    var cards = list.querySelectorAll("[data-started]");
+    var cards = list.querySelectorAll("[data-attempt]");
     if (!("IntersectionObserver" in window)) return;
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -695,7 +695,9 @@
       body.appendChild(status);
 
       card.appendChild(body);
-      card.setAttribute("data-attempt", attempt.id || attempt.startedAt);
+      if (ready && !attempt.seenAt) {
+        card.setAttribute("data-attempt", attempt.id || attempt.startedAt);
+      }
       item.appendChild(card);
       list.appendChild(item);
     });
