@@ -15,6 +15,7 @@
   var gateForm = document.getElementById("gate-form");
   var gateName = document.getElementById("gate-name");
   var gateNote = document.getElementById("gate-note");
+  var noticeEl = document.getElementById("notice");
 
   var CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   var EXAM_FORMS = { one: "امتحان واحد", two: "امتحانين", few: "امتحانات", many: "امتحان" };
@@ -61,6 +62,7 @@
     });
 
     var cleanExams = [];
+    var seenIds = [];
     exams.forEach(function (exam) {
       if (!exam || typeof exam !== "object") return;
       var subject = String(exam.subject || "").trim();
@@ -74,8 +76,12 @@
       if (!/^https:\/\//i.test(url)) return;
       if (!isFinite(count) || count < 0) return;
 
+      var examId = String(exam.id || subject + "-" + cleanExams.length).trim();
+      if (seenIds.indexOf(examId) !== -1) return;
+      seenIds.push(examId);
+
       cleanExams.push({
-        id: String(exam.id || subject + "-" + cleanExams.length).trim(),
+        id: examId,
         subject: subject,
         title: title,
         type: type,
@@ -97,11 +103,8 @@
     return data.exams.filter(function (exam) { return exam.subject === subjectId; });
   }
 
-  if (!data.subjects.length || !data.exams.length) {
-    screenEl.appendChild(el("p", "empty", "مفيش امتحانات متسجلة لحد دلوقتي."));
-  } else {
-    countEl.textContent = plural(data.exams.length, EXAM_FORMS) + " جاهز";
-  }
+  if (data.exams.length) countEl.textContent = plural(data.exams.length, EXAM_FORMS) + " جاهز";
+  else countEl.textContent = "مفيش امتحانات لسه";
   footEl.textContent = "أي امتحان جديد بيتضاف هنا أوتوماتيك";
 
   /* ---------- identity ---------- */
@@ -150,6 +153,10 @@
     if (!stored) {
       gateNote.hidden = false;
       gateNote.textContent = "المتصفح منع الحفظ، اسمك هيفضل في الصفحة دي بس. لو قفلت الموقع هيتسأل تاني.";
+      noticeEl.hidden = false;
+      noticeEl.textContent = "اسمك متحفظش على الجهاز ده، فهيتسأل تاني لما تفتح الموقع. نتيجة أي امتحان بتحله بتتبعت باسمك برضه.";
+    } else {
+      noticeEl.hidden = true;
     }
     return stored;
   }
@@ -238,6 +245,7 @@
       var target = new URL(exam.url, location.href);
       if (target.origin === location.origin) {
         target.searchParams.set("student", identity.studentId);
+        target.searchParams.set("exam", exam.id);
         return target.toString();
       }
     } catch (e) {}
@@ -281,6 +289,12 @@
     document.body.dataset.screen = "home";
     ledeEl.hidden = false;
     screenEl.innerHTML = "";
+
+    if (!data.subjects.length) {
+      screenEl.appendChild(el("p", "empty", "مفيش امتحانات متسجلة لحد دلوقتي."));
+      document.title = SITE_NAME + " · تالتة إعدادي";
+      return;
+    }
 
     var list = el("nav", "tiles");
     list.setAttribute("aria-label", "المواد");
@@ -358,7 +372,7 @@
   }
 
   function focusHeading() {
-    var heading = screenEl.querySelector("h1, .tile-name");
+    var heading = screenEl.querySelector("a.tile, h1");
     if (!heading) return;
     heading.setAttribute("tabindex", "-1");
     try { heading.focus({ preventScroll: true }); } catch (e) { heading.focus(); }
