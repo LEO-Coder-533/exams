@@ -329,6 +329,13 @@
     });
 
     screenEl.appendChild(list);
+
+    if (!data.exams.length) {
+      screenEl.appendChild(
+        el("p", "empty", "الامتحانات لسه بتتجهز. أول ما نعمل امتحان هيظهر هنا في مادته على طول.")
+      );
+    }
+
     document.title = SITE_NAME + " · تالتة إعدادي";
   }
 
