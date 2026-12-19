@@ -18,7 +18,10 @@ window.EXAM_DATA = {
   ],
 
   exams: [
-    { id: "english-u4", subject: "english", title: "الوحدة الرابعة", type: "اختياري", count: 88, url: "https://files.instinct.com/fjxo9wzqis5f" },
-    { id: "science-equations", subject: "science", title: "معادلات الكيمياء والتكافؤات", type: "تكملة", count: 18, countWord: "معادلة", url: "https://leo-coder-533.github.io/science-equations-worksheet/" }
+    /* مثال لامتحان جديد — شيل علامة // من السطرين اللي تحت وغيّر البيانات:
+
+    { id: "science-u1", subject: "science", title: "الوحدة الأولى", type: "اختياري", count: 30, url: "https://leo-coder-533.github.io/example/" }
+
+    */
   ]
 };
