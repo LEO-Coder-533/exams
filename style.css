@@ -396,6 +396,19 @@ body[data-screen="subject"] .hero-row { display: none; }
   stroke-linejoin: round;
 }
 
+.notice {
+  margin: 0 0 18px;
+  padding: 12px 14px;
+  border: 1px solid #f0c9a8;
+  border-radius: 14px;
+  background: #fdf3e8;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #8a4b12;
+}
+
+.notice[hidden] { display: none; }
+
 .empty {
   margin: 28px 4px;
   padding: 22px 18px;
