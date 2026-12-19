@@ -1,0 +1,6 @@
+<!doctype html><html><head><meta charset="utf-8"><title>seed</title></head><body>
+<script>
+try { localStorage.setItem("exams.identity", JSON.stringify({name:"علي محمد", studentId:"stdemo1234", savedAt:new Date().toISOString()})); } catch(e){}
+var to = new URLSearchParams(location.search).get("to") || "";
+location.replace("index.html" + to);
+</script></body></html>
