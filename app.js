@@ -384,9 +384,16 @@
     if (parts[0] === "s" && parts[1] && subjectsById[parts[1]]) renderSubject(parts[1]);
     else renderHome();
     window.scrollTo(0, 0);
+  }
+
+  var firstRoute = true;
+
+  function handleRoute() {
+    route();
+    if (firstRoute) { firstRoute = false; return; }
     focusHeading();
   }
 
-  window.addEventListener("hashchange", route);
+  window.addEventListener("hashchange", handleRoute);
   route();
 })();
