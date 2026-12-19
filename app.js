@@ -2,7 +2,10 @@
   "use strict";
 
   var IDENTITY_KEY = "exams.identity";
+  var ATTEMPTS_KEY = "exams.attempts";
   var MAX_NAME = 40;
+  var GRADING_HOUR = 21;
+  var GRADING_TEXT = "سيتم التصحيح على الساعة التاسعة مساءً";
   var SITE_NAME = "امتحاناتي";
 
   var pageEl = document.getElementById("page");
@@ -16,8 +19,11 @@
   var gateName = document.getElementById("gate-name");
   var gateNote = document.getElementById("gate-note");
   var noticeEl = document.getElementById("notice");
+  var sheetEl = document.getElementById("sheet");
+  var sheetBody = document.getElementById("sheet-body");
 
   var CHEVRON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  var BOX_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h16v10a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9Z"/><path d="M3 5h18v4H3z"/><path d="M10 13h4"/></svg>';
   var EXAM_FORMS = { one: "امتحان واحد", two: "امتحانين", few: "امتحانات", many: "امتحان" };
 
   /* ---------- helpers ---------- */
@@ -36,6 +42,17 @@
     if (n === 2) return forms.two;
     if (n >= 3 && n <= 10) return ar(n) + " " + forms.few;
     return ar(n) + " " + forms.many;
+  }
+
+  function dayLabel(iso) {
+    var d = new Date(iso);
+    var today = new Date();
+    var same = d.toDateString() === today.toDateString();
+    var yesterday = new Date(today.getTime() - 864e5).toDateString() === d.toDateString();
+    var time = d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
+    if (same) return "النهارده " + time;
+    if (yesterday) return "امبارح " + time;
+    return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" }) + " · " + time;
   }
 
   /* ---------- data ---------- */
@@ -95,9 +112,10 @@
   }
 
   var data = buildData(window.EXAM_DATA);
-
   var subjectsById = {};
   data.subjects.forEach(function (s) { subjectsById[s.id] = s; });
+  var examsById = {};
+  data.exams.forEach(function (e) { examsById[e.id] = e; });
 
   function examsOf(subjectId) {
     return data.exams.filter(function (exam) { return exam.subject === subjectId; });
@@ -169,6 +187,79 @@
     }
   }
 
+  /* ---------- attempts (صندوق النتايج) ---------- */
+
+  function readAttempts() {
+    try {
+      var list = JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || "[]");
+      return Array.isArray(list) ? list : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeAttempts(list) {
+    try { localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(list.slice(-60))); } catch (e) {}
+  }
+
+  function gradingDue(startedAt) {
+    var d = new Date(startedAt);
+    d.setHours(GRADING_HOUR, 0, 0, 0);
+    if (d.getTime() <= new Date(startedAt).getTime()) d.setDate(d.getDate() + 1);
+    return d.getTime();
+  }
+
+  function isReady(attempt) {
+    return Date.now() >= (attempt.dueAt || gradingDue(attempt.startedAt));
+  }
+
+  function readyUnseen() {
+    return readAttempts().filter(function (a) { return isReady(a) && !a.seenAt; });
+  }
+
+  function recordAttempt(exam) {
+    var identity = readIdentity();
+    var list = readAttempts();
+    var open = null;
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (list[i].examId === exam.id && !list[i].score) { open = list[i]; break; }
+    }
+    var now = new Date().toISOString();
+    if (open) {
+      open.startedAt = now;
+      open.dueAt = gradingDue(now);
+      open.seenAt = null;
+      open.name = identity ? identity.name : open.name;
+    } else {
+      list.push({
+        examId: exam.id,
+        subjectId: exam.subject,
+        title: exam.title,
+        subject: (subjectsById[exam.subject] || {}).name || exam.subject,
+        count: exam.count,
+        countWord: exam.countWord,
+        startedAt: now,
+        dueAt: gradingDue(now),
+        score: null,
+        total: null,
+        seenAt: null,
+        name: identity ? identity.name : ""
+      });
+    }
+    writeAttempts(list);
+    return list;
+  }
+
+  function markAllSeen() {
+    var list = readAttempts();
+    var now = new Date().toISOString();
+    var changed = false;
+    list.forEach(function (a) {
+      if (isReady(a) && !a.seenAt) { a.seenAt = now; changed = true; }
+    });
+    if (changed) writeAttempts(list);
+  }
+
   /* ---------- gate ---------- */
 
   var gateOpener = null;
@@ -235,6 +326,65 @@
   if (readIdentity()) paintWho(readIdentity());
   else openGate();
 
+  /* ---------- exam start sheet ---------- */
+
+  var pendingExam = null;
+
+  function openSheet(exam) {
+    pendingExam = exam;
+    var subject = subjectsById[exam.subject] || { name: exam.subject, color: "#334155" };
+
+    sheetBody.innerHTML = "";
+
+    var head = el("div", "sheet-head");
+    head.style.setProperty("--c", subject.color);
+    head.appendChild(el("p", "sheet-subject", subject.name));
+    var title = el("h2", "sheet-title", exam.title);
+    title.id = "sheet-title";
+    title.setAttribute("dir", "auto");
+    head.appendChild(title);
+    head.appendChild(el("p", "sheet-meta", exam.type + " · " + ar(exam.count) + " " + exam.countWord));
+    sheetBody.appendChild(head);
+
+    var note = el("div", "sheet-note");
+    note.appendChild(el("p", "sheet-line", GRADING_TEXT));
+    note.appendChild(el("p", "sheet-hint", "نتيجتك هتظهر هنا في صندوقك بعد التصحيح."));
+    sheetBody.appendChild(note);
+
+    var start = el("button", "sheet-start", "ابدأ الامتحان");
+    start.type = "button";
+    start.addEventListener("click", function () {
+      recordAttempt(exam);
+      closeSheet();
+      window.location.href = examLink(exam);
+    });
+
+    var cancel = el("button", "sheet-cancel", "بعدين");
+    cancel.type = "button";
+    cancel.addEventListener("click", closeSheet);
+
+    sheetBody.appendChild(start);
+    sheetBody.appendChild(cancel);
+
+    sheetEl.hidden = false;
+    document.body.classList.add("locked");
+    setTimeout(function () { start.focus(); }, 60);
+  }
+
+  function closeSheet() {
+    sheetEl.hidden = true;
+    document.body.classList.remove("locked");
+    pendingExam = null;
+  }
+
+  sheetEl.addEventListener("click", function (event) {
+    if (event.target === sheetEl) closeSheet();
+  });
+
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && !sheetEl.hidden) closeSheet();
+  });
+
   /* ---------- screens ---------- */
 
   function examLink(exam) {
@@ -246,10 +396,15 @@
       if (target.origin === location.origin) {
         target.searchParams.set("student", identity.studentId);
         target.searchParams.set("exam", exam.id);
-        return target.toString();
       }
     } catch (e) {}
     return href;
+  }
+
+  function readyForExam(examId) {
+    return readAttempts().some(function (a) {
+      return a.examId === examId && isReady(a) && !a.seenAt;
+    });
   }
 
   function makeCard(exam, subject, index) {
@@ -264,6 +419,10 @@
       "aria-label",
       exam.title + "، " + exam.type + "، " + ar(exam.count) + " " + exam.countWord
     );
+    a.addEventListener("click", function (event) {
+      event.preventDefault();
+      openSheet(exam);
+    });
 
     var body = el("span", "card-body");
     var title = el("span", "card-title", exam.title);
@@ -276,6 +435,10 @@
     meta.appendChild(el("span", null, ar(exam.count) + " " + exam.countWord));
     body.appendChild(meta);
 
+    if (readyForExam(exam.id)) {
+      body.appendChild(el("span", "badge", "تصحيحك جاهز"));
+    }
+
     var go = el("span", "go");
     go.innerHTML = CHEVRON;
 
@@ -283,6 +446,39 @@
     a.appendChild(go);
     item.appendChild(a);
     return item;
+  }
+
+  function boxCard() {
+    var unseen = readyUnseen().length;
+    var attempts = readAttempts();
+    var a = document.createElement("a");
+    a.className = "box-link";
+    a.href = "#/box";
+    a.setAttribute("aria-label", "صندوق نتايجك");
+
+    var icon = el("span", "box-icon");
+    icon.innerHTML = BOX_ICON;
+    a.appendChild(icon);
+
+    var body = el("span", "box-body");
+    body.appendChild(el("span", "box-title", "صندوق نتايجك"));
+    body.appendChild(
+      el(
+        "span",
+        "box-sub",
+        attempts.length
+          ? plural(attempts.length, { one: "محاولة واحدة", two: "محاولتين", few: "محاولات", many: "محاولة" })
+          : "لسه محلتش امتحان"
+      )
+    );
+    a.appendChild(body);
+
+    if (unseen) a.appendChild(el("span", "badge", "تصحيحك جاهز"));
+
+    var go = el("span", "go");
+    go.innerHTML = CHEVRON;
+    a.appendChild(go);
+    return a;
   }
 
   function renderHome() {
@@ -329,6 +525,7 @@
     });
 
     screenEl.appendChild(list);
+    screenEl.appendChild(boxCard());
 
     if (!data.exams.length) {
       screenEl.appendChild(
@@ -378,6 +575,73 @@
     document.title = SITE_NAME + " · " + subject.name;
   }
 
+  function renderBox() {
+    document.body.dataset.screen = "box";
+    ledeEl.hidden = true;
+    screenEl.innerHTML = "";
+
+    var back = el("a", "back");
+    back.href = "#/";
+    back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span>كل المواد</span>';
+
+    var head = el("div", "subject-head");
+    var title = el("h1", "subject-title", "صندوق نتايجك");
+    head.appendChild(title);
+
+    screenEl.appendChild(back);
+    screenEl.appendChild(head);
+
+    var attempts = readAttempts().slice().reverse();
+
+    if (!attempts.length) {
+      screenEl.appendChild(
+        el("p", "empty", "لسه محلتش أي امتحان. أول ما تحل امتحان، نتيجته هتظهر هنا بعد التصحيح الساعة ٩ بالليل.")
+      );
+      document.title = SITE_NAME + " · صندوق نتايجك";
+      return;
+    }
+
+    var list = el("ul", "cards");
+    attempts.forEach(function (attempt) {
+      var ready = isReady(attempt);
+      var item = el("li", "card-item");
+      var card = el("div", "card result-card" + (ready && !attempt.seenAt ? " is-new" : ""));
+      var examRef = examsById[attempt.examId];
+      var subj = subjectsById[attempt.subjectId || (examRef && examRef.subject)];
+      if (subj && subj.color) card.style.setProperty("--c", subj.color);
+
+      var body = el("span", "card-body");
+      var name = el("span", "card-title", attempt.title);
+      name.setAttribute("dir", "auto");
+      body.appendChild(name);
+
+      var meta = el("span", "card-meta");
+      meta.appendChild(el("span", "pill", attempt.subject));
+      meta.appendChild(el("span", "sep"));
+      meta.appendChild(el("span", null, dayLabel(attempt.startedAt)));
+      body.appendChild(meta);
+
+      var status = el("span", "result-status");
+      if (ready) {
+        status.className = "result-status ready";
+        status.textContent = attempt.score != null
+          ? "درجتك " + ar(attempt.score) + " من " + ar(attempt.total || attempt.count)
+          : "تصحيحك جاهز";
+      } else {
+        status.textContent = "بيتصحح الساعة ٩ بالليل";
+      }
+      body.appendChild(status);
+
+      card.appendChild(body);
+      item.appendChild(card);
+      list.appendChild(item);
+    });
+
+    screenEl.appendChild(list);
+    document.title = SITE_NAME + " · صندوق نتايجك";
+    markAllSeen();
+  }
+
   function focusHeading() {
     var heading = screenEl.querySelector("a.tile, h1");
     if (!heading) return;
@@ -388,7 +652,8 @@
   function route() {
     var hash = (location.hash || "").replace(/^#\/?/, "");
     var parts = hash.split("/");
-    if (parts[0] === "s" && parts[1] && subjectsById[parts[1]]) renderSubject(parts[1]);
+    if (parts[0] === "box") renderBox();
+    else if (parts[0] === "s" && parts[1] && subjectsById[parts[1]]) renderSubject(parts[1]);
     else renderHome();
     window.scrollTo(0, 0);
   }
@@ -403,4 +668,24 @@
 
   window.addEventListener("hashchange", handleRoute);
   route();
+
+  /* ---------- for exam pages on the same origin ---------- */
+
+  window.ExamsHub = {
+    identity: readIdentity,
+    recordAttempt: recordAttempt,
+    recordScore: function (examId, score, total) {
+      var list = readAttempts();
+      for (var i = list.length - 1; i >= 0; i--) {
+        if (list[i].examId === examId) {
+          list[i].score = Number(score);
+          list[i].total = Number(total);
+          list[i].seenAt = null;
+          writeAttempts(list);
+          return true;
+        }
+      }
+      return false;
+    }
+  };
 })();
