@@ -11,8 +11,8 @@
 
 window.EXAM_DATA = {
   subjects: [
-    { id: "science", name: "علوم", color: "#0284c7" },
-    { id: "social",  name: "دراسات", color: "#b45309" },
+    { id: "science", name: "علوم", color: "#0369a1" },
+    { id: "social",  name: "دراسات", color: "#92400e" },
     { id: "arabic",  name: "عربي", color: "#7c3aed" },
     { id: "english", name: "إنجليزي", color: "#047857" }
   ],
