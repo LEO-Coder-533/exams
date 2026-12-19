@@ -210,7 +210,11 @@
   }
 
   function isReady(attempt) {
-    return Date.now() >= (attempt.dueAt || gradingDue(attempt.startedAt));
+    return attempt.score != null;
+  }
+
+  function isOverdue(attempt) {
+    return attempt.score == null && Date.now() >= (attempt.dueAt || gradingDue(attempt.startedAt));
   }
 
   function readyUnseen() {
@@ -226,12 +230,14 @@
     }
     var now = new Date().toISOString();
     if (open) {
+      if (!open.id) open.id = newAttemptId();
       open.startedAt = now;
       open.dueAt = gradingDue(now);
       open.seenAt = null;
       open.name = identity ? identity.name : open.name;
     } else {
       list.push({
+        id: newAttemptId(),
         examId: exam.id,
         subjectId: exam.subject,
         title: exam.title,
@@ -250,15 +256,35 @@
     return list;
   }
 
-  function markAllSeen() {
+  function newAttemptId() {
+    return "at-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+
+  function markSeen(key) {
     var list = readAttempts();
-    var now = new Date().toISOString();
     var changed = false;
     list.forEach(function (a) {
-      if (isReady(a) && !a.seenAt) { a.seenAt = now; changed = true; }
+      if ((a.id === key || (!a.id && a.startedAt === key)) && !a.seenAt) {
+        a.seenAt = new Date().toISOString();
+        changed = true;
+      }
     });
     if (changed) writeAttempts(list);
   }
+
+  function markSeenOnView(list) {
+    var cards = list.querySelectorAll("[data-started]");
+    if (!("IntersectionObserver" in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting || entry.intersectionRatio < 0.6) return;
+        markSeen(entry.target.getAttribute("data-attempt"));
+        io.unobserve(entry.target);
+      });
+    }, { threshold: 0.6 });
+    Array.prototype.forEach.call(cards, function (card) { io.observe(card); });
+  }
+
 
   /* ---------- gate ---------- */
 
@@ -329,8 +355,9 @@
   /* ---------- exam start sheet ---------- */
 
   var pendingExam = null;
+  var sheetOpener = null;
 
-  function openSheet(exam) {
+  function openSheet(exam, opener) {
     pendingExam = exam;
     var subject = subjectsById[exam.subject] || { name: exam.subject, color: "#334155" };
 
@@ -366,16 +393,49 @@
     sheetBody.appendChild(start);
     sheetBody.appendChild(cancel);
 
+    sheetOpener = opener || document.activeElement;
     sheetEl.hidden = false;
     document.body.classList.add("locked");
+    if (pageEl.inert !== undefined) pageEl.inert = true;
     setTimeout(function () { start.focus(); }, 60);
   }
 
   function closeSheet() {
+    if (sheetEl.hidden) return;
     sheetEl.hidden = true;
     document.body.classList.remove("locked");
+    if (pageEl.inert !== undefined) pageEl.inert = false;
     pendingExam = null;
+    if (sheetOpener && typeof sheetOpener.focus === "function") {
+      try { sheetOpener.focus({ preventScroll: true }); } catch (e) { sheetOpener.focus(); }
+    }
+    sheetOpener = null;
   }
+
+  sheetEl.addEventListener("keydown", function (event) {
+    if (event.key !== "Tab" || sheetEl.hidden) return;
+    var items = sheetBody.querySelectorAll("button, [href]");
+    if (!items.length) return;
+    var first = items[0];
+    var last = items[items.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
+
+  sheetEl.addEventListener("focusout", function () {
+    requestAnimationFrame(function () {
+      if (sheetEl.hidden) return;
+      if (!sheetBody.contains(document.activeElement)) {
+        var start = sheetBody.querySelector(".sheet-start");
+        if (start) start.focus();
+      }
+    });
+  });
 
   sheetEl.addEventListener("click", function (event) {
     if (event.target === sheetEl) closeSheet();
@@ -388,17 +448,17 @@
   /* ---------- screens ---------- */
 
   function examLink(exam) {
-    var href = exam.url;
     var identity = readIdentity();
-    if (!identity) return href;
+    if (!identity) return exam.url;
     try {
       var target = new URL(exam.url, location.href);
-      if (target.origin === location.origin) {
-        target.searchParams.set("student", identity.studentId);
-        target.searchParams.set("exam", exam.id);
-      }
-    } catch (e) {}
-    return href;
+      if (target.origin !== location.origin) return exam.url;
+      target.searchParams.set("student", identity.studentId);
+      target.searchParams.set("exam", exam.id);
+      return target.href;
+    } catch (e) {
+      return exam.url;
+    }
   }
 
   function readyForExam(examId) {
@@ -421,7 +481,7 @@
     );
     a.addEventListener("click", function (event) {
       event.preventDefault();
-      openSheet(exam);
+      openSheet(exam, a);
     });
 
     var body = el("span", "card-body");
@@ -595,7 +655,7 @@
 
     if (!attempts.length) {
       screenEl.appendChild(
-        el("p", "empty", "لسه محلتش أي امتحان. أول ما تحل امتحان، نتيجته هتظهر هنا بعد التصحيح الساعة ٩ بالليل.")
+        el("p", "empty", "لسه محلتش أي امتحان. أول ما تحل امتحان، نتيجتك هتظهر هنا بعد التصحيح الساعة ٩ بالليل.")
       );
       document.title = SITE_NAME + " · صندوق نتايجك";
       return;
@@ -627,19 +687,22 @@
         status.textContent = attempt.score != null
           ? "درجتك " + ar(attempt.score) + " من " + ar(attempt.total || attempt.count)
           : "تصحيحك جاهز";
+      } else if (isOverdue(attempt)) {
+        status.textContent = "التصحيح لسه مخلصش";
       } else {
-        status.textContent = "بيتصحح الساعة ٩ بالليل";
+        status.textContent = "النتيجة هتظهر الساعة ٩ بالليل";
       }
       body.appendChild(status);
 
       card.appendChild(body);
+      card.setAttribute("data-attempt", attempt.id || attempt.startedAt);
       item.appendChild(card);
       list.appendChild(item);
     });
 
     screenEl.appendChild(list);
     document.title = SITE_NAME + " · صندوق نتايجك";
-    markAllSeen();
+    markSeenOnView(list);
   }
 
   function focusHeading() {
