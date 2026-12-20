@@ -91,3 +91,37 @@ and re-send. Same for every exam after this one.
 - Keys unchanged; a full attempt still scores ١٢ من ١٥ with three deliberate wrong answers.
 - Asset cache version now v9 in exam.html.
 - exams.js still has the science-u4 line removed: the exam stays direct-link only until the user approves the answers.
+
+## 2026-12-20 21:05 — science-u4 DELETED (his call, 20:58)
+- He said the exam was wrong twice over: the questions must come from HIS كتاب التقييمات,
+  not from the Ministry student book, and «التكاثر واستمرار النوع» is الوحدة الثالثة in his
+  book, not الرابعة. «Do not build or publish anything from that unit.»
+- papers.js and questions.js are now empty (`window.EXAM_PAPERS = {};` /
+  `window.EXAM_QUESTIONS = {};`), headers kept. Commit 81c316da20.
+- exam.html?exam=science-u4 now shows the «الامتحان مش موجود» card (verified live, phone width).
+  Hub list: zero exams in every subject.
+- Do not rebuild a replacement until he sends photos of his كتاب التقييمات pages.
+
+## 2026-12-20 21:05 — «اعرف غلطك» number fix
+- Bug: the sheet stores wrong numbers as text («'2، 3، 5», apostrophe + Arabic comma). The app
+  split on commas but kept the apostrophe on the first token and rendered it through ar(),
+  which printed «السؤال ليس رقمًا» (and the count came from string length, so «أخطأت في ٨ أسئلة»).
+- Fix in app.js: `questionNumber()` (Arabic-Indic digits -> Latin, strip everything not a digit,
+  reject empty / >3 digits / 0), used by `normalizeWrong()`, plus `openWrongSheet()` now
+  normalizes `attempt.wrong` before rendering, and `ar()` returns the raw text instead of NaN.
+- Commit 7f9f7acc1f. index.html loads app.js?v=7. Verified live with a fabricated attempt
+  (wrong = «'2، 3، 5»): «أخطأت في ٣ أسئلة من ١٥» + «السؤال ٢ / ٣ / ٥» with question text.
+
+## 2026-12-20 21:05 — Drive file «تقييمات علوم» (1N7Fdcr5HqFDE104d_yBEmliV1pI1WAy2)
+- Ministry «العلوم — الأداءات والتقييمات», الصف الثالث الإعدادي, الفصل الدراسي الأول, 2026/2027,
+  © وزارة التربية والتعليم والتعليم الفني. 76-page image-only scan, re-uploaded with a grey
+  watermark «مستر رضا نصار ـ عاشق لغة الضاد» over some labels.
+- NO unit numbering in it: each sheet carries a topic banner; section dividers read
+  «الأداء ... (الرابع)». Topics present (PDF pages): أنواع التفاعلات الكيميائية ٥، تفاعلات
+  الاحتراق والتلوث البيئي ١٢-١٤، التدخين وتعاطي المواد الضارة ١٥، التيار الكهربي ٣٠، القوى
+  الكهربية والمغناطيسية ٤١، الوراثة وتنوع الصفات ٤٤ و٥٢، الانتخاب الطبيعي والانتخاب الصناعي ٥٦،
+  السجل الحفري ٦٢، then answer pages.
+- No reproduction sheet anywhere in pages 5-75, so this file cannot supply «التكاثر واستمرار النوع»
+  questions. Its items are mixed (أكمل / اختر / صوّب / قارن / احسب / علل / ماذا يحدث), not MCQ only.
+- Open question for him: take only the «اختر» items, or convert the other book items to MCQ in
+  the book's own wording?
