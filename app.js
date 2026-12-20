@@ -751,14 +751,45 @@
 
   var WRONG_FORMS = { one: "سؤال واحد", two: "سؤالين", few: "أسئلة", many: "سؤال" };
 
-  /* سطر فيه تسمية عربي وقيمة ممكن تكون معادلة لاتينية — bdi بيخلي ترتيب القيمة صح. */
+  /* بيلف كل جزء لاتيني (معادلة أو كود) في bdi عشان يترسم شمال-يمين جوه سطر عربي. */
+  var ARABIC_RUN = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/;
+
+  function bidiText(text) {
+    var frag = document.createDocumentFragment();
+    var rest = String(text == null ? "" : text);
+    while (rest.length) {
+      var match = ARABIC_RUN.exec(rest);
+      if (!match) {
+        frag.appendChild(latinRun(rest));
+        break;
+      }
+      if (match.index > 0) frag.appendChild(latinRun(rest.slice(0, match.index)));
+      frag.appendChild(document.createTextNode(match[0]));
+      rest = rest.slice(match.index + match[0].length);
+    }
+    return frag;
+  }
+
+  function latinRun(text) {
+    if (!/[A-Za-z]/.test(text)) return document.createTextNode(text);
+    var frag = document.createDocumentFragment();
+    var lead = text.match(/^\s+/);
+    var trail = text.match(/\s+$/);
+    var core = text;
+    if (lead) { frag.appendChild(document.createTextNode(lead[0])); core = core.slice(lead[0].length); }
+    if (trail && core.length > trail[0].length) { core = core.slice(0, core.length - trail[0].length); }
+    var bdi = document.createElement("bdi");
+    bdi.setAttribute("dir", "ltr");
+    bdi.textContent = core;
+    frag.appendChild(bdi);
+    if (trail && core.length) frag.appendChild(document.createTextNode(trail[0]));
+    return frag;
+  }
+
   function lineWith(className, label, value) {
     var p = el("p", className);
     if (label) p.appendChild(document.createTextNode(label));
-    var bdi = document.createElement("bdi");
-    bdi.setAttribute("dir", /[\u0600-\u06FF]/.test(value) ? "rtl" : "ltr");
-    bdi.textContent = value;
-    p.appendChild(bdi);
+    p.appendChild(bidiText(value));
     return p;
   }
 
