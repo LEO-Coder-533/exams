@@ -915,3 +915,76 @@ body.locked { overflow: hidden; }
   font-size: 12px;
   color: #b42318;
 }
+
+/* ---------- wrong questions in the box ---------- */
+
+.wrong-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border: 1px solid #f0dcd8;
+  border-radius: 14px;
+  background: #fdf7f6;
+}
+
+.wrong-title {
+  margin: 0 0 10px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #b42318;
+}
+
+.wrong-item + .wrong-item {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #f3e4e0;
+}
+
+.wrong-q {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.7;
+  color: #1f2937;
+}
+
+.wrong-mine {
+  margin: 0 0 2px;
+  font-size: 12.5px;
+  color: #b42318;
+}
+
+.wrong-right {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #047857;
+}
+
+.result-card.is-tappable {
+  width: 100%;
+  text-align: right;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.result-card.is-tappable:active { background: #fbfaf6; }
+
+.result-open {
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #047857;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.sheet-card {
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sheet-card .wrong-title { margin-top: 2px; }
+.sheet-card .sheet-start { margin-top: 18px; }
