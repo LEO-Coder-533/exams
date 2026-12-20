@@ -271,7 +271,11 @@
       });
     }
     writeAttempts(list);
-    return list;
+    var saved = open;
+    for (var j = list.length - 1; j >= 0; j--) {
+      if (list[j].examId === exam.id) { saved = list[j]; break; }
+    }
+    return saved;
   }
 
   function normalizeWrong(value) {
@@ -335,6 +339,55 @@
     Array.prototype.forEach.call(cards, function (card) { io.observe(card); });
   }
 
+
+  /* ---------- الشيت ---------- */
+
+  /* لينك النشر بيتحط في exams.js في سطر window.RESULTS_ENDPOINT. */
+  var RESULTS_ENDPOINT = String(window.RESULTS_ENDPOINT || "").trim();
+
+  function postToSheet(payload) {
+    return fetch(RESULTS_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function (res) { return res.json(); });
+  }
+
+  /* بيسأل الشيت عن محاولات صاحب الجهاز ده بس، ويحدّث كل حقل بيظهر في البطاقة.
+     لو النت وقعت أو السكريبت لسه مش منشور، بيسيب المحفوظ على الجهاز زي ما هو. */
+  function syncScores() {
+    var identity = readIdentity();
+    if (!RESULTS_ENDPOINT || !identity) return Promise.resolve(false);
+    return postToSheet({ action: "mine", studentId: identity.studentId })
+      .then(function (res) {
+        if (!res || !res.ok || !Array.isArray(res.results)) return false;
+        var list = readAttempts();
+        var changed = false;
+        res.results.forEach(function (row) {
+          if (!row || !row.attemptId) return;
+          for (var i = list.length - 1; i >= 0; i--) {
+            if (!list[i].id || list[i].id !== row.attemptId) continue;
+            var score = row.score == null ? null : Number(row.score);
+            var total = row.total == null ? null : Number(row.total);
+            var wrong = normalizeWrong(row.wrong);
+            if (
+              list[i].score !== score ||
+              list[i].total !== total ||
+              String(list[i].wrong || "") !== String(wrong || "")
+            ) {
+              list[i].score = score;
+              list[i].total = total;
+              list[i].wrong = wrong;
+              changed = true;
+            }
+            break;
+          }
+        });
+        if (changed) writeAttempts(list);
+        return changed;
+      })
+      .catch(function () { return false; });
+  }
 
   /* ---------- gate ---------- */
 
@@ -432,9 +485,9 @@
     var start = el("button", "sheet-start", "ابدأ الامتحان");
     start.type = "button";
     start.addEventListener("click", function () {
-      recordAttempt(exam);
+      var attempt = recordAttempt(exam);
       closeSheet();
-      window.location.href = examLink(exam);
+      window.location.href = examLink(exam, attempt && attempt.id ? attempt.id : "");
     });
 
     var cancel = el("button", "sheet-cancel", "بعدين");
@@ -498,7 +551,7 @@
 
   /* ---------- screens ---------- */
 
-  function examLink(exam) {
+  function examLink(exam, attemptId) {
     var identity = readIdentity();
     if (!identity) return exam.url;
     try {
@@ -506,6 +559,7 @@
       if (target.origin !== location.origin) return exam.url;
       target.searchParams.set("student", identity.studentId);
       target.searchParams.set("exam", exam.id);
+      if (attemptId) target.searchParams.set("attempt", attemptId);
       return target.href;
     } catch (e) {
       return exam.url;
@@ -767,6 +821,9 @@
     screenEl.appendChild(list);
     document.title = SITE_NAME + " · صندوق نتايجك";
     markSeenOnView(list);
+
+    /* بيرسم من المحفوظ على طول، وبعدين يسأل الشيت ويحدّث لو الدرجة اتغيرت. */
+    syncScores().then(function (changed) { if (changed) renderBox(); });
   }
 
   var WRONG_FORMS = { one: "سؤال واحد", two: "سؤالين", few: "أسئلة", many: "سؤال" };
