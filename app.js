@@ -557,29 +557,24 @@
 
     data.subjects.forEach(function (subject, index) {
       var exams = examsOf(subject.id);
-      var hasExams = exams.length > 0;
-      var tile = document.createElement(hasExams ? "a" : "div");
-      tile.className = "tile" + (hasExams ? "" : " soon");
+      var tile = document.createElement("a");
+      tile.className = "tile";
       tile.style.setProperty("--c", subject.color);
       tile.style.setProperty("--d", index);
-
-      if (hasExams) {
-        tile.href = "#/s/" + subject.id;
-        tile.setAttribute("aria-label", subject.name + "، " + plural(exams.length, EXAM_FORMS));
-      } else {
-        tile.setAttribute("aria-disabled", "true");
-      }
+      tile.href = "#/s/" + subject.id;
+      tile.setAttribute(
+        "aria-label",
+        subject.name + "، " + (exams.length ? plural(exams.length, EXAM_FORMS) : "مفيش امتحانات")
+      );
 
       var name = el("span", "tile-name", subject.name);
       name.setAttribute("dir", "auto");
       tile.appendChild(name);
-      tile.appendChild(el("span", "tile-meta", hasExams ? plural(exams.length, EXAM_FORMS) : "قريبًا"));
+      tile.appendChild(el("span", "tile-meta", exams.length ? plural(exams.length, EXAM_FORMS) : "مفيش امتحانات"));
 
-      if (hasExams) {
-        var go = el("span", "tile-go");
-        go.innerHTML = CHEVRON;
-        tile.appendChild(go);
-      }
+      var go = el("span", "tile-go");
+      go.innerHTML = CHEVRON;
+      tile.appendChild(go);
 
       list.appendChild(tile);
     });
@@ -617,13 +612,17 @@
     var title = el("h1", "subject-title", subject.name);
     title.setAttribute("dir", "auto");
     head.appendChild(title);
-    head.appendChild(el("p", "subject-count", plural(exams.length, EXAM_FORMS)));
+    head.appendChild(
+      el("p", "subject-count", exams.length ? plural(exams.length, EXAM_FORMS) : "مفيش امتحانات")
+    );
 
     screenEl.appendChild(back);
     screenEl.appendChild(head);
 
     if (!exams.length) {
-      screenEl.appendChild(el("p", "empty", "لسه مفيش امتحانات في المادة دي."));
+      screenEl.appendChild(
+        el("p", "empty", "لم يتم تنزيل أي امتحانات في هذه المادة حاليًا.")
+      );
     } else {
       var cards = el("ul", "cards");
       exams.forEach(function (exam, index) {
