@@ -22,6 +22,8 @@ window.EXAM_DATA = {
   ],
 
   exams: [
+
+    { id: "science-u4", subject: "science", title: "امتحان علوم — الوحدة الرابعة", type: "اختياري", count: 15, url: "https://leo-coder-533.github.io/exams/exam.html" }
     /* مثال لامتحان جديد — شيل علامة // من السطرين اللي تحت وغيّر البيانات:
 
     { id: "science-u1", subject: "science", title: "الوحدة الأولى", type: "اختياري", count: 30, url: "https://leo-coder-533.github.io/example/" }
