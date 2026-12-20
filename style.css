@@ -658,6 +658,7 @@ body.locked { overflow: hidden; }
 .sheet {
   position: fixed;
   inset: 0;
+  height: 100dvh;
   z-index: 60;
   display: flex;
   align-items: flex-end;
@@ -1011,7 +1012,7 @@ body.locked { overflow: hidden; }
 .sheet-card.has-scroll {
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 24px);
+  max-height: calc(100dvh - 30px);
   overflow: hidden;
   padding-bottom: calc(env(safe-area-inset-bottom) + 14px);
 }
