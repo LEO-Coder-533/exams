@@ -9,7 +9,7 @@
   var ENDPOINT = window.ADMIN_ENDPOINT || "";
 
   /* كلمة السر — مكانها هنا وبس. غيّرها من السطر ده وخلاص. */
-  var ADMIN_PASSWORD = "3ly2027";
+  var ADMIN_PASSWORD = "20272027";
 
   var TOKEN_KEY = "exams.adminToken";
   var screenEl = document.getElementById("screen");
