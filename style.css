@@ -988,3 +988,8 @@ body.locked { overflow: hidden; }
 
 .sheet-card .wrong-title { margin-top: 2px; }
 .sheet-card .sheet-start { margin-top: 18px; }
+
+/* فصل بصري بسيط بين العربي والمعادلة اللاتينية */
+.wrong-q bdi, .wrong-mine bdi, .wrong-right bdi {
+  padding-inline: 1.5px;
+}
