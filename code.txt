@@ -7,7 +7,7 @@
  */
 
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = '4';
+var SCRIPT_VERSION = '5';
 
 var SHEET_ID = '1TwKpeHLiFHqWFx8I87SyiT6xDLJ6KNnfz1UwQMjTj4U';
 var TAB = 'النتائج';
@@ -101,11 +101,17 @@ function saveAttempt_(data) {
   var studentId = clean_(data.studentId, 64);
   var attemptId = clean_(data.attemptId, 64);
   var total = Number(data.total);
+  /* امتحان الاختياري بيتصحح لوحده، فبييجي معاه درجته. امتحان التكملة بييجي من غير درجة. */
+  var hasScore = data.score !== undefined && data.score !== null && String(data.score).trim() !== '';
+  var score = hasScore ? Number(data.score) : null;
 
   if (!name || !exam) return json({ ok: false, error: 'missing' });
   if (studentId.length < MIN_ID) return json({ ok: false, error: 'no_id' });
   if (attemptId.length < 8) return json({ ok: false, error: 'no_attempt' });
   if (!isFinite(total) || total < 0 || total > 1000) return json({ ok: false, error: 'bad_total' });
+  if (hasScore && (!isFinite(score) || score < 0 || (total > 0 && score > total))) {
+    return json({ ok: false, error: 'bad_score' });
+  }
 
   var wrong = wrongNumbers_(data);
   var lock = LockService.getScriptLock();
@@ -141,7 +147,7 @@ function saveAttempt_(data) {
       Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm:ss'),
       name,
       exam,
-      '',                      /* الدرجة: بيسيبها فاضية للمعلم */
+      score === null ? '' : score,   /* الدرجة: من الامتحان لو اختياري، فاضية لو مستنية تصحيح */
       total || '',
       '',                      /* النسبة: بتتحسب لما الدرجة تتكتب */
       repeat ? 'مكررة' : 'أولى',
@@ -154,7 +160,7 @@ function saveAttempt_(data) {
       "'" + wrong.join('، ')
     ]);
 
-    return json({ ok: true, duplicate: false, repeat: repeat });
+    return json({ ok: true, duplicate: false, repeat: repeat, scored: score !== null });
   } finally {
     lock.releaseLock();
   }
