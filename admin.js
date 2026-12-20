@@ -16,6 +16,12 @@
   var noticeEl = document.getElementById("notice");
   var ledeEl = document.getElementById("lede");
 
+  function arNum(n) {
+    return String(n == null ? "" : n).replace(/[0-9]/g, function (d) {
+      return "٠١٢٣٤٥٦٧٨٩"[Number(d)];
+    });
+  }
+
   function el(tag, cls, text) {
     var node = document.createElement(tag);
     if (cls) node.className = cls;
@@ -210,9 +216,26 @@
     input.setAttribute("aria-label", "درجة " + (row.name || "الطالب"));
     if (row.score != null && row.score !== "") input.value = row.score;
 
-    var of = el("span", "admin-of", "من " + (row.total || "—"));
+    var of = el("span", "admin-of", "من " + (row.total ? arNum(row.total) : "—"));
     var save = el("button", "admin-save", "حفظ الدرجة");
     save.type = "submit";
+
+    var savedValue = row.score != null && row.score !== "" ? String(row.score) : "";
+    var statusEl = el("span", "admin-status", "");
+    item.appendChild(statusEl);
+
+    function sync() {
+      var v = input.value.trim();
+      var changed = v !== savedValue;
+      save.textContent = savedValue === "" ? "حفظ الدرجة" : changed ? "حفظ التعديل" : "تم الحفظ";
+      save.disabled = savedValue !== "" && !changed;
+      statusEl.textContent = changed
+        ? "تعديلات غير محفوظة"
+        : savedValue ? "تم التصحيح" : "بانتظار التصحيح";
+      statusEl.className = "admin-status" + (changed ? " is-dirty" : savedValue ? " is-done" : "");
+    }
+    input.addEventListener("input", sync);
+    sync();
 
     form.appendChild(input);
     form.appendChild(of);
@@ -242,9 +265,10 @@
       }).then(function (res) {
         save.disabled = false;
         if (res && res.ok) {
-          save.textContent = "تم الحفظ";
+          savedValue = value;
           save.classList.add("saved");
           item.classList.add("done");
+          sync();
           notice("الدرجة اتحفظت لـ " + (row.name || "الطالب") + ".");
           return;
         }
