@@ -894,6 +894,10 @@
     sheetBody.innerHTML = "";
     sheetBody.classList.remove("has-scroll");
 
+    /* أرقام الأسئلة الغلط بتيجي من الشيت نص («'2، 3، 5»)، فبنفكها أرقام هنا
+       قبل ما نعرضها، عشان ما تتقريش حرف حرف وتطلع «السؤال ليس رقمًا». */
+    var wrongNums = normalizeWrong(attempt.wrong);
+
     var subject = subjectsById[attempt.subjectId] || { name: attempt.subject, color: "#334155" };
     var head = el("div", "sheet-head");
     head.style.setProperty("--c", subject.color);
@@ -905,20 +909,20 @@
     head.appendChild(
       el("p", "sheet-meta", "درجتك " + ar(attempt.score) + " من " + ar(attempt.total || attempt.count))
     );
-    if (attempt.wrong && attempt.wrong.length) {
+    if (wrongNums && wrongNums.length) {
       head.appendChild(
-        el("p", "sheet-meta2", "أخطأت في " + plural(attempt.wrong.length, WRONG_FORMS) + " من " + ar(attempt.total || attempt.count))
+        el("p", "sheet-meta2", "أخطأت في " + plural(wrongNums.length, WRONG_FORMS) + " من " + ar(attempt.total || attempt.count))
       );
     }
     sheetBody.appendChild(head);
 
     var bank = (window.EXAM_QUESTIONS || {})[attempt.examId];
 
-    if (!attempt.wrong || !attempt.wrong.length) {
+    if (!wrongNums || !wrongNums.length) {
       sheetBody.appendChild(el("p", "empty", "محلتش ولا سؤال غلط. تمام كده."));
     } else {
       var wrap = el("div", "wrong-box");
-      attempt.wrong.forEach(function (num) {
+      wrongNums.forEach(function (num) {
         var question = null;
         if (bank && bank.questions) {
           for (var i = 0; i < bank.questions.length; i++) {
