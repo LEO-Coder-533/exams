@@ -2,7 +2,7 @@
   --bg: #f7f4ee;
   --surface: #ffffff;
   --ink: #14161a;
-  --muted: #6d7280;
+  --muted: #626871;
   --line: #e8e3d9;
   --radius: 20px;
   --shadow: 0 1px 2px rgba(20, 22, 26, .05), 0 12px 32px -20px rgba(20, 22, 26, .38);
@@ -215,7 +215,7 @@ body[data-screen="subject"] .hero-row { display: none; }
 }
 
 .tile.soon .tile-name { color: #7b8189; }
-.tile.soon .tile-meta { color: #9aa0aa; }
+.tile.soon .tile-meta { color: #626871; }
 
 /* ---------- subject screen ---------- */
 
@@ -523,7 +523,7 @@ body.locked { overflow: hidden; }
 }
 
 #gate-name:focus { border-color: #047857; background: #fff; }
-#gate-name::placeholder { color: #a6abb4; }
+#gate-name::placeholder { color: #6d7280; }
 
 #gate-form button {
   height: 52px;
@@ -648,7 +648,7 @@ body.locked { overflow: hidden; }
   margin-top: 2px;
   font-size: 12.5px;
   font-weight: 600;
-  color: #8b9099;
+  color: #5f6672;
 }
 
 .result-status.ready { color: #047857; }
@@ -777,14 +777,14 @@ body.locked { overflow: hidden; }
   margin: 14px 0 0;
   font-size: 12px;
   line-height: 1.8;
-  color: #8b9099;
+  color: #5f6672;
 }
 
 .admin-card .sheet-start { margin-top: 6px; }
 
 .admin-card .sheet-start[disabled] {
   background: #e6e1d7;
-  color: #8b8f97;
+  color: #5b6270;
   cursor: not-allowed;
 }
 
@@ -858,14 +858,14 @@ body.locked { overflow: hidden; }
 
 .admin-meta {
   font-size: 12px;
-  color: #8b9099;
+  color: #5f6672;
   text-align: left;
 }
 
 .admin-meta2 {
   margin: 4px 0 12px;
   font-size: 12px;
-  color: #8b9099;
+  color: #5f6672;
 }
 
 .admin-score {
@@ -1005,3 +1005,73 @@ body.locked { overflow: hidden; }
 .admin-save[disabled] { opacity: .55; }
 
 .admin-open { display:inline-block; margin-top: 10px; font-size: 13px; font-weight: 700; color: #047857; text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- نافذة الأخطاء لما الأسئلة تبقى كتير ---------- */
+
+.sheet-card.has-scroll {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 24px);
+  overflow: hidden;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 14px);
+}
+
+.sheet-card.has-scroll .sheet-head,
+.sheet-card.has-scroll .sheet-start { flex: none; }
+
+.sheet-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+
+.sheet-card.has-scroll .sheet-start { margin-top: 14px; }
+
+/* ---------- كلمة سر المعلّم ---------- */
+
+.admin-pass-row {
+  position: relative;
+  display: block;
+}
+
+.admin-pass-input { padding-inline-start: 76px; }
+
+.admin-toggle {
+  position: absolute;
+  inset-inline-start: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 34px;
+  padding: 0 12px;
+  border: 1px solid #e0dacd;
+  border-radius: 10px;
+  background: #fff;
+  color: #5f6672;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-toggle:active { background: #f4f1ea; }
+
+.admin-lock {
+  display: block;
+  width: 100%;
+  height: 44px;
+  margin-top: 16px;
+  border: 1px solid #e0dacd;
+  border-radius: 13px;
+  background: #fff;
+  color: #5f6672;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.admin-lock:active { background: #f4f1ea; }

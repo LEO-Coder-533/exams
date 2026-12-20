@@ -55,6 +55,16 @@
     return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" }) + " · " + time;
   }
 
+  /* موعد ظهور النتيجة: النهارده / بكرة / يوم وتاريخه لو أبعد من كده. */
+  function dueLabel(ts) {
+    var d = new Date(ts);
+    var now = new Date();
+    var time = d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
+    if (d.toDateString() === now.toDateString()) return "النهارده الساعة " + time;
+    if (d.toDateString() === new Date(now.getTime() + 864e5).toDateString()) return "بكرة الساعة " + time;
+    return "يوم " + d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" }) + " الساعة " + time;
+  }
+
   /* ---------- data ---------- */
 
   function buildData(raw) {
@@ -402,6 +412,7 @@
     var subject = subjectsById[exam.subject] || { name: exam.subject, color: "#334155" };
 
     sheetBody.innerHTML = "";
+    sheetBody.classList.remove("has-scroll");
 
     var head = el("div", "sheet-head");
     head.style.setProperty("--c", subject.color);
@@ -684,6 +695,7 @@
     back.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg><span>كل المواد</span>';
 
     var head = el("div", "subject-head");
+    head.style.setProperty("--c", "#047857");
     var title = el("h1", "subject-title", "صندوق نتايجك");
     head.appendChild(title);
 
@@ -733,7 +745,7 @@
       } else if (isOverdue(attempt)) {
         status.textContent = "التصحيح لسه مخلصش";
       } else {
-        status.textContent = "قيد التصحيح · النتيجة هتظهر النهارده الساعة ٩:٠٠ م";
+        status.textContent = "قيد التصحيح · النتيجة هتظهر " + dueLabel(attempt.dueAt || gradingDue(attempt.startedAt));
       }
       body.appendChild(status);
 
@@ -803,6 +815,7 @@
 
   function openWrongSheet(attempt) {
     sheetBody.innerHTML = "";
+    sheetBody.classList.remove("has-scroll");
 
     var subject = subjectsById[attempt.subjectId] || { name: attempt.subject, color: "#334155" };
     var head = el("div", "sheet-head");
@@ -845,7 +858,10 @@
         }
         wrap.appendChild(item);
       });
-      sheetBody.appendChild(wrap);
+      var scroller = el("div", "sheet-scroll");
+      scroller.appendChild(wrap);
+      sheetBody.appendChild(scroller);
+      sheetBody.classList.add("has-scroll");
     }
 
     var close = el("button", "sheet-start", "تمام");
