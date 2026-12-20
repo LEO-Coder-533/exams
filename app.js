@@ -787,7 +787,7 @@
       var meta = el("span", "card-meta");
       meta.appendChild(el("span", "pill", attempt.subject));
       meta.appendChild(el("span", "sep"));
-      meta.appendChild(el("span", null, "تم التسليم · " + dayLabel(attempt.dueAt || attempt.startedAt)));
+      meta.appendChild(el("span", null, "تم التسليم · " + dayLabel(attempt.startedAt)));
       body.appendChild(meta);
 
       var status = el("span", "result-status");
