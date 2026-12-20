@@ -59,7 +59,7 @@ body {
   text-decoration: none;
 }
 
-.back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transform: scaleX(-1); }
 
 .back:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
 
@@ -117,7 +117,7 @@ main { flex: 1; padding: 14px 18px 6px; }
   border: 1px solid var(--line);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
-  padding: 18px;
+  padding: 20px;
 }
 
 .q-tag {
@@ -132,20 +132,22 @@ main { flex: 1; padding: 14px 18px 6px; }
 }
 
 .q-text {
-  margin: 12px 0 16px;
-  font-size: 19px;
+  margin: 2px 0 18px;
+  font-size: 20px;
   font-weight: 700;
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
 
-.opts { display: grid; gap: 10px; border: 0; margin: 0; padding: 0; }
+.q-text:focus { outline: none; }
+
+.opts { display: grid; gap: 11px; border: 0; margin: 0; padding: 0; }
 
 .opt {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 14px;
+  padding: 15px;
   border: 1.5px solid var(--line);
   border-radius: 14px;
   background: var(--surface);

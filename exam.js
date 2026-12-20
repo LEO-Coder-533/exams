@@ -167,7 +167,6 @@
 
     screenEl.innerHTML = "";
     var card = el("div", "q-card");
-    card.appendChild(el("span", "q-tag", "السؤال " + ar(current + 1)));
 
     var text = el("p", "q-text", q.text);
     text.id = "q-text";
