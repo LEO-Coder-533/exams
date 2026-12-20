@@ -186,8 +186,14 @@
       input.name = "q";
       input.value = String(i);
       input.checked = answers[q.n] === i;
+      if (input.checked) label.classList.add("sel");
       input.addEventListener("change", function () {
         answers[q.n] = i;
+        var labels = group.querySelectorAll(".opt");
+        for (var k = 0; k < labels.length; k++) {
+          if (k === i) labels[k].classList.add("sel");
+          else labels[k].classList.remove("sel");
+        }
       });
       label.appendChild(input);
       label.appendChild(el("span", "mark", MARKS[i] || String(i + 1)));
@@ -285,7 +291,7 @@
       entry = {
         id: attemptId,
         examId: examId,
-        subjectId: paper.subjectId || "science",
+        subjectId: paper.subjectId || String(examId).split("-")[0] || "science",
         title: paper.title || "",
         subject: paper.subject || "",
         count: questions.length,

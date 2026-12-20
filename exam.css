@@ -176,11 +176,13 @@ main { flex: 1; padding: 14px 18px 6px; }
 
 .opt-txt { font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
 
+.opt.sel,
 .opt:has(input:checked) {
   border-color: var(--c);
   background: var(--c-soft);
 }
 
+.opt.sel .mark,
 .opt:has(input:checked) .mark {
   background: var(--c);
   border-color: var(--c);
