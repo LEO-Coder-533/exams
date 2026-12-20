@@ -77,3 +77,17 @@ Every exam review goes to ChatGPT as CONTENT, not as an impression: send the ful
 set with the four options and the answer key, and ask it to rule on each question one by one
 (right / wrong / ambiguous / wording gives it away / term not the book's). Then fix or drop,
 and re-send. Same for every exam after this one.
+
+## 2026-12-20 — science-u4 content review (ChatGPT, 4 rounds)
+
+- Round 1 flagged Q3, Q8, Q14, Q15. Round 2 flagged Q9, Q12, Q15. Round 3 flagged Q13 only. Round 4: 15/15 sound, 0 wrong keys, 0 to delete.
+- Book-checked fixes (2025/2026 Ministry edition, pages read as images):
+  - Q3 «الخلايا التناسلية لتكوين الأمشاج» (book p.56 — التناسلية divide, الأمشاج are «الخلايا الجنسية»).
+  - Q8 option د: «تبادل الجينات بين كروماتيدات الكروموسومين المتماثلين…» (book p.62).
+  - Q9 «(اللاتزاوجي)» (book p.63).
+  - Q12 option د «عفن الخبز وعيش الغراب» (book p.66); same fix on the Q10 distractor.
+  - Q13 stem «بعض صور التكاثر الخضري…».
+  - Q15 kept «جزيئات الذهب النانونية»: page ٦٨ of the 2025/2026 print reads «جزيئات نانونية من الذهب» (ChatGPT reviewed a 2019–2020 edition that spells it «نانوية»).
+- Keys unchanged; a full attempt still scores ١٢ من ١٥ with three deliberate wrong answers.
+- Asset cache version now v9 in exam.html.
+- exams.js still has the science-u4 line removed: the exam stays direct-link only until the user approves the answers.
