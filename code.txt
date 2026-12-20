@@ -127,6 +127,13 @@ function saveAttempt_(data) {
 
     var repeat = sameExam > 0;
 
+    /* الأعمدة دي لازم تفضل نص: معرّف الطالب (٨)، معرّف المحاولة (٩)، أرقام الأسئلة (١١).
+       من غير كده شيت جوجل بيقرا "2, 3, 5" تاريخ و"11" رقم، والطالب يشوف تاريخ بدل رقم السؤال. */
+    var row = sheet.getLastRow() + 1;
+    [8, 9, 11].forEach(function (col) {
+      sheet.getRange(row, col).setNumberFormat('@');
+    });
+
     sheet.appendRow([
       Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm:ss'),
       name,
