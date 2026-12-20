@@ -155,6 +155,23 @@
     setTimeout(function () { input.focus(); }, 60);
   }
 
+  /* السكريبت مبقاش فيه أي صلاحية إدارية، والتصحيح بقى من الشيت نفسه. */
+  function renderSheetOnly() {
+    ledeEl.textContent = "التصحيح من الشيت مباشرة.";
+    screenEl.innerHTML = "";
+    var card = el("section", "admin-card");
+    card.appendChild(el("h2", "admin-title", "الدرجات بتتكتب من الشيت"));
+    card.appendChild(
+      el("p", "admin-text", "لوحة الدرجات هنا اتشالت. الدرجة بتتكتب في عمود «الدرجة» في شيت النتائج، والطالب بيشوفها أول ما الشيت يحفظها.")
+    );
+    var link = el("a", "admin-open", "افتح شيت النتائج");
+    link.href = "https://docs.google.com/spreadsheets/d/1TwKpeHLiFHqWFx8I87SyiT6xDLJ6KNnfz1UwQMjTj4U/edit";
+    link.target = "_blank";
+    link.rel = "noopener";
+    card.appendChild(link);
+    screenEl.appendChild(card);
+  }
+
   function renderList() {
     ledeEl.textContent = "الإجابات اللي مستنية تصحيح.";
     screenEl.innerHTML = "";
@@ -167,6 +184,10 @@
       if (res && res.error === "bad_token") {
         setToken("");
         renderLogin("الجلسة خلصت. ادخل تاني.");
+        return;
+      }
+      if (res && (res.error === "unknown_action" || res.error === "no_admin")) {
+        renderSheetOnly();
         return;
       }
       if (!res || !res.ok) {
