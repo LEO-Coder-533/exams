@@ -909,3 +909,9 @@ body.locked { overflow: hidden; }
 }
 
 .admin-back { display: inline-block; }
+
+.result-wrong {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #b42318;
+}
