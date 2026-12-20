@@ -130,7 +130,15 @@
   var memoryIdentity = null;
 
   function newStudentId() {
-    return "st" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    var rnd = "";
+    if (window.crypto && window.crypto.getRandomValues) {
+      var buf = new Uint8Array(12);
+      window.crypto.getRandomValues(buf);
+      for (var i = 0; i < buf.length; i++) rnd += ("0" + buf[i].toString(16)).slice(-2);
+    } else {
+      rnd = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+    }
+    return "st" + Date.now().toString(36) + rnd;
   }
 
   function readIdentity() {
