@@ -122,7 +122,7 @@
   }
 
   if (data.exams.length) countEl.textContent = plural(data.exams.length, EXAM_FORMS) + " جاهز";
-  else countEl.textContent = "مفيش امتحانات لسه";
+  else countEl.textContent = "مفيش امتحانات جديدة حاليًا";
   footEl.textContent = "أي امتحان جديد بيتضاف هنا أوتوماتيك";
 
   /* ---------- identity ---------- */
@@ -713,7 +713,7 @@
       var meta = el("span", "card-meta");
       meta.appendChild(el("span", "pill", attempt.subject));
       meta.appendChild(el("span", "sep"));
-      meta.appendChild(el("span", null, dayLabel(attempt.startedAt)));
+      meta.appendChild(el("span", null, "تم التسليم · " + dayLabel(attempt.dueAt || attempt.startedAt)));
       body.appendChild(meta);
 
       var status = el("span", "result-status");
@@ -725,7 +725,7 @@
       } else if (isOverdue(attempt)) {
         status.textContent = "التصحيح لسه مخلصش";
       } else {
-        status.textContent = "النتيجة هتظهر الساعة ٩ بالليل";
+        status.textContent = "قيد التصحيح · النتيجة هتظهر النهارده الساعة ٩:٠٠ م";
       }
       body.appendChild(status);
 
@@ -807,6 +807,11 @@
     head.appendChild(
       el("p", "sheet-meta", "درجتك " + ar(attempt.score) + " من " + ar(attempt.total || attempt.count))
     );
+    if (attempt.wrong && attempt.wrong.length) {
+      head.appendChild(
+        el("p", "sheet-meta2", "أخطأت في " + plural(attempt.wrong.length, WRONG_FORMS) + " من " + ar(attempt.total || attempt.count))
+      );
+    }
     sheetBody.appendChild(head);
 
     var bank = (window.EXAM_QUESTIONS || {})[attempt.examId];
@@ -814,9 +819,6 @@
     if (!attempt.wrong || !attempt.wrong.length) {
       sheetBody.appendChild(el("p", "empty", "محلتش ولا سؤال غلط. تمام كده."));
     } else {
-      sheetBody.appendChild(
-        el("p", "wrong-title", "انت غلطت في " + plural(attempt.wrong.length, WRONG_FORMS) + " — دي إجاباتها:")
-      );
       var wrap = el("div", "wrong-box");
       attempt.wrong.forEach(function (num) {
         var question = null;
@@ -826,6 +828,7 @@
           }
         }
         var item = el("div", "wrong-item");
+        item.appendChild(el("p", "wrong-n", "السؤال " + ar(num)));
         item.appendChild(lineWith("wrong-q", "", question && question.text ? question.text : "سؤال " + ar(num)));
         var mine = attempt.answers && attempt.answers[num] != null ? String(attempt.answers[num]) : "";
         item.appendChild(lineWith("wrong-mine", "إجابتك: ", mine ? mine : "ماسبتش إجابة"));
@@ -841,6 +844,14 @@
     close.type = "button";
     close.addEventListener("click", closeSheet);
     sheetBody.appendChild(close);
+
+    if (!sheetEl.dataset.wired) {
+      sheetEl.dataset.wired = "1";
+      sheetEl.addEventListener("click", function (e) { if (e.target === sheetEl) closeSheet(); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && !sheetEl.hidden) closeSheet();
+      });
+    }
 
     sheetOpener = document.activeElement;
     sheetEl.hidden = false;
