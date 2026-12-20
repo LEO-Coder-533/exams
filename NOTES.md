@@ -71,3 +71,9 @@ browser may hold the old CSS for 10 min — refresh with
   The real POST was verified earlier tonight with a real row.
 - ChatGPT review loop PAUSED: OpenAI signed alyalysdn@gmail.com out for unusual activity
   (our automated browser). Do not sign in or open ChatGPT until main says so.
+
+## Review rule (his, 20:38)
+Every exam review goes to ChatGPT as CONTENT, not as an impression: send the full question
+set with the four options and the answer key, and ask it to rule on each question one by one
+(right / wrong / ambiguous / wording gives it away / term not the book's). Then fix or drop,
+and re-send. Same for every exam after this one.
