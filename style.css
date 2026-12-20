@@ -998,3 +998,8 @@ body.locked { overflow: hidden; }
 .sheet-meta2 { margin: 2px 0 0; font-size: 12.5px; font-weight: 700; color: #b91c1c; }
 .admin-score { flex-wrap: wrap; }
 .admin-save { flex: 1 0 100%; margin-top: 8px; }
+
+.admin-status { display:inline-block; margin: 6px 0 0; font-size: 11.5px; font-weight: 700; color: #6b7280; }
+.admin-status.is-done { color: #047857; }
+.admin-status.is-dirty { color: #b45309; }
+.admin-save[disabled] { opacity: .55; }
