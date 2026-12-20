@@ -8,6 +8,9 @@
      سيبها فاضية لحد ساعتها، والصفحة هتقول إن السكريبت لسه محتاج موافقة. */
   var ENDPOINT = window.ADMIN_ENDPOINT || "";
 
+  /* كلمة السر — مكانها هنا وبس. غيّرها من السطر ده وخلاص. */
+  var ADMIN_PASSWORD = "3ly2027";
+
   var TOKEN_KEY = "exams.adminToken";
   var screenEl = document.getElementById("screen");
   var noticeEl = document.getElementById("notice");
@@ -119,31 +122,27 @@
         input.focus();
         return;
       }
-      submit.disabled = true;
-      submit.textContent = "بيدخل…";
-      err.hidden = true;
-
-      post({ action: "login", password: value }).then(function (res) {
-        if (res && res.ok && res.token) {
-          setToken(res.token);
-          renderList();
-          return;
-        }
-        submit.disabled = false;
-        submit.textContent = "دخول";
+      if (value !== ADMIN_PASSWORD) {
         input.value = "";
-        err.textContent = res && res.error === "bad_password"
-          ? "كلمة السر غلط."
-          : "السكريبت مش راد. جرّب تاني بعد شوية.";
+        err.textContent = "كلمة السر غلط.";
         err.hidden = false;
         input.focus();
-      }).catch(function () {
-        submit.disabled = false;
-        submit.textContent = "دخول";
-        err.textContent = "مش عارف أوصل للسكريبت. اتأكد إن النت شغالة وجرّب تاني.";
-        err.hidden = false;
-      });
+        return;
+      }
+
+      setToken("open");
+      if (!ENDPOINT) {
+        renderLocked();
+        return;
+      }
+      renderList();
     });
+
+    if (!ENDPOINT) {
+      var warn = el("p", "admin-note",
+        "سكريبت النتائج لسه محتاج موافقة. بعد ما تتفعل، الدخول هيفتح قايمة الطلبة — قبل كده مفيش حاجة هتظهر.");
+      form.appendChild(warn);
+    }
 
     card.appendChild(form);
     screenEl.appendChild(card);
@@ -158,7 +157,7 @@
     var loading = el("p", "empty", "بنجيب الإجابات…");
     screenEl.appendChild(loading);
 
-    post({ action: "list", token: token() }).then(function (res) {
+    post({ action: "list", password: ADMIN_PASSWORD }).then(function (res) {
       if (res && res.error === "bad_token") {
         setToken("");
         renderLogin("الجلسة خلصت. ادخل تاني.");
@@ -230,7 +229,7 @@
       save.textContent = "بيحفظ…";
       post({
         action: "score",
-        token: token(),
+        password: ADMIN_PASSWORD,
         attemptId: row.attemptId,
         score: value
       }).then(function (res) {
@@ -262,7 +261,5 @@
 
   /* ---------- البداية ---------- */
 
-  if (!ENDPOINT) renderLocked();
-  else if (!token()) renderLogin();
-  else renderList();
+  renderLogin();
 })();
