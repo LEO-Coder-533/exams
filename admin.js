@@ -1,0 +1,268 @@
+/* لوحة المعلّم — كلمة السر بتتحقق في سكريبت جوجل، مش في الصفحة.
+   الصفحة دي مفيش فيها أي كلمة سر ولا أي بيانات طلبة. كل حاجة بتيجي من السكريبت. */
+
+(function () {
+  "use strict";
+
+  /* عنوان السكريبت — بيتحط بعد ما يتعمل النشر.
+     سيبها فاضية لحد ساعتها، والصفحة هتقول إن السكريبت لسه محتاج موافقة. */
+  var ENDPOINT = window.ADMIN_ENDPOINT || "";
+
+  var TOKEN_KEY = "exams.adminToken";
+  var screenEl = document.getElementById("screen");
+  var noticeEl = document.getElementById("notice");
+  var ledeEl = document.getElementById("lede");
+
+  function el(tag, cls, text) {
+    var node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function token() {
+    try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch (e) { return ""; }
+  }
+
+  function setToken(value) {
+    try {
+      if (value) sessionStorage.setItem(TOKEN_KEY, value);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    } catch (e) {}
+  }
+
+  function notice(text) {
+    if (!text) { noticeEl.hidden = true; noticeEl.textContent = ""; return; }
+    noticeEl.textContent = text;
+    noticeEl.hidden = false;
+  }
+
+  function post(payload) {
+    return fetch(ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      return res.text().then(function (raw) {
+        try { return JSON.parse(raw); }
+        catch (e) { throw new Error("bad_response"); }
+      });
+    });
+  }
+
+  /* ---------- الشاشات ---------- */
+
+  function renderLocked() {
+    ledeEl.textContent = "بتدخل بكلمة السر، وتكتب درجة كل طالب.";
+    screenEl.innerHTML = "";
+
+    var card = el("section", "admin-card");
+    card.appendChild(el("h2", "admin-title", "السكريبت لسه محتاج موافقة"));
+
+    var p1 = el("p", "admin-text",
+      "لوحة المعلّم بتشتغل من سكريبت جوجل اللي بيسجل النتايج. السكريبت مكتوب ومحفوظ، بس محتاج ضغطة موافقة واحدة من صاحب الحساب عشان يشتغل.");
+    var p2 = el("p", "admin-text",
+      "قبل الموافقة دي، مفيش قايمة طلبة ولا حفظ درجات. الصفحة مش هتدّعي إنها شغالة.");
+
+    card.appendChild(p1);
+    card.appendChild(p2);
+
+    var btn = el("button", "sheet-start", "الدخول مش متاح دلوقتي");
+    btn.type = "button";
+    btn.disabled = true;
+    btn.setAttribute("aria-disabled", "true");
+    card.appendChild(btn);
+
+    var note = el("p", "admin-note",
+      "كلمة السر مش مكتوبة في الصفحة دي ولا هتتكتب. الصفحة بتبعت كلمة السر للسكريبت وهو اللي بيقرر إذا كانت صح، عشان مفيش طالب يقدر يفتح كود الصفحة وياخد الدرجة.");
+    card.appendChild(note);
+
+    screenEl.appendChild(card);
+  }
+
+  function renderLogin(message) {
+    ledeEl.textContent = "اكتب كلمة السر عشان تدخل.";
+    screenEl.innerHTML = "";
+
+    var card = el("section", "admin-card");
+    card.appendChild(el("h2", "admin-title", "دخول المعلّم"));
+
+    var form = el("form", "admin-form");
+    form.noValidate = true;
+
+    var label = el("label", "admin-label", "كلمة السر");
+    label.setAttribute("for", "admin-pass");
+    var input = el("input", "admin-input");
+    input.id = "admin-pass";
+    input.type = "password";
+    input.autocomplete = "current-password";
+    input.required = true;
+    input.enterKeyHint = "go";
+
+    var submit = el("button", "sheet-start", "دخول");
+    submit.type = "submit";
+
+    var err = el("p", "admin-error", message || "");
+    err.hidden = !message;
+
+    form.appendChild(label);
+    form.appendChild(input);
+    form.appendChild(err);
+    form.appendChild(submit);
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var value = input.value;
+      if (!value) {
+        err.textContent = "اكتب كلمة السر الأول.";
+        err.hidden = false;
+        input.focus();
+        return;
+      }
+      submit.disabled = true;
+      submit.textContent = "بيدخل…";
+      err.hidden = true;
+
+      post({ action: "login", password: value }).then(function (res) {
+        if (res && res.ok && res.token) {
+          setToken(res.token);
+          renderList();
+          return;
+        }
+        submit.disabled = false;
+        submit.textContent = "دخول";
+        input.value = "";
+        err.textContent = res && res.error === "bad_password"
+          ? "كلمة السر غلط."
+          : "السكريبت مش راد. جرّب تاني بعد شوية.";
+        err.hidden = false;
+        input.focus();
+      }).catch(function () {
+        submit.disabled = false;
+        submit.textContent = "دخول";
+        err.textContent = "مش عارف أوصل للسكريبت. اتأكد إن النت شغالة وجرّب تاني.";
+        err.hidden = false;
+      });
+    });
+
+    card.appendChild(form);
+    screenEl.appendChild(card);
+    setTimeout(function () { input.focus(); }, 60);
+  }
+
+  function renderList() {
+    ledeEl.textContent = "الإجابات اللي مستنية تصحيح.";
+    screenEl.innerHTML = "";
+    notice("");
+
+    var loading = el("p", "empty", "بنجيب الإجابات…");
+    screenEl.appendChild(loading);
+
+    post({ action: "list", token: token() }).then(function (res) {
+      if (res && res.error === "bad_token") {
+        setToken("");
+        renderLogin("الجلسة خلصت. ادخل تاني.");
+        return;
+      }
+      if (!res || !res.ok) {
+        loading.textContent = "مش عارف أجيب الإجابات دلوقتي. جرّب تحديث الصفحة.";
+        return;
+      }
+      drawRows(res.rows || []);
+    }).catch(function () {
+      loading.textContent = "مش عارف أوصل للسكريبت. اتأكد إن النت شغالة وجرّب تحديث الصفحة.";
+    });
+  }
+
+  function drawRows(rows) {
+    screenEl.innerHTML = "";
+
+    if (!rows.length) {
+      screenEl.appendChild(el("p", "empty", "مفيش إجابات مستنية التصحيح دلوقتي."));
+      return;
+    }
+
+    var list = el("ul", "admin-list");
+    rows.forEach(function (row) {
+      list.appendChild(makeRow(row));
+    });
+    screenEl.appendChild(list);
+  }
+
+  function makeRow(row) {
+    var item = el("li", "admin-row");
+    var head = el("div", "admin-row-head");
+    head.appendChild(el("span", "admin-name", row.name || "من غير اسم"));
+    head.appendChild(el("span", "admin-meta", row.exam || ""));
+    item.appendChild(head);
+
+    var meta = el("p", "admin-meta2",
+      (row.subject ? row.subject + " · " : "") + (row.submittedAt || ""));
+    item.appendChild(meta);
+
+    var form = el("form", "admin-score");
+    var input = el("input", "admin-input admin-score-input");
+    input.type = "number";
+    input.min = "0";
+    input.max = String(row.total || 999);
+    input.step = "0.5";
+    input.inputMode = "decimal";
+    input.placeholder = "الدرجة";
+    input.setAttribute("aria-label", "درجة " + (row.name || "الطالب"));
+    if (row.score != null && row.score !== "") input.value = row.score;
+
+    var of = el("span", "admin-of", "من " + (row.total || "—"));
+    var save = el("button", "admin-save", row.score != null && row.score !== "" ? "تحديث" : "حفظ");
+    save.type = "submit";
+
+    form.appendChild(input);
+    form.appendChild(of);
+    form.appendChild(save);
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var value = input.value.trim();
+      if (value === "") {
+        input.focus();
+        return;
+      }
+      save.disabled = true;
+      save.textContent = "بيحفظ…";
+      post({
+        action: "score",
+        token: token(),
+        attemptId: row.attemptId,
+        score: value
+      }).then(function (res) {
+        save.disabled = false;
+        if (res && res.ok) {
+          save.textContent = "تم الحفظ";
+          save.classList.add("saved");
+          item.classList.add("done");
+          notice("الدرجة اتحفظت لـ " + (row.name || "الطالب") + ".");
+          return;
+        }
+        save.textContent = "حفظ";
+        if (res && res.error === "bad_token") {
+          setToken("");
+          renderLogin("الجلسة خلصت. ادخل تاني.");
+          return;
+        }
+        notice("الدرجة محصلتش. جرّب تاني.");
+      }).catch(function () {
+        save.disabled = false;
+        save.textContent = "حفظ";
+        notice("مش عارف أوصل للسكريبت. جرّب تاني.");
+      });
+    });
+
+    item.appendChild(form);
+    return item;
+  }
+
+  /* ---------- البداية ---------- */
+
+  if (!ENDPOINT) renderLocked();
+  else if (!token()) renderLogin();
+  else renderList();
+})();
