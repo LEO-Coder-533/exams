@@ -258,6 +258,8 @@
 
   function normalizeWrong(value) {
     if (!value) return null;
+    if (value && typeof value === "object" && Object.prototype.toString.call(value) !== "[object Array]" && value.wrong) value = value.wrong;
+    if (!value) return null;
     var parts = [];
     if (typeof value === "string") parts = value.split(/[,\u060C\s]+/);
     else if (Object.prototype.toString.call(value) === "[object Array]") parts = value;
@@ -268,6 +270,22 @@
       if (n) out.push(n);
     }
     return out.length ? out : null;
+  }
+
+  function normalizeAnswers(value) {
+    if (!value || typeof value !== "object" || Object.prototype.toString.call(value) === "[object Array]") return null;
+    var source = value.answers || value;
+    var out = {};
+    var any = false;
+    for (var key in source) {
+      if (!Object.prototype.hasOwnProperty.call(source, key)) continue;
+      if (key === "wrong") continue;
+      var v = source[key];
+      if (v == null) continue;
+      out[key] = String(v);
+      any = true;
+    }
+    return any ? out : null;
   }
 
   function newAttemptId() {
@@ -678,7 +696,11 @@
     attempts.forEach(function (attempt) {
       var ready = isReady(attempt);
       var item = el("li", "card-item");
-      var card = el("div", "card result-card" + (ready && !attempt.seenAt ? " is-new" : ""));
+      var card = el(ready ? "button" : "div", "card result-card" + (ready && !attempt.seenAt ? " is-new" : "") + (ready ? " is-tappable" : ""));
+      if (ready) {
+        card.type = "button";
+        card.setAttribute("aria-label", (attempt.title || "") + "، اعرف غلطك");
+      }
       var examRef = examsById[attempt.examId];
       var subj = subjectsById[attempt.subjectId || (examRef && examRef.subject)];
       if (subj && subj.color) card.style.setProperty("--c", subj.color);
@@ -707,16 +729,14 @@
       }
       body.appendChild(status);
 
-      if (ready && attempt.wrong && attempt.wrong.length) {
-        var wrongLine = el(
-          "span",
-          "result-wrong",
-          "غلطت في: " + attempt.wrong.map(ar).join("، ")
-        );
-        body.appendChild(wrongLine);
+      if (ready) {
+        body.appendChild(el("span", "result-open", "اعرف غلطك"));
       }
 
       card.appendChild(body);
+      if (ready) {
+        card.addEventListener("click", function () { openWrongSheet(attempt); });
+      }
       if (ready && !attempt.seenAt) {
         card.setAttribute("data-attempt", attempt.id || attempt.startedAt);
       }
@@ -728,6 +748,76 @@
     document.title = SITE_NAME + " · صندوق نتايجك";
     markSeenOnView(list);
   }
+
+  var WRONG_FORMS = { one: "سؤال واحد", two: "سؤالين", few: "أسئلة", many: "سؤال" };
+
+  /* سطر فيه تسمية عربي وقيمة ممكن تكون معادلة لاتينية — bdi بيخلي ترتيب القيمة صح. */
+  function lineWith(className, label, value) {
+    var p = el("p", className);
+    if (label) p.appendChild(document.createTextNode(label));
+    var bdi = document.createElement("bdi");
+    bdi.setAttribute("dir", /[\u0600-\u06FF]/.test(value) ? "rtl" : "ltr");
+    bdi.textContent = value;
+    p.appendChild(bdi);
+    return p;
+  }
+
+  function openWrongSheet(attempt) {
+    sheetBody.innerHTML = "";
+
+    var subject = subjectsById[attempt.subjectId] || { name: attempt.subject, color: "#334155" };
+    var head = el("div", "sheet-head");
+    head.style.setProperty("--c", subject.color);
+    head.appendChild(el("p", "sheet-subject", "امتحان " + (attempt.subject || "")));
+    var title = el("h2", "sheet-title", "امتحان " + (attempt.subject || "") + " تم تصحيحه");
+    title.id = "sheet-title";
+    title.setAttribute("dir", "auto");
+    head.appendChild(title);
+    head.appendChild(
+      el("p", "sheet-meta", "درجتك " + ar(attempt.score) + " من " + ar(attempt.total || attempt.count))
+    );
+    sheetBody.appendChild(head);
+
+    var bank = (window.EXAM_QUESTIONS || {})[attempt.examId];
+
+    if (!attempt.wrong || !attempt.wrong.length) {
+      sheetBody.appendChild(el("p", "empty", "محلتش ولا سؤال غلط. تمام كده."));
+    } else {
+      sheetBody.appendChild(
+        el("p", "wrong-title", "انت غلطت في " + plural(attempt.wrong.length, WRONG_FORMS) + " — دي إجاباتها:")
+      );
+      var wrap = el("div", "wrong-box");
+      attempt.wrong.forEach(function (num) {
+        var question = null;
+        if (bank && bank.questions) {
+          for (var i = 0; i < bank.questions.length; i++) {
+            if (String(bank.questions[i].n) === String(num)) { question = bank.questions[i]; break; }
+          }
+        }
+        var item = el("div", "wrong-item");
+        item.appendChild(lineWith("wrong-q", "", question && question.text ? question.text : "سؤال " + ar(num)));
+        var mine = attempt.answers && attempt.answers[num] != null ? String(attempt.answers[num]) : "";
+        item.appendChild(lineWith("wrong-mine", "إجابتك: ", mine ? mine : "ماسبتش إجابة"));
+        if (question && question.answer != null) {
+          item.appendChild(lineWith("wrong-right", "الصح: ", question.answer));
+        }
+        wrap.appendChild(item);
+      });
+      sheetBody.appendChild(wrap);
+    }
+
+    var close = el("button", "sheet-start", "تمام");
+    close.type = "button";
+    close.addEventListener("click", closeSheet);
+    sheetBody.appendChild(close);
+
+    sheetOpener = document.activeElement;
+    sheetEl.hidden = false;
+    document.body.classList.add("locked");
+    if (pageEl.inert !== undefined) pageEl.inert = true;
+    setTimeout(function () { close.focus(); }, 60);
+  }
+
 
   function focusHeading() {
     var heading = screenEl.querySelector("a.tile, h1");
@@ -768,6 +858,7 @@
           list[i].score = Number(score);
           list[i].total = Number(total);
           list[i].wrong = normalizeWrong(wrong);
+          list[i].answers = normalizeAnswers(wrong);
           list[i].seenAt = null;
           writeAttempts(list);
           return true;
