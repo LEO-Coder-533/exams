@@ -125,3 +125,45 @@ and re-send. Same for every exam after this one.
   questions. Its items are mixed (أكمل / اختر / صوّب / قارن / احسب / علل / ماذا يحدث), not MCQ only.
 - Open question for him: take only the «اختر» items, or convert the other book items to MCQ in
   the book's own wording?
+
+## 2026-12-20 21:44 — science-u4-geo prepared, NOT published
+- He chose: convert «أكمل» and «ما المقصود» to four-option MCQ, book wording, distractors from
+  the same lesson. Nothing goes live until he approves the answers.
+- Source of the 20: 11 official «اختر» items from the ministry student book (Science_AR_Prp3_Tr1.pdf,
+  2026/2027) — درس السجل الحفري printed p.94 (PDF 101, 5 items) and درس الأزمنة الجيولوجية
+  printed p.102 (PDF 109, 6 items) — plus 9 converted from كتاب الأداءات والتقييمات
+  (PDF 65 «أكمل» 1-2, PDF 66 «أكمل» 3-6, PDF 69/70 «ما المقصود»).
+- The assessments book has NO «اختر» section anywhere in its unit-4 sheets (PDF 61-75), and no
+  answer key at all; the student book has no key either, so every marked answer is reasoned from
+  the lesson text.
+- Terminology trap: this edition defines القالب = شكل التجويف الداخلي (ملء التجويف بمحاليل معادن)
+  and الطابع = انطباع الشكل الخارجي — the reverse of the older edition. He confirmed it himself.
+- السجل الصخري uses HIS wording: «جميع طبقات الصخور وتكوينها في القشرة الأرضية».
+- The converted «ما المقصود بمقياس الزمن الجيولوجي» duplicated the official lesson-2 Q1, so it was
+  swapped for converted «ما المقصود بقانون التعاقب الطبقي» to keep 20 distinct items.
+- Files: papers.js (EXAM_PAPERS["science-u4-geo"], count 20), questions.js (same bank for
+  «اعرف غلطك»), exams.js has the hub line COMMENTED OUT (nothing in the hub list).
+  Asset versions bumped for publish: exam.html papers.js?v=11, index.html questions.js?v=7.
+- Verified offline: node --check on all three; a checker mirroring exam.js cleanQuestions
+  (20 items, 4 options each, unique n/text/options, bank answer === options[correct]); and a jsdom
+  run of the real exam.html + exam.js — 20 questions render in order, all-correct scores ٢٠ من ٢٠,
+  attempt saved with wrong: [].
+- To publish: push papers.js, questions.js, exams.js (uncomment the science-u4-geo line), and the
+  two version bumps in one commit. Direct link will be
+  https://leo-coder-533.github.io/exams/exam.html?exam=science-u4-geo
+
+## 2026-12-20 21:55 — his four fixes, then published
+- Dropped the converted «تُعرَف ......... بأنها بقايا أو آثار كائنات حية قديمة…» item: it duplicated
+  the official lesson-1 Q1 «ماذا يُقصد بالحفرية؟». Official kept. Exam is now 19 questions.
+- Confirmed official Q3 is verbatim from the student book, printed p.94 (PDF 101):
+  «(3) ماذا نستنتج من تشريح الجناحين لنوعين من الكائنات الطائرة، أحدهما مدعوم بعظام، والآخر يمثل
+  امتدادًا للهيكل الخارجي للكائن؟» with options أ) وجود روابط تطورية بينهما ب) لا يوجد أصل مشترك
+  قريب بينهما ج) أيهما تطورا من نوع واحد نتيجة انعزال جغرافي د) أيهما تطورا من نوع واحد نتيجة
+  طفرات جينية. Nothing in it is ours.
+- Fixed the typo: «بالسنيوات» -> «بالسنوات» in that item's stem.
+- Mixed the paper: no lesson grouping, questions interleaved from both lessons and both sources.
+- Final paper: 19 items, correct-answer spread أ/ب/ج/د = 4/8/5/2.
+- Checks before push: node --check on the three files; checker (19 items, 4 options, unique
+  n/text/options, bank answer === options[correct]); jsdom run of the real exam.html + exam.js
+  (19 questions in order, all-correct = ١٩ من ١٩, attempt saved with wrong: []); hub test (one
+  science card, title «الوحدة الرابعة: تاريخ كوكب الأرض»).
