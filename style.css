@@ -993,3 +993,8 @@ body.locked { overflow: hidden; }
 .wrong-q bdi, .wrong-mine bdi, .wrong-right bdi {
   padding-inline: 1.5px;
 }
+
+.wrong-n { margin: 0 0 4px; font-size: 11.5px; font-weight: 700; color: #6b7280; }
+.sheet-meta2 { margin: 2px 0 0; font-size: 12.5px; font-weight: 700; color: #b91c1c; }
+.admin-score { flex-wrap: wrap; }
+.admin-save { flex: 1 0 100%; margin-top: 8px; }
