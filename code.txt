@@ -1,0 +1,178 @@
+/**
+ * امتحاناتي — سكريبت تسجيل النتائج
+ * نسخة آمنة: مفيش أي صلاحية إدارية، ومفيش كلمة سر مشتركة.
+ * العمليات المسموحة بس:
+ *   save  — يسجّل محاولة جديدة (كتابة فقط، ومش بيرجّع أي بيانات طلاب تانيين)
+ *   mine  — يرجّع نتيجة طالب واحد بس، بمعرّف جهازه هو
+ */
+
+var SHEET_ID = '1TwKpeHLiFHqWFx8I87SyiT6xDLJ6KNnfz1UwQMjTj4U';
+var TAB = 'النتائج';
+
+/* الأعمدة التسعة الأولى ثابتة زي ما هي. الجديد بيتضاف في الآخر بس. */
+var HEADER = [
+  'التاريخ والوقت',
+  'الاسم',
+  'الامتحان',
+  'الدرجة',
+  'من إجمالي',
+  'النسبة',
+  'أول محاولة أو مكررة',
+  'معرّف الطالب',
+  'معرّف المحاولة',
+  'عدد الغلط',
+  'أرقام الأسئلة الغلط'
+];
+
+var MIN_ID = 16;      /* أقل طول لمعرّف الطالب اللي نقبله كتوكن */
+var MAX_NAME = 40;
+var MAX_EXAM = 120;
+var MAX_WRONG = 60;
+
+function json(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  if (String(p.action || '') === 'mine') return mine_(p);
+  return json({ ok: true, alive: true });
+}
+
+function doPost(e) {
+  var data = {};
+  try {
+    data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+  } catch (err) {
+    return json({ ok: false, error: 'bad_json' });
+  }
+  var action = String(data.action || '');
+  if (action === 'save') return saveAttempt_(data);
+  if (action === 'mine') return mine_(data);
+  return json({ ok: false, error: 'unknown_action' });
+}
+
+function sheet_() {
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var sheet = ss.getSheetByName(TAB) || ss.getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADER);
+    return sheet;
+  }
+  /* لو الشيت قديم بتسع أعمدة، نضيف عنوانين العمودين الجديدين من غير ما نلمس القديم. */
+  var width = sheet.getLastColumn();
+  if (width < HEADER.length) {
+    sheet.getRange(1, width + 1, 1, HEADER.length - width).setValues([HEADER.slice(width)]);
+  }
+  return sheet;
+}
+
+function clean_(value, max) {
+  return String(value == null ? '' : value).replace(/[\r\n\t]/g, ' ').trim().slice(0, max);
+}
+
+function wrongNumbers_(data) {
+  var wrong = data.wrong;
+  if (!wrong && data.answers && data.key) {
+    wrong = [];
+    for (var n in data.key) {
+      if (!Object.prototype.hasOwnProperty.call(data.key, n)) continue;
+      var mine = data.answers[n] == null ? '' : String(data.answers[n]).trim();
+      var right = data.key[n] == null ? '' : String(data.key[n]).trim();
+      if (mine !== right) wrong.push(n);
+    }
+  }
+  if (!wrong || !wrong.length) return [];
+  var out = [];
+  for (var i = 0; i < wrong.length && out.length < MAX_WRONG; i++) {
+    var v = clean_(wrong[i], 8);
+    if (v) out.push(v);
+  }
+  return out;
+}
+
+/* كتابة فقط. مفيش أي قراءة لصفوف حد تاني، ومفيش أي إرجاع لبيانات غير الحالة. */
+function saveAttempt_(data) {
+  var name = clean_(data.name, MAX_NAME);
+  var exam = clean_(data.exam, MAX_EXAM);
+  var studentId = clean_(data.studentId, 64);
+  var attemptId = clean_(data.attemptId, 64);
+  var total = Number(data.total);
+
+  if (!name || !exam) return json({ ok: false, error: 'missing' });
+  if (studentId.length < MIN_ID) return json({ ok: false, error: 'no_id' });
+  if (attemptId.length < 8) return json({ ok: false, error: 'no_attempt' });
+  if (!isFinite(total) || total < 0 || total > 1000) return json({ ok: false, error: 'bad_total' });
+
+  var wrong = wrongNumbers_(data);
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return json({ ok: false, error: 'busy' });
+
+  try {
+    var sheet = sheet_();
+    var last = sheet.getLastRow();
+    /* بنقرأ الأعمدة السبعة الأولى والتاسع بس: معرّف الطالب (٨) ومعرّف المحاولة (٩). */
+    var rows = last > 1 ? sheet.getRange(2, 1, last - 1, 9).getValues() : [];
+
+    var sameExam = 0;
+    var already = false;
+    for (var i = 0; i < rows.length; i++) {
+      if (String(rows[i][7]) !== studentId) continue;          /* معرّف الطالب */
+      if (String(rows[i][8]) === attemptId) already = true;    /* نفس المحاولة */
+      if (String(rows[i][2]) === exam) sameExam++;
+    }
+
+    /* نفس المحاولة اتبعتت تاني (دبل كليك أو نت قطعت وردّت) — مش بنسجّل صف جديد. */
+    if (already) return json({ ok: true, duplicate: true, repeat: sameExam > 1 });
+
+    var repeat = sameExam > 0;
+
+    sheet.appendRow([
+      Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm:ss'),
+      name,
+      exam,
+      '',                      /* الدرجة: بيسيبها فاضية للمعلم */
+      total || '',
+      '',                      /* النسبة: بتتحسب لما الدرجة تتكتب */
+      repeat ? 'مكررة' : 'أولى',
+      studentId,
+      attemptId,
+      wrong.length,
+      wrong.join(', ')
+    ]);
+
+    return json({ ok: true, duplicate: false, repeat: repeat });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* قراءة نتيجة طالب واحد بس، بمعرّف جهازه. مفيش أسماء ولا صفوف حد تاني. */
+function mine_(data) {
+  var studentId = clean_(data.studentId, 64);
+  if (studentId.length < MIN_ID) return json({ ok: false, error: 'no_id' });
+
+  var sheet = sheet_();
+  var last = sheet.getLastRow();
+  if (last < 2) return json({ ok: true, results: [] });
+
+  var rows = sheet.getRange(2, 1, last - 1, HEADER.length).getValues();
+  var out = [];
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][7]) !== studentId) continue;   /* عمود معرّف الطالب */
+    var score = rows[i][3];
+    out.push({
+      attemptId: String(rows[i][8] || ''),
+      exam: String(rows[i][2] || ''),
+      submittedAt: String(rows[i][0] || ''),
+      score: score === '' || score == null ? null : Number(score),
+      total: rows[i][4] === '' ? null : Number(rows[i][4]),
+      wrongCount: rows[i][9] === '' ? null : Number(rows[i][9]),
+      wrong: String(rows[i][10] || '')
+        .split(',')
+        .map(function (s) { return s.trim(); })
+        .filter(function (s) { return s !== ''; })
+    });
+  }
+  return json({ ok: true, results: out });
+}
