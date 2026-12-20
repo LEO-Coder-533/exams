@@ -204,14 +204,14 @@
     input.type = "number";
     input.min = "0";
     input.max = String(row.total || 999);
-    input.step = "0.5";
-    input.inputMode = "decimal";
+    input.step = "1";
+    input.inputMode = "numeric";
     input.placeholder = "الدرجة";
     input.setAttribute("aria-label", "درجة " + (row.name || "الطالب"));
     if (row.score != null && row.score !== "") input.value = row.score;
 
     var of = el("span", "admin-of", "من " + (row.total || "—"));
-    var save = el("button", "admin-save", row.score != null && row.score !== "" ? "تحديث" : "حفظ");
+    var save = el("button", "admin-save", "حفظ الدرجة");
     save.type = "submit";
 
     form.appendChild(input);
@@ -221,7 +221,14 @@
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var value = input.value.trim();
-      if (value === "") {
+      var total = Number(row.total) || 0;
+      if (value === "" || !/^\d+$/.test(value)) {
+        notice("اكتب الدرجة كرقم صحيح.");
+        input.focus();
+        return;
+      }
+      if (Number(value) < 0 || (total && Number(value) > total)) {
+        notice("الدرجة لازم تكون بين ٠ و" + total + ".");
         input.focus();
         return;
       }
@@ -241,7 +248,7 @@
           notice("الدرجة اتحفظت لـ " + (row.name || "الطالب") + ".");
           return;
         }
-        save.textContent = "حفظ";
+        save.textContent = "حفظ الدرجة";
         if (res && res.error === "bad_token") {
           setToken("");
           renderLogin("الجلسة خلصت. ادخل تاني.");
@@ -250,7 +257,7 @@
         notice("الدرجة محصلتش. جرّب تاني.");
       }).catch(function () {
         save.disabled = false;
-        save.textContent = "حفظ";
+        save.textContent = "حفظ الدرجة";
         notice("مش عارف أوصل للسكريبت. جرّب تاني.");
       });
     });
