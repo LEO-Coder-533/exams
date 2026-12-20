@@ -256,6 +256,20 @@
     return list;
   }
 
+  function normalizeWrong(value) {
+    if (!value) return null;
+    var parts = [];
+    if (typeof value === "string") parts = value.split(/[,\u060C\s]+/);
+    else if (Object.prototype.toString.call(value) === "[object Array]") parts = value;
+    else return null;
+    var out = [];
+    for (var i = 0; i < parts.length; i++) {
+      var n = String(parts[i]).trim();
+      if (n) out.push(n);
+    }
+    return out.length ? out : null;
+  }
+
   function newAttemptId() {
     return "at-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
@@ -693,6 +707,15 @@
       }
       body.appendChild(status);
 
+      if (ready && attempt.wrong && attempt.wrong.length) {
+        var wrongLine = el(
+          "span",
+          "result-wrong",
+          "غلطت في: " + attempt.wrong.map(ar).join("، ")
+        );
+        body.appendChild(wrongLine);
+      }
+
       card.appendChild(body);
       if (ready && !attempt.seenAt) {
         card.setAttribute("data-attempt", attempt.id || attempt.startedAt);
@@ -738,12 +761,13 @@
   window.ExamsHub = {
     identity: readIdentity,
     recordAttempt: recordAttempt,
-    recordScore: function (examId, score, total) {
+    recordScore: function (examId, score, total, wrong) {
       var list = readAttempts();
       for (var i = list.length - 1; i >= 0; i--) {
         if (list[i].examId === examId) {
           list[i].score = Number(score);
           list[i].total = Number(total);
+          list[i].wrong = normalizeWrong(wrong);
           list[i].seenAt = null;
           writeAttempts(list);
           return true;
