@@ -35,7 +35,14 @@
     return node;
   }
 
-  function ar(n) { return Number(n).toLocaleString("ar-EG"); }
+  function ar(n) {
+    var v = Number(n);
+    if (!isFinite(v)) {
+      var raw = n == null ? "" : String(n);
+      return raw === "NaN" ? "—" : raw;
+    }
+    return v.toLocaleString("ar-EG");
+  }
 
   function plural(n, forms) {
     if (n === 1) return forms.one;
@@ -278,6 +285,19 @@
     return saved;
   }
 
+  /* الشيت بيحفظ نص زي «'2، 3، 5»: الأبستروف عشان الإكسل ميحوّلهم تاريخ،
+     والفاصلة عربية. هنا بنطلّع أرقام الأسئلة بس — بنحوّل الأرقام العربية
+     لإنجليزي وبنشيل أي حاجة مش رقم، عشان «السؤال ٢» تطلع رقم مش «ليس رقمًا». */
+  function questionNumber(value) {
+    var s = String(value == null ? "" : value);
+    s = s.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x0660); });
+    s = s.replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x06F0); });
+    s = s.replace(/[^0-9]/g, "");
+    if (!s || s.length > 3) return "";
+    var num = parseInt(s, 10);
+    return isFinite(num) && num > 0 ? String(num) : "";
+  }
+
   function normalizeWrong(value) {
     if (!value) return null;
     if (value && typeof value === "object" && Object.prototype.toString.call(value) !== "[object Array]" && value.wrong) value = value.wrong;
@@ -288,8 +308,8 @@
     else return null;
     var out = [];
     for (var i = 0; i < parts.length; i++) {
-      var n = String(parts[i]).trim();
-      if (n) out.push(n);
+      var n = questionNumber(parts[i]);
+      if (n && out.indexOf(n) < 0) out.push(n);
     }
     return out.length ? out : null;
   }
