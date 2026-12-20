@@ -248,7 +248,9 @@ main {
 
 /* ---------- شاشة الخلاص ---------- */
 
-.done { text-align: center; padding: 6px 2px 0; }
+#screen { display: flex; flex-direction: column; flex: 1; }
+
+.done { text-align: center; padding: 6px 2px 0; margin: auto 0; }
 
 .done-badge {
   display: inline-flex;
