@@ -1,0 +1,73 @@
+# State at 2026-12-20 17:28 (task agent handoff notes)
+
+## Live
+https://leo-coder-533.github.io/exams/ — repo LEO-Coder-533/exams, branch main.
+Working copy here: /workspace/exams-hub (git clone, not a git repo with remote creds).
+Push: python3 /tmp/push.py "<msg>" file1 file2 ...  (uses vault token file
+/home/sandbox/.vault/github-token-2ddc96/password, created with
+`tools vault write-file --key password --name "GitHub token" --return-channel app_chat`).
+Pages goes live ~25-30s after push; style.css is served with max-age=600, so a
+browser may hold the old CSS for 10 min — refresh with
+`fetch('style.css',{cache:'reload'})` in the page, then reload.
+
+## Done today
+- contrast greys (#8b9099 -> #5f6672, --muted -> #626871, etc.), 5.1-5.8:1
+- result label from dueAt: النهارده / بكرة / يوم <date> + الساعة
+- wrong sheet: fixed head + .sheet-scroll + pinned «تمام», .sheet height:100dvh
+- admin.js rewritten: password gate (show/hide, error, session unlock, lock button)
+  -> «الدرجات بتتكتب من الشيت» + link. Password still one line only.
+- box head dot green (was dark slate default)
+
+## ChatGPT review (chat https://chatgpt.com/c/6b279e03-f8b8-83ea-807d-ec6f148c8bc0)
+- round 3 design: 9.65/10, no redesign. Teacher page as sheet gateway accepted.
+- code review: 7.5/10, not approved for launch. Fix list:
+  1 match attempts by attemptId (sheet col 9), not examId
+  2 refresh all display fields (score/total/wrong) when any changes
+  3 LockService around append + duplicate guard on attemptId
+  4 one JSON return per path
+  5 same attemptId in browser, col 9 and read
+  then end-to-end test (needs /exec).
+- NOTE: told ChatGPT the wrong column list at first; real nine are
+  date, name, exam, score, out of, percent, first-or-repeat, معرّف الطالب(8),
+  معرّف المحاولة(9) + عدد الغلط(10), أرقام الأسئلة الغلط(11). Script HEADER matches.
+- ChatGPT attachments exhausted until 2026-12-21 11:22; send code as text in the message.
+
+## Blocked
+- /exec deployment URL from the user (Apps Script project «امتحاناتي — تسجيل النتائج»).
+  Then: put URL in exams.js (window.RESULTS_ENDPOINT), wire box sync (code already drafted
+  in the chat message, see msg3), test one synthetic attempt, delete the row.
+- /downloads/code-973ceec4.gs (5751 bytes) is the pre-fix script; works, but has the
+  5 issues above.
+
+## Screenshots used in round 3
+/downloads/r3-1-box-390.png ... r3-7-wrong-desktop.png
+
+## 17:31 update
+- Corrected script (5 fixes, syntax-checked): /downloads/code-d015df1c.gs — supersedes code-973ceec4.gs.
+  Fixes: attemptId required + duplicate guard (col 9), LockService, single JSON per path
+  (doPost/doGet were double-wrapping an already-finished response — real break), input
+  validation, and client-side refresh of score+total+wrong together by attemptId.
+- Live now: exams.js has `window.RESULTS_ENDPOINT = ""` (fill at deploy); hub passes
+  ?student=&exam=&attempt= to the exam page.
+- Exam pages must POST {action:"save", name, exam, total, studentId, attemptId, wrong}.
+- ChatGPT chat: https://chatgpt.com/c/6b279e03-f8b8-83ea-807d-ec6f148c8bc0
+  Browser lease used: L-j7ydr2aruyzyg7sislnof4x4hvajgg6e (config-b, expires 21:07 local).
+- Next: /exec from him -> fill RESULTS_ENDPOINT -> synthetic attempt -> check row/score/box
+  -> delete the row -> send corrected script as text to ChatGPT for the final verdict.
+
+## 20:20 update — first real exam page
+- New files: exam.html, exam.css, exam.js, papers.js. exam.js runs one paper from
+  window.EXAM_PAPERS[examId]; papers.js holds science-u4 (15 MCQ, book الوحدة الرابعة).
+- questions.js has the science-u4 bank (n/text/answer) so «اعرف غلطك» works.
+- exams.js: the science-u4 line is REMOVED on purpose. His new rule (20:13): no exam goes
+  in the list until he checks the answers. Page is reachable only by direct link:
+  https://leo-coder-533.github.io/exams/exam.html?exam=science-u4
+- exam.html and index.html now load assets with ?v=N. BUMP N on both when you change
+  a file: GitHub Pages caches assets 600s, and a stale copy looks like a bug.
+- Page flow verified in a phone-width browser: all 15 questions, unanswered-confirm sheet,
+  submit -> score + wrong list in localStorage, box shows «درجتك ١٢ من ١٥», reload after
+  submit shows the done screen (no redo), «اعرف غلطك» shows question + his answer + right one.
+- The submit test ran with window.RESULTS_ENDPOINT blanked so no test row went to the sheet.
+  The real POST was verified earlier tonight with a real row.
+- ChatGPT review loop PAUSED: OpenAI signed alyalysdn@gmail.com out for unusual activity
+  (our automated browser). Do not sign in or open ChatGPT until main says so.
