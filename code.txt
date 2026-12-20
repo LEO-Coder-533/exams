@@ -6,6 +6,9 @@
  *   mine  — يرجّع نتيجة طالب واحد بس، بمعرّف جهازه هو
  */
 
+/* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
+var SCRIPT_VERSION = '4';
+
 var SHEET_ID = '1TwKpeHLiFHqWFx8I87SyiT6xDLJ6KNnfz1UwQMjTj4U';
 var TAB = 'النتائج';
 
@@ -36,7 +39,7 @@ function json(obj) {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (String(p.action || '') === 'mine') return mine_(p);
-  return json({ ok: true, alive: true });
+  return json({ ok: true, alive: true, version: SCRIPT_VERSION });
 }
 
 function doPost(e) {
@@ -145,9 +148,10 @@ function saveAttempt_(data) {
       studentId,
       attemptId,
       wrong.length,
-      /* الفاصلة العربي مش بتتحوّل تاريخ زي الفاصلة اللاتينية: "2, 3, 5" الشيت بيقراها تاريخ،
-         لكن "2، 3، 5" بتفضل نص. الموقع بيفصل على النوعين. */
-      wrong.join('، ')
+      /* حاجتين مع بعض عشان مفيش لغة في الشيت تحوّلها تاريخ:
+         الشرطة اللي في الأول بتجبر الخلية تبقى نص حرفي، والفاصلة العربي مش فاصل أرقام.
+         الشيت بيشيل الشرطة وقت الحفظ، والموقع بيفصل على النوعين. */
+      "'" + wrong.join('، ')
     ]);
 
     return json({ ok: true, duplicate: false, repeat: repeat });
