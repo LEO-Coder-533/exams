@@ -10,7 +10,7 @@
 */
 
 /* لينك نشر سكريبت النتايج (بينتهي بـ /exec). سيبها فاضية لحد ما النشر يتم. */
-window.RESULTS_ENDPOINT = "";
+window.RESULTS_ENDPOINT = "https://script.google.com/macros/s/AKfycbzS7z3mjOxZ9SMAE8E6f4MiBPj980LyokOuKlA2_wBujBdtX4k2ipwUu52H8bsGrNgWuA/exec";
 
 window.EXAM_DATA = {
   subjects: [
