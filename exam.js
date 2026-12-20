@@ -10,6 +10,7 @@
 
   var IDENTITY_KEY = "exams.identity";
   var ATTEMPTS_KEY = "exams.attempts";
+  var DRAFTS_KEY = "exams.drafts";
   var MARKS = ["أ", "ب", "ج", "د"];
   var SITE_NAME = "امتحاناتي";
 
@@ -19,7 +20,7 @@
   var attemptId = String(params.get("attempt") || "").trim();
 
   var paper = (window.EXAM_PAPERS || {})[examId] || null;
-  var questions = cleanQuestions(paper);
+  var questions = cleanQuestions(paper, examId);
 
   var screenEl = document.getElementById("screen");
   var subjectEl = document.getElementById("subject");
@@ -27,6 +28,7 @@
   var progressEl = document.getElementById("progress");
   var barEl = document.getElementById("bar-fill");
   var counterEl = document.getElementById("counter");
+  var answeredEl = document.getElementById("answered");
   var footEl = document.getElementById("foot");
   var prevBtn = document.getElementById("prev");
   var nextBtn = document.getElementById("next");
@@ -36,9 +38,11 @@
   var gateNote = document.getElementById("gate-note");
 
   var identity = readIdentity();
-  var answers = {};      /* رقم السؤال -> ترتيب الاختيار */
+  var studentId = resolveStudentId();
+  var answers = {};        /* رقم السؤال -> ترتيب الاختيار */
   var current = 0;
-  var sentState = "";    /* "sent" | "local" | "" */
+  var isSubmitting = false;
+  var lastFocus = null;
 
   /* ---------- أدوات ---------- */
 
@@ -67,19 +71,45 @@
     return "at-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
 
-  function cleanQuestions(source) {
+  /* الهوية: معرّف الطالب اللي في اللينك هو صاحب المحاولة. هوية الجهاز
+     بتستخدم بس لو اللينك مش جايب معرّف، عشان جهاز مشترك مايسجّلش
+     نتيجة الطالب اللي قبله. */
+  function resolveStudentId() {
+    if (studentIdParam) return studentIdParam;
+    if (identity && identity.studentId) return identity.studentId;
+    return newStudentId();
+  }
+
+  function cleanQuestions(source, id) {
     if (!source || !Array.isArray(source.questions)) return [];
     var out = [];
+    var seen = {};
     source.questions.forEach(function (q, i) {
-      if (!q || !Array.isArray(q.options) || q.options.length < 2) return;
-      if (typeof q.correct !== "number" || q.correct < 0 || q.correct >= q.options.length) return;
-      out.push({
-        n: typeof q.n === "number" ? q.n : i + 1,
-        text: String(q.text || ""),
-        options: q.options.map(function (o) { return String(o); }),
-        correct: q.correct
+      if (!q || !Array.isArray(q.options) || q.options.length !== 4) return;
+      if (typeof q.text !== "string" || !q.text.trim()) return;
+      if (typeof q.correct !== "number" || q.correct % 1 !== 0) return;
+      if (q.correct < 0 || q.correct > 3) return;
+      var n = typeof q.n === "number" && q.n % 1 === 0 && q.n > 0 ? q.n : i + 1;
+      if (seen[n]) return;
+      var options = [];
+      var empty = false;
+      q.options.forEach(function (o) {
+        var text = String(o == null ? "" : o).trim();
+        if (!text) empty = true;
+        options.push(text);
       });
+      if (empty) return;
+      seen[n] = true;
+      out.push({ n: n, text: q.text, options: options, correct: q.correct });
     });
+    var expected = Number(source.count);
+    if (isFinite(expected) && expected > 0 && out.length !== expected) {
+      /* ورقة ناقصة أو زيادة: منعرضش امتحان ناقص بدل ما نصفّح غلط. */
+      if (window.console && console.warn) {
+        console.warn("EXAM " + id + ": expected " + expected + " questions, got " + out.length);
+      }
+      return [];
+    }
     return out;
   }
 
@@ -96,12 +126,12 @@
   function saveIdentity(name) {
     var saved = {
       name: name,
-      studentId: (identity && identity.studentId) || studentIdParam || newStudentId(),
+      studentId: studentId,
       savedAt: new Date().toISOString()
     };
     try {
       localStorage.setItem(IDENTITY_KEY, JSON.stringify(saved));
-      identity = readIdentity() || saved;
+      identity = saved;
     } catch (e) {
       identity = saved;
     }
@@ -117,17 +147,80 @@
     }
   }
 
+  /* بترجّع true لو الحفظ تم فعلًا. */
   function writeAttempts(list) {
-    try { localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(list.slice(-60))); } catch (e) {}
+    try {
+      localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(list.slice(-60)));
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
+  /* المحاولة لازم تكون بنفس المعرّف والامتحان والطالب. */
   function findAttempt() {
     if (!attemptId) return null;
     var list = readAttempts();
     for (var i = list.length - 1; i >= 0; i--) {
-      if (list[i] && list[i].id === attemptId) return list[i];
+      var entry = list[i];
+      if (!entry || entry.id !== attemptId) continue;
+      if (entry.examId && entry.examId !== examId) continue;
+      if (entry.studentId && entry.studentId !== studentId) continue;
+      return entry;
     }
     return null;
+  }
+
+  function updateAttempt(patch) {
+    var list = readAttempts();
+    for (var i = list.length - 1; i >= 0; i--) {
+      if (!list[i] || list[i].id !== attemptId) continue;
+      for (var key in patch) {
+        if (Object.prototype.hasOwnProperty.call(patch, key)) list[i][key] = patch[key];
+      }
+      return writeAttempts(list);
+    }
+    return false;
+  }
+
+  /* ---------- مسودة الإجابات ---------- */
+
+  function readDrafts() {
+    try {
+      var all = JSON.parse(localStorage.getItem(DRAFTS_KEY) || "{}");
+      return all && typeof all === "object" ? all : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function saveDraft() {
+    if (!attemptId) return;
+    try {
+      var all = readDrafts();
+      all[attemptId] = { answers: answers, savedAt: new Date().toISOString() };
+      localStorage.setItem(DRAFTS_KEY, JSON.stringify(all));
+    } catch (e) {}
+  }
+
+  function loadDraft() {
+    if (!attemptId) return;
+    var all = readDrafts();
+    var draft = all[attemptId];
+    if (!draft || !draft.answers || typeof draft.answers !== "object") return;
+    questions.forEach(function (q) {
+      var pick = draft.answers[q.n];
+      if (typeof pick === "number" && pick >= 0 && pick < q.options.length) answers[q.n] = pick;
+    });
+  }
+
+  function clearDraft() {
+    if (!attemptId) return;
+    try {
+      var all = readDrafts();
+      delete all[attemptId];
+      localStorage.setItem(DRAFTS_KEY, JSON.stringify(all));
+    } catch (e) {}
   }
 
   /* ---------- رأس الصفحة ---------- */
@@ -138,22 +231,27 @@
     document.title = (paper.title || "امتحان") + " · " + SITE_NAME;
   }
 
-  /* ---------- رسايل عامة ---------- */
-
-  function showCard(title, text, linkLabel) {
+  function showCard(title, text) {
     progressEl.hidden = true;
     footEl.hidden = true;
     screenEl.innerHTML = "";
     var card = el("div", "card-msg");
     card.appendChild(el("h2", null, title));
     if (text) card.appendChild(el("p", null, text));
-    var a = el("a", "btn-link btn-ghost", linkLabel || "رجّع للامتحانات");
+    var a = el("a", "btn-link btn-ghost", "رجّع للامتحانات");
     a.href = "./";
     card.appendChild(a);
     screenEl.appendChild(card);
   }
 
   /* ---------- شاشة السؤال ---------- */
+
+  function paintProgress() {
+    var total = questions.length;
+    barEl.style.width = Math.round(((current + 1) / total) * 100) + "%";
+    counterEl.textContent = "السؤال " + ar(current + 1) + " من " + ar(total);
+    if (answeredEl) answeredEl.textContent = "أجبت " + ar(answeredCount()) + " من " + ar(total);
+  }
 
   function renderQuestion(index) {
     if (!questions.length) return;
@@ -162,8 +260,7 @@
 
     progressEl.hidden = false;
     footEl.hidden = false;
-    barEl.style.width = Math.round(((current + 1) / questions.length) * 100) + "%";
-    counterEl.textContent = "السؤال " + ar(current + 1) + " من " + ar(questions.length);
+    paintProgress();
 
     screenEl.innerHTML = "";
     var card = el("div", "q-card");
@@ -193,6 +290,8 @@
           if (k === i) labels[k].classList.add("sel");
           else labels[k].classList.remove("sel");
         }
+        saveDraft();
+        paintProgress();
       });
       label.appendChild(input);
       label.appendChild(el("span", "mark", MARKS[i] || String(i + 1)));
@@ -224,57 +323,102 @@
     var left = questions.length - answeredCount();
     if (!left) { doSubmit(); return; }
 
+    lastFocus = nextBtn;
     var sheet = el("div", "sheet");
     var card = el("div", "sheet-card");
     card.setAttribute("role", "dialog");
     card.setAttribute("aria-modal", "true");
-    card.appendChild(el("h2", null, "لسه فيه " + ar(left) + " سؤال من غير إجابة"));
-    card.appendChild(el("p", null, "لو سلّمت دلوقتي، الأسئلة اللي من غير إجابة بتتحسب غلط."));
+    card.setAttribute("aria-labelledby", "sheet-title");
+
+    var heading = el("h2", null, "لسه فيه " + ar(left) + (left === 1 ? " سؤال" : " أسئلة") + " من غير إجابة");
+    heading.id = "sheet-title";
+    card.appendChild(heading);
+    card.appendChild(
+      el("p", null, "أجبت " + ar(answeredCount()) + " من " + ar(questions.length) + ". الأسئلة اللي من غير إجابة بتتحسب غلط.")
+    );
 
     var actions = el("div", "sheet-actions");
     var go = el("button", "sheet-go", "سلّم برضه");
     go.type = "button";
-    go.addEventListener("click", function () {
-      document.body.removeChild(sheet);
-      doSubmit();
-    });
     var back = el("button", "sheet-back", "راجع الأسئلة");
     back.type = "button";
-    back.addEventListener("click", function () { document.body.removeChild(sheet); });
+
+    function closeSheet(restore) {
+      if (sheet.parentNode) document.body.removeChild(sheet);
+      document.removeEventListener("keydown", onKey, true);
+      var main = document.getElementById("exam");
+      if (main) main.inert = false;
+      if (restore && lastFocus && lastFocus.focus) {
+        try { lastFocus.focus({ preventScroll: true }); } catch (e) { lastFocus.focus(); }
+      }
+    }
+
+    function onKey(event) {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeSheet(true);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      var items = [go, back];
+      var first = items[0];
+      var last = items[1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    }
+
+    go.addEventListener("click", function () {
+      closeSheet(false);
+      doSubmit();
+    });
+    back.addEventListener("click", function () { closeSheet(true); });
 
     actions.appendChild(go);
     actions.appendChild(back);
     card.appendChild(actions);
     sheet.appendChild(card);
+
+    var main = document.getElementById("exam");
+    if (main) main.inert = true;
     document.body.appendChild(sheet);
+    document.addEventListener("keydown", onKey, true);
     setTimeout(function () { go.focus(); }, 40);
   }
 
   function doSubmit() {
+    if (isSubmitting) return;
+    isSubmitting = true;
+
     var score = 0;
     var wrong = [];
     var picked = {};
 
     questions.forEach(function (q) {
       var choice = answers[q.n];
-      if (choice === q.correct) {
-        score++;
-      } else {
-        wrong.push(q.n);
-      }
+      if (choice === q.correct) score++;
+      else wrong.push(q.n);
       picked[q.n] = choice == null ? "" : (MARKS[choice] || String(choice + 1));
     });
 
     var name = identity ? identity.name : "";
-    var studentId = (identity && identity.studentId) || studentIdParam;
+    var saved = recordLocal(name, score, wrong, picked);
 
-    recordLocal(name, score, wrong, picked);
-    showDone(score, wrong);
+    showDone(score, wrong, {
+      saved: saved,
+      sendState: saved ? "pending" : "pending"
+    });
 
-    sendToSheet({ name: name, studentId: studentId, score: score, wrong: wrong }).then(function (ok) {
-      sentState = ok ? "sent" : "local";
-      var note = document.getElementById("done-send");
-      if (note && !ok) note.hidden = false;
+    sendToSheet({ name: name, score: score, wrong: wrong }).then(function (ok) {
+      isSubmitting = false;
+      if (saved) {
+        updateAttempt({ sendState: ok ? "sent" : "failed", sentAt: ok ? new Date().toISOString() : null });
+      }
+      paintSendState(ok ? "sent" : "failed", saved);
     });
   }
 
@@ -298,6 +442,7 @@
         startedAt: now,
         dueAt: now,
         seenAt: null,
+        studentId: studentId,
         name: name
       };
       list.push(entry);
@@ -308,13 +453,17 @@
     entry.answers = picked;
     entry.seenAt = null;
     entry.submittedAt = now;
+    entry.sendState = entry.sendState === "sent" ? "sent" : "pending";
     entry.name = name;
-    writeAttempts(list);
+    var ok = writeAttempts(list);
+    if (ok) clearDraft();
+    return ok;
   }
 
   function sendToSheet(payload) {
     var endpoint = String(window.RESULTS_ENDPOINT || "").trim();
     if (!endpoint) return Promise.resolve(false);
+    if (!attemptId) attemptId = newAttemptId();
     return fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -324,7 +473,7 @@
         exam: paper.title || "",
         total: questions.length,
         score: payload.score,
-        studentId: payload.studentId,
+        studentId: studentId,
         attemptId: attemptId,
         wrong: payload.wrong
       })
@@ -336,7 +485,7 @@
 
   /* ---------- شاشة الخلاص ---------- */
 
-  function showDone(score, wrong) {
+  function showDone(score, wrong, state) {
     progressEl.hidden = true;
     footEl.hidden = true;
     screenEl.innerHTML = "";
@@ -354,10 +503,8 @@
     else note.textContent = "غلطت في " + ar(wrong.length) + (wrong.length === 1 ? " سؤال" : " أسئلة") + ". هتشوف غلطك والإجابة الصح في صندوقك.";
     box.appendChild(note);
 
-    var sendNote = el("p", "done-note", "النتيجة محفوظة على الجهاز، وهتظهر في صندوقك.");
+    var sendNote = el("p", "done-note send-note");
     sendNote.id = "done-send";
-    sendNote.hidden = sentState !== "local";
-    sendNote.style.marginTop = "10px";
     box.appendChild(sendNote);
 
     var actions = el("div", "done-actions");
@@ -371,6 +518,24 @@
 
     screenEl.appendChild(box);
     window.scrollTo(0, 0);
+    paintSendState(state && state.sendState ? state.sendState : "pending", !(state && state.saved === false));
+  }
+
+  function paintSendState(state, saved) {
+    var note = document.getElementById("done-send");
+    if (!note) return;
+    if (saved === false) {
+      note.hidden = false;
+      note.textContent = "النتيجة مش متحفظة على الجهاز (المتصفح رافض التخزين). صوّر الشاشة دي قبل ما تقفل.";
+      return;
+    }
+    if (state === "sent") {
+      note.hidden = true;
+      note.textContent = "";
+      return;
+    }
+    note.hidden = false;
+    note.textContent = "النتيجة محفوظة على الجهاز، ولسه بتتبعت للتصحيح. لو النت قطع هتتبعت تاني لما تفتح الصفحة.";
   }
 
   /* ---------- البوابة ---------- */
@@ -406,25 +571,39 @@
     else confirmSubmit();
   });
 
+  function resumeIfScored(entry) {
+    showDone(Number(entry.score), Array.isArray(entry.wrong) ? entry.wrong : [], {
+      saved: true,
+      sendState: entry.sendState || "sent"
+    });
+    if (entry.sendState !== "sent") {
+      sendToSheet({
+        name: entry.name || (identity ? identity.name : ""),
+        score: Number(entry.score),
+        wrong: Array.isArray(entry.wrong) ? entry.wrong : []
+      }).then(function (ok) {
+        if (ok) updateAttempt({ sendState: "sent", sentAt: new Date().toISOString() });
+        paintSendState(ok ? "sent" : "failed", true);
+      });
+    }
+  }
+
   function boot() {
     if (!paper) {
-      showCard("الامتحان مش موجود", "اللينك اللي فتحته مش مضبوط، أو الامتحان اتشال.", "رجّع للامتحانات");
+      showCard("الامتحان مش موجود", "اللينك اللي فتحته مش مضبوط، أو الامتحان اتشال.");
       return;
     }
     if (!questions.length) {
-      showCard("الامتحان لسه مش جاهز", "الأسئلة مش متسجلة على الموقع. جرّب تاني بعد شوية.", "رجّع للامتحانات");
+      showCard("الامتحان لسه مش جاهز", "الأسئلة مش متسجلة على الموقع كاملة. جرّب تاني بعد شوية.");
       return;
     }
 
     var done = findAttempt();
-    if (done && done.score != null) {
-      sentState = "sent";
-      showDone(Number(done.score), Array.isArray(done.wrong) ? done.wrong : []);
-      return;
-    }
+    if (done && done.score != null) { resumeIfScored(done); return; }
 
     if (!identity) { openGate(); return; }
 
+    loadDraft();
     renderQuestion(0);
   }
 
