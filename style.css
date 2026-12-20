@@ -1003,3 +1003,5 @@ body.locked { overflow: hidden; }
 .admin-status.is-done { color: #047857; }
 .admin-status.is-dirty { color: #b45309; }
 .admin-save[disabled] { opacity: .55; }
+
+.admin-open { display:inline-block; margin-top: 10px; font-size: 13px; font-weight: 700; color: #047857; text-decoration: underline; text-underline-offset: 3px; }
