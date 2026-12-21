@@ -963,24 +963,6 @@
        قبل ما نعرضها، عشان ما تتقريش حرف حرف وتطلع «السؤال ليس رقمًا». */
     var wrongNums = normalizeWrong(attempt.wrong);
 
-    var subject = subjectsById[attempt.subjectId] || { name: attempt.subject, color: "#334155" };
-    var head = el("div", "sheet-head");
-    head.style.setProperty("--c", subject.color);
-    head.appendChild(el("p", "sheet-subject", "امتحان " + (attempt.subject || "")));
-    var title = el("h2", "sheet-title", "امتحان " + (attempt.subject || "") + " تم تصحيحه");
-    title.id = "sheet-title";
-    title.setAttribute("dir", "auto");
-    head.appendChild(title);
-    head.appendChild(
-      el("p", "sheet-meta", "درجتك " + ar(attempt.score) + " من " + ar(attempt.total || attempt.count))
-    );
-    if (wrongNums && wrongNums.length) {
-      head.appendChild(
-        el("p", "sheet-meta2", "أخطأت في " + plural(wrongNums.length, WRONG_FORMS) + " من " + ar(attempt.total || attempt.count))
-      );
-    }
-    sheetBody.appendChild(head);
-
     var bank = (window.EXAM_QUESTIONS || {})[attempt.examId];
     /* المراجعة بتيجي من السيرفر مع التصحيح (attempt.review): نص السؤال والإجابة الصح.
        دي الأولوية؛ البنك المحلي بقى احتياطي للمحاولات القديمة بس. */
@@ -1006,6 +988,25 @@
       });
       if (derived.length === expectedWrong) wrongNums = derived;
     }
+
+
+    var subject = subjectsById[attempt.subjectId] || { name: attempt.subject, color: "#334155" };
+    var head = el("div", "sheet-head");
+    head.style.setProperty("--c", subject.color);
+    head.appendChild(el("p", "sheet-subject", "امتحان " + (attempt.subject || "")));
+    var title = el("h2", "sheet-title", "امتحان " + (attempt.subject || "") + " تم تصحيحه");
+    title.id = "sheet-title";
+    title.setAttribute("dir", "auto");
+    head.appendChild(title);
+    head.appendChild(
+      el("p", "sheet-meta", "درجتك " + ar(attempt.score) + " من " + ar(attempt.total || attempt.count))
+    );
+    if (wrongNums && wrongNums.length) {
+      head.appendChild(
+        el("p", "sheet-meta2", "أخطأت في " + plural(wrongNums.length, WRONG_FORMS) + " من " + ar(attempt.total || attempt.count))
+      );
+    }
+    sheetBody.appendChild(head);
 
     if (!wrongNums || !wrongNums.length) {
       sheetBody.appendChild(el("p", "empty", "محلتش ولا سؤال غلط. تمام كده."));
