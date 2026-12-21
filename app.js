@@ -59,7 +59,7 @@
     var time = d.toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" });
     if (same) return "النهارده " + time;
     if (yesterday) return "امبارح " + time;
-    return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" }) + " · " + time;
+    return d.toLocaleDateString("ar-EG", { day: "numeric", month: "long" }) + "، " + time;
   }
 
   /* موعد ظهور النتيجة: النهارده / بكرة / يوم وتاريخه لو أبعد من كده. */
@@ -207,7 +207,7 @@
   function paintWho(identity) {
     whoEl.hidden = !identity;
     if (identity) {
-      whoEl.textContent = "أهلاً " + identity.name + " · تغيير";
+      whoEl.textContent = "أهلاً " + identity.name + "، تغيير";
       whoEl.setAttribute("aria-label", "الاسم المحفوظ: " + identity.name + ". اضغط لتغيير الاسم");
     }
   }
@@ -494,7 +494,7 @@
     title.id = "sheet-title";
     title.setAttribute("dir", "auto");
     head.appendChild(title);
-    head.appendChild(el("p", "sheet-meta", exam.type + " · " + ar(exam.count) + " " + exam.countWord));
+    head.appendChild(el("p", "sheet-meta", exam.type + "، " + ar(exam.count) + " " + exam.countWord));
     sheetBody.appendChild(head);
 
     var note = el("div", "sheet-note");
@@ -673,7 +673,7 @@
 
     if (!data.subjects.length) {
       screenEl.appendChild(el("p", "empty", "مفيش امتحانات متسجلة لحد دلوقتي."));
-      document.title = SITE_NAME + " · تالتة إعدادي";
+      document.title = SITE_NAME + " — تالتة إعدادي";
       return;
     }
 
@@ -713,7 +713,7 @@
       );
     }
 
-    document.title = SITE_NAME + " · تالتة إعدادي";
+    document.title = SITE_NAME + " — تالتة إعدادي";
   }
 
   function renderSubject(subjectId) {
@@ -756,7 +756,7 @@
       screenEl.appendChild(cards);
     }
 
-    document.title = SITE_NAME + " · " + subject.name;
+    document.title = SITE_NAME + " — " + subject.name;
   }
 
   function renderBox() {
@@ -782,7 +782,7 @@
       screenEl.appendChild(
         el("p", "empty", "لسه محلتش أي امتحان. أول ما تحل امتحان، نتيجتك هتظهر هنا بعد التصحيح الساعة ٩ بالليل.")
       );
-      document.title = SITE_NAME + " · صندوق نتايجك";
+      document.title = SITE_NAME + " — صندوق نتايجك";
       return;
     }
 
@@ -807,7 +807,7 @@
       var meta = el("span", "card-meta");
       meta.appendChild(el("span", "pill", attempt.subject));
       meta.appendChild(el("span", "sep"));
-      meta.appendChild(el("span", null, "تم التسليم · " + dayLabel(attempt.startedAt)));
+      meta.appendChild(el("span", null, "تم التسليم، " + dayLabel(attempt.startedAt)));
       body.appendChild(meta);
 
       var status = el("span", "result-status");
@@ -819,7 +819,7 @@
       } else if (isOverdue(attempt)) {
         status.textContent = "التصحيح لسه مخلصش";
       } else {
-        status.textContent = "قيد التصحيح · النتيجة هتظهر " + dueLabel(attempt.dueAt || gradingDue(attempt.startedAt));
+        status.textContent = "قيد التصحيح، النتيجة هتظهر " + dueLabel(attempt.dueAt || gradingDue(attempt.startedAt));
       }
       body.appendChild(status);
 
@@ -839,7 +839,7 @@
     });
 
     screenEl.appendChild(list);
-    document.title = SITE_NAME + " · صندوق نتايجك";
+    document.title = SITE_NAME + " — صندوق نتايجك";
     markSeenOnView(list);
 
     /* بيرسم من المحفوظ على طول، وبعدين يسأل الشيت ويحدّث لو الدرجة اتغيرت. */
@@ -917,6 +917,15 @@
     sheetBody.appendChild(head);
 
     var bank = (window.EXAM_QUESTIONS || {})[attempt.examId];
+    /* المراجعة بتيجي من السيرفر مع التصحيح (attempt.review): نص السؤال والإجابة الصح.
+       دي الأولوية؛ البنك المحلي بقى احتياطي للمحاولات القديمة بس. */
+    var review = Array.isArray(attempt.review) ? attempt.review : [];
+    function reviewItem(num) {
+      for (var r = 0; r < review.length; r++) {
+        if (String(review[r] && review[r].n) === String(num)) return review[r];
+      }
+      return null;
+    }
 
     if (!wrongNums || !wrongNums.length) {
       sheetBody.appendChild(el("p", "empty", "محلتش ولا سؤال غلط. تمام كده."));
@@ -924,7 +933,10 @@
       var wrap = el("div", "wrong-box");
       wrongNums.forEach(function (num) {
         var question = null;
-        if (bank && bank.questions) {
+        var fromServer = reviewItem(num);
+        if (fromServer) {
+          question = { text: fromServer.text || "", answer: fromServer.correct };
+        } else if (bank && bank.questions) {
           for (var i = 0; i < bank.questions.length; i++) {
             if (String(bank.questions[i].n) === String(num)) { question = bank.questions[i]; break; }
           }

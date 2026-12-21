@@ -19,8 +19,11 @@
   var studentIdParam = String(params.get("student") || "").trim();
   var attemptId = String(params.get("attempt") || "").trim();
 
-  var paper = (window.EXAM_PAPERS || {})[examId] || null;
-  var questions = cleanQuestions(paper, examId);
+  /* الورقة بتيجي من السكريبت: الأسئلة والاختيارات بس، مفيش إجابة صح في الصفحة.
+     papers.js و questions.js بقوا فاضيين. */
+  var paper = null;
+  var questions = [];
+  var paperState = "loading";   /* loading | ready | missing | error */
 
   var screenEl = document.getElementById("screen");
   var subjectEl = document.getElementById("subject");
@@ -87,8 +90,8 @@
     source.questions.forEach(function (q, i) {
       if (!q || !Array.isArray(q.options) || q.options.length !== 4) return;
       if (typeof q.text !== "string" || !q.text.trim()) return;
-      if (typeof q.correct !== "number" || q.correct % 1 !== 0) return;
-      if (q.correct < 0 || q.correct > 3) return;
+      /* الإجابة الصح مش في الصفحة خلاص. لو جاية مع الورقة (ورقة قديمة) بنقبلها، وإلا عادي. */
+      var hasCorrect = typeof q.correct === "number" && q.correct % 1 === 0 && q.correct >= 0 && q.correct <= 3;
       var n = typeof q.n === "number" && q.n % 1 === 0 && q.n > 0 ? q.n : i + 1;
       if (seen[n]) return;
       var options = [];
@@ -100,7 +103,7 @@
       });
       if (empty) return;
       seen[n] = true;
-      out.push({ n: n, text: q.text, options: options, correct: q.correct });
+      out.push({ n: n, text: q.text, options: options, correct: hasCorrect ? q.correct : null });
     });
     var expected = Number(source.count);
     if (isFinite(expected) && expected > 0 && out.length !== expected) {
@@ -225,10 +228,11 @@
 
   /* ---------- رأس الصفحة ---------- */
 
-  if (paper) {
+  function setHeader() {
+    if (!paper) return;
     if (paper.subject) subjectEl.textContent = paper.subject;
     titleEl.textContent = paper.title || "امتحان";
-    document.title = (paper.title || "امتحان") + " · " + SITE_NAME;
+    document.title = (paper.title || "امتحان") + " — " + SITE_NAME;
   }
 
   function showCard(title, text) {
@@ -394,35 +398,57 @@
     if (isSubmitting) return;
     isSubmitting = true;
 
-    var score = 0;
-    var wrong = [];
     var picked = {};
-
     questions.forEach(function (q) {
       var choice = answers[q.n];
-      if (choice === q.correct) score++;
-      else wrong.push(q.n);
       picked[q.n] = choice == null ? "" : (MARKS[choice] || String(choice + 1));
     });
 
     var name = identity ? identity.name : "";
-    var saved = recordLocal(name, score, wrong, picked);
+    showSending();
 
-    showDone(score, wrong, {
-      saved: saved,
-      sendState: saved ? "pending" : "pending"
-    });
-
-    sendToSheet({ name: name, score: score, wrong: wrong }).then(function (ok) {
+    /* السيرفر هو اللي بيصحح: بنبعت اختياراتنا، وهو بيرجّع الدرجة والغلط. */
+    sendAnswers(name).then(function (res) {
       isSubmitting = false;
-      if (saved) {
-        updateAttempt({ sendState: ok ? "sent" : "failed", sentAt: ok ? new Date().toISOString() : null });
-      }
-      paintSendState(ok ? "sent" : "failed", saved);
+      if (!res) { showSendFailed(); return; }
+      var score = Number(res.score);
+      var wrong = Array.isArray(res.wrong) ? res.wrong : [];
+      var review = Array.isArray(res.review) ? res.review : [];
+      var saved = recordLocal(name, score, wrong, picked, review);
+      showDone(score, wrong, { saved: saved, sendState: "sent" });
     });
   }
 
-  function recordLocal(name, score, wrong, picked) {
+  function showSending() {
+    progressEl.hidden = true;
+    footEl.hidden = true;
+    screenEl.innerHTML = "";
+    var card = el("div", "card-msg");
+    card.appendChild(el("h2", null, "بنسلّم..."));
+    card.appendChild(el("p", null, "بنصحح إجاباتك، ثانية واحدة."));
+    screenEl.appendChild(card);
+    window.scrollTo(0, 0);
+  }
+
+  function showSendFailed() {
+    progressEl.hidden = true;
+    footEl.hidden = true;
+    screenEl.innerHTML = "";
+    var card = el("div", "card-msg");
+    card.appendChild(el("h2", null, "مقدرناش نسلّم"));
+    card.appendChild(el("p", null, "النت مش واصل. إجاباتك لسه على الجهاز، جرّب تاني."));
+    var retry = el("button", "btn-link btn-primary", "جرّب تاني");
+    retry.type = "button";
+    retry.addEventListener("click", function () { isSubmitting = false; doSubmit(); });
+    card.appendChild(retry);
+    var back = el("a", "btn-link btn-ghost", "رجّع للامتحانات");
+    back.href = "./";
+    card.appendChild(back);
+    screenEl.appendChild(card);
+    window.scrollTo(0, 0);
+  }
+
+  function recordLocal(name, score, wrong, picked, review) {
     if (!attemptId) attemptId = newAttemptId();
     var list = readAttempts();
     var entry = null;
@@ -451,6 +477,7 @@
     entry.total = questions.length;
     entry.wrong = wrong;
     entry.answers = picked;
+    entry.review = Array.isArray(review) ? review : [];
     entry.seenAt = null;
     entry.submittedAt = now;
     entry.sendState = entry.sendState === "sent" ? "sent" : "pending";
@@ -481,6 +508,51 @@
       .then(function (res) { return res.json(); })
       .then(function (res) { return !!(res && res.ok); })
       .catch(function () { return false; });
+  }
+
+  /* بيبعت اختيارات الطالب للسيرفر، والسيرفر بيصحح ويرجّع الدرجة والغلط. */
+  function sendAnswers(name) {
+    var endpoint = String(window.RESULTS_ENDPOINT || "").trim();
+    if (!endpoint) return Promise.resolve(null);
+    if (!attemptId) attemptId = newAttemptId();
+    return fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({
+        action: "submit",
+        exam: examId,
+        name: name,
+        studentId: studentId,
+        attemptId: attemptId,
+        answers: answers
+      })
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (res) { return res && res.ok ? res : null; })
+      .catch(function () { return null; });
+  }
+
+  /* بنجيب الورقة من السكريبت (من غير إجابة صح). */
+  function loadPaper() {
+    var endpoint = String(window.RESULTS_ENDPOINT || "").trim();
+    if (!examId) { paperState = "missing"; return Promise.resolve(); }
+    if (!endpoint) { paperState = "error"; return Promise.resolve(); }
+    return fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "paper", exam: examId })
+    })
+      .then(function (res) { return res.json(); })
+      .then(function (res) {
+        if (!res || !res.ok || !res.paper) {
+          paperState = res && res.error === "unknown_exam" ? "missing" : "error";
+          return;
+        }
+        paper = res.paper;
+        questions = cleanQuestions(paper, examId);
+        paperState = "ready";
+      })
+      .catch(function () { paperState = "error"; });
   }
 
   /* ---------- شاشة الخلاص ---------- */
@@ -557,7 +629,7 @@
     gateNote.hidden = true;
     saveIdentity(name);
     gateEl.hidden = true;
-    boot();
+    start();
   });
 
   /* ---------- التشغيل ---------- */
@@ -588,13 +660,18 @@
     }
   }
 
-  function boot() {
-    if (!paper) {
+  function start() {
+    if (paperState === "missing") {
       showCard("الامتحان مش موجود", "اللينك اللي فتحته مش مضبوط، أو الامتحان اتشال.");
       return;
     }
+    if (paperState !== "ready") {
+      showCard("مش قادرين نحمّل الامتحان", "اتأكد إن النت شغال، وبعدين حدّث الصفحة.");
+      return;
+    }
+    setHeader();
     if (!questions.length) {
-      showCard("الامتحان لسه مش جاهز", "الأسئلة مش متسجلة على الموقع كاملة. جرّب تاني بعد شوية.");
+      showCard("الامتحان لسه مش جاهز", "الأسئلة مش متسجلة كاملة. جرّب تاني بعد شوية.");
       return;
     }
 
@@ -605,6 +682,10 @@
 
     loadDraft();
     renderQuestion(0);
+  }
+
+  function boot() {
+    loadPaper().then(start);
   }
 
   if (document.readyState === "loading") {

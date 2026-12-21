@@ -1,11 +1,11 @@
 /* صفحة الامتحان — نفس لغة الموقع: خلفية كريمي، كروت بيضا، أزرق العلوم. */
 
 :root {
-  --bg: #f7f4ee;
+  --bg: #f7f7f6;
   --surface: #ffffff;
   --ink: #14161a;
   --muted: #626871;
-  --line: #e8e3d9;
+  --line: #e7e7e5;
   --c: #0369a1;
   --c-soft: #f1f8fd;
   --radius: 20px;
@@ -224,7 +224,7 @@ main {
   display: flex;
   gap: 10px;
   padding: 12px 18px calc(env(safe-area-inset-bottom) + 14px);
-  background: linear-gradient(to top, var(--bg) 72%, rgba(247, 244, 238, 0));
+  background: linear-gradient(to top, var(--bg) 72%, rgba(247, 247, 246, 0));
 }
 
 .nav {
@@ -353,8 +353,6 @@ main {
   padding: 24px 22px;
   box-shadow: 0 24px 60px -30px rgba(20, 22, 26, .6);
 }
-
-.gate-eyebrow { margin: 0 0 4px; font-size: 12.5px; font-weight: 700; color: var(--muted); }
 
 .gate-card h2 { margin: 0 0 8px; font-size: 22px; font-weight: 800; }
 
