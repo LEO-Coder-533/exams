@@ -1,13 +1,15 @@
 /**
- * امتحاناتي — سكريبت تسجيل النتائج
- * نسخة آمنة: مفيش أي صلاحية إدارية، ومفيش كلمة سر مشتركة.
- * العمليات المسموحة بس:
- *   save  — يسجّل محاولة جديدة (كتابة فقط، ومش بيرجّع أي بيانات طلاب تانيين)
- *   mine  — يرجّع نتيجة طالب واحد بس، بمعرّف جهازه هو
+ * امتحاناتي — سكريبت النتايج والتصحيح
+ * نسخة ٦: التصحيح بقى على السيرفر.
+ *   paper  — بيرجّع ورقة الامتحان (الأسئلة والاختيارات بس، من غير أي إجابة صح)
+ *   submit — بيستلم إجابات الطالب، بيصححها هنا، بيكتب الصف في الشيت،
+ *            وبيرجّع الدرجة وأرقام الأسئلة الغلط + مراجعة الغلط عشان «اعرف غلطك»
+ *   save   — زي ما هو (متوافق مع أي صفحة قديمة أو امتحان تاني)
+ *   mine   — زي ما هو (نتيجة طالب واحد بس بمعرّف جهازه)
  */
 
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = '5';
+var SCRIPT_VERSION = '6';
 
 var SHEET_ID = '1TwKpeHLiFHqWFx8I87SyiT6xDLJ6KNnfz1UwQMjTj4U';
 var TAB = 'النتائج';
@@ -32,6 +34,100 @@ var MAX_NAME = 40;
 var MAX_EXAM = 120;
 var MAX_WRONG = 60;
 
+/* ============================================================
+   الأوراق — الأسئلة والإجابة الصح بتعيش هنا بس.
+   الصفحة بتاخد نسخة من غير correct، فمفيش مفتاح إجابات في المتصفح.
+   ============================================================ */
+
+var PAPERS = {
+  'science-u4-geo': {
+    id: 'science-u4-geo',
+    subject: 'علوم',
+    title: 'الوحدة الرابعة: تاريخ كوكب الأرض',
+    subtitle: 'السجل الحفري والأزمنة الجيولوجية',
+    count: 19,
+    countWord: 'سؤال',
+    questions: [
+      { n: 1,
+        text: 'ماذا يُقصد بالحفرية؟',
+        options: ['بقايا كائن حي عاش حديثًا', 'بقايا محفوظة لكائنات عاشت في الماضي السحيق', 'طبقات الصخور الرسوبية', 'معادن توجد في باطن الأرض'],
+        correct: 1 },
+      { n: 2,
+        text: 'يمثل ......... التفاصيل الداخلية لهيكل كائن حي قديم.',
+        options: ['الطابع', 'القالب', 'الحفرية المرشدة', 'حفرية الأثر'],
+        correct: 1 },
+      { n: 3,
+        text: 'ماذا يُقصد بمقياس الزمن الجيولوجي؟',
+        options: ['جهاز لقياس الزمن قديمًا', 'تقسيم تاريخ الأرض إلى فترات زمنية', 'طريقة لتحديد كثافة الصخور', 'جدول يوضح ترتيب طبقات الأرض'],
+        correct: 1 },
+      { n: 4,
+        text: 'من أمثلة حفريات كائن كامل حفرية ......... المحفوظة في الجليد.',
+        options: ['الأركيوبتركس', 'الأمونيت', 'الماموث', 'ثلاثيات الفصوص'],
+        correct: 2 },
+      { n: 5,
+        text: 'إذا وجدت في تتابع طبقي صخري لم يتعرض للتشوه حفرية ديناصور في طبقة سفلية (X)، وحفرية حيوان ثديي في طبقة تعلوها (Y)، فماذا تستنتج؟',
+        options: ['الثدييات سبقت الديناصورات في الظهور على كوكب الأرض', 'طبقة الصخور (X) أقدم من طبقة الصخور (Y)', 'طبقة الصخور (Y) أقدم من طبقة الصخور (X)', 'الديناصورات أثقل وزنًا من الثدييات'],
+        correct: 1 },
+      { n: 6,
+        text: 'من المعادن التي تحل محل المواد العضوية في الحفريات المتحجرة مادة .........',
+        options: ['البازلت', 'الجرانيت', 'السيليكا', 'الحجر الجيري'],
+        correct: 2 },
+      { n: 7,
+        text: 'أي مما يلي يُعد مثالًا على التراكيب المتماثلة؟',
+        options: ['جناح الفراشة وجناح الطائر', 'زعنفة الحوت وذراع الإنسان', 'جناح الخفاش وجناح الحشرة', 'زعنفة السمكة وجناح الخفاش'],
+        correct: 1 },
+      { n: 8,
+        text: 'ما المقصود بقانون التعاقب الطبقي؟',
+        options: ['في أي تتابع صخري رسوبي لم يتعرض للتشوه تكون الطبقات الأقدم في الأسفل والأحدث في الأعلى', 'تحديد العمر الفعلي للصخور بواسطة النشاط الإشعاعي', 'انتشار الحفريات في طبقات تنتمي لأزمنة جيولوجية متعددة', 'ترتيب الكائنات الحية حسب درجة تعقيدها'],
+        correct: 0 },
+      { n: 9,
+        text: 'أي نوع من الحفريات التالية يُعد اختيارًا أفضل للحصول على عينة سليمة من أنسجة رخوة لكائن منقرض؟',
+        options: ['حفرية الطابع للكائن في الحجر الجيري', 'حفرية أثر أقدام الكائن في طين متصلب', 'حفرية متحجرة للكائن', 'حفرية جسم الكائن كاملًا محفوظة في الجليد'],
+        correct: 3 },
+      { n: 10,
+        text: 'تسمى الكوارث التي تؤدي إلى اختفاء أكثر من ٧٥٪ من الأنواع الحية في فترة قصيرة بـ .........',
+        options: ['الانقراض الجماعي', 'الانتخاب الطبيعي', 'السعة التحملية', 'الانتخاب الصناعي'],
+        correct: 0 },
+      { n: 11,
+        text: 'أي مما يلي يُعد من مميزات الحفريات المرشدة؟',
+        options: ['انتشارها المحدود في منطقة معينة', 'وجودها في طبقات تنتمي لأزمنة جيولوجية متعددة', 'انتشارها الواسع، واستمرار وجودها لفترة قصيرة', 'وجودها في الصخور النارية والمتحولة'],
+        correct: 2 },
+      { n: 12,
+        text: 'يجمع الأركيوبتركس بين صفات ......... وصفات الطيور ويُعد حلقة وصل بينهما.',
+        options: ['الأسماك', 'البرمائيات', 'الثدييات', 'الزواحف'],
+        correct: 3 },
+      { n: 13,
+        text: 'ماذا نستنتج من تشريح الجناحين لنوعين من الكائنات الطائرة، أحدهما مدعوم بعظام، والآخر يمثل امتدادًا للهيكل الخارجي للكائن؟',
+        options: ['وجود روابط تطورية بينهما', 'لا يوجد أصل مشترك قريب بينهما', 'أيهما تطورا من نوع واحد نتيجة انعزال جغرافي', 'أيهما تطورا من نوع واحد نتيجة طفرات جينية'],
+        correct: 1 },
+      { n: 14,
+        text: 'ما المقصود بالسجل الصخري؟',
+        options: ['جميع طبقات الصخور وتكوينها في القشرة الأرضية', 'العناصر المشعة غير المستقرة في القشرة الأرضية', 'تصنيف الكائنات الحية حسب أزمنة ظهورها', 'نوع من الحفريات يدل على عمر الطبقة'],
+        correct: 0 },
+      { n: 15,
+        text: 'أي العوامل التالية قد يؤدي إلى الانقراض الجماعي لبعض الكائنات؟',
+        options: ['الانعزال الجغرافي', 'وفرة الغذاء', 'التغيرات البيئية الحادة', 'زيادة التنوع الحيوي'],
+        correct: 2 },
+      { n: 16,
+        text: 'ما المقصود بالعناصر المشعة غير المستقرة؟',
+        options: ['عناصر تبقى في القشرة الأرضية دون تحلل', 'عناصر تتحلل تلقائيًا بمعدل ثابت وتُستخدم في تحديد العمر المطلق للصخور، مثل اليورانيوم ٢٣٨ والكربون ١٤', 'معادن تحل محل المواد العضوية في الحفريات المتحجرة', 'عناصر تُستخدم في تحديد العمر النسبي بترتيب الطبقات'],
+        correct: 1 },
+      { n: 17,
+        text: 'إذا احتوت عينة صخرية على ٥٠٪ فقط من الكمية الأصلية لعنصر مشع، كم عدد فترات «عمر النصف» التي مرت على هذا الصخر؟',
+        options: ['فترة واحدة', 'فترتان', 'ثلاث فترات', 'أربع فترات'],
+        correct: 0 },
+      { n: 18,
+        text: 'يُستدل من وجود حفريات لكائنات بحرية في منطقة صحراوية حالية على ................',
+        options: ['حدوث زلازل مدمرة في المنطقة', 'أن المنطقة كانت مغطاة بالماء قديمًا', 'عدم تغير سطح الأرض منذ تكونها', 'انتقال هذه الكائنات للعيش في الصحراء'],
+        correct: 1 },
+      { n: 19,
+        text: 'أي مما يلي يُعتبر طريقة دقيقة لتحديد عُمر عينة من الصخور بالسنوات؟',
+        options: ['قانون التعاقب الطبقي', 'الحفريات المرشدة', 'التحلل الإشعاعي', 'التشريح المقارن'],
+        correct: 2 }
+    ]
+  }
+};
+
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -39,6 +135,7 @@ function json(obj) {
 function doGet(e) {
   var p = (e && e.parameter) || {};
   if (String(p.action || '') === 'mine') return mine_(p);
+  if (String(p.action || '') === 'paper') return paper_(p);
   return json({ ok: true, alive: true, version: SCRIPT_VERSION });
 }
 
@@ -50,9 +147,93 @@ function doPost(e) {
     return json({ ok: false, error: 'bad_json' });
   }
   var action = String(data.action || '');
+  if (action === 'paper') return paper_(data);
+  if (action === 'submit') return submit_(data);
   if (action === 'save') return saveAttempt_(data);
   if (action === 'mine') return mine_(data);
   return json({ ok: false, error: 'unknown_action' });
+}
+
+/* ورقة للعرض: نفس الأسئلة والاختيارات بالترتيب، من غير correct. */
+function paper_(data) {
+  var id = clean_(data.exam, MAX_EXAM);
+  var paper = PAPERS[id];
+  if (!paper) return json({ ok: false, error: 'unknown_exam' });
+  var questions = [];
+  for (var i = 0; i < paper.questions.length; i++) {
+    var q = paper.questions[i];
+    var options = [];
+    for (var k = 0; k < q.options.length; k++) options.push(String(q.options[k]));
+    questions.push({ n: q.n, text: q.text, options: options });
+  }
+  return json({
+    ok: true,
+    version: SCRIPT_VERSION,
+    paper: {
+      id: paper.id,
+      subject: paper.subject,
+      title: paper.title,
+      subtitle: paper.subtitle,
+      count: paper.count,
+      countWord: paper.countWord,
+      questions: questions
+    }
+  });
+}
+
+/* تصحيح على السيرفر: بنستلم اختيارات الطالب، بنحسب الدرجة والغلط هنا. */
+function submit_(data) {
+  var id = clean_(data.exam, MAX_EXAM);
+  var paper = PAPERS[id];
+  if (!paper) return json({ ok: false, error: 'unknown_exam' });
+
+  var name = clean_(data.name, MAX_NAME);
+  var studentId = clean_(data.studentId, 64);
+  var attemptId = clean_(data.attemptId, 64);
+  var answers = data.answers && typeof data.answers === 'object' ? data.answers : null;
+
+  if (!name) return json({ ok: false, error: 'missing' });
+  if (studentId.length < MIN_ID) return json({ ok: false, error: 'no_id' });
+  if (attemptId.length < 8) return json({ ok: false, error: 'no_attempt' });
+  if (!answers) return json({ ok: false, error: 'no_answers' });
+
+  var score = 0;
+  var wrong = [];
+  var review = [];
+  var picked = {};
+
+  for (var i = 0; i < paper.questions.length; i++) {
+    var q = paper.questions[i];
+    var raw = answers[String(q.n)];
+    var pick = (raw === null || raw === undefined || String(raw).trim() === '') ? null : Number(raw);
+    if (pick === null || !isFinite(pick) || pick % 1 !== 0 || pick < 0 || pick >= q.options.length) pick = null;
+    picked[q.n] = pick;
+    if (pick === q.correct) {
+      score++;
+    } else {
+      wrong.push(q.n);
+      review.push({
+        n: q.n,
+        text: q.text,
+        correct: q.options[q.correct],
+        picked: pick === null ? '' : q.options[pick]
+      });
+    }
+  }
+
+  var total = paper.questions.length;
+  var written = writeRow_(name, paper.title, score, total, wrong, studentId, attemptId);
+
+  return json({
+    ok: true,
+    version: SCRIPT_VERSION,
+    score: score,
+    total: total,
+    wrong: wrong,
+    review: review,
+    duplicate: !!written.duplicate,
+    repeat: !!written.repeat
+  });
 }
 
 function sheet_() {
@@ -94,28 +275,10 @@ function wrongNumbers_(data) {
   return out;
 }
 
-/* كتابة فقط. مفيش أي قراءة لصفوف حد تاني، ومفيش أي إرجاع لبيانات غير الحالة. */
-function saveAttempt_(data) {
-  var name = clean_(data.name, MAX_NAME);
-  var exam = clean_(data.exam, MAX_EXAM);
-  var studentId = clean_(data.studentId, 64);
-  var attemptId = clean_(data.attemptId, 64);
-  var total = Number(data.total);
-  /* امتحان الاختياري بيتصحح لوحده، فبييجي معاه درجته. امتحان التكملة بييجي من غير درجة. */
-  var hasScore = data.score !== undefined && data.score !== null && String(data.score).trim() !== '';
-  var score = hasScore ? Number(data.score) : null;
-
-  if (!name || !exam) return json({ ok: false, error: 'missing' });
-  if (studentId.length < MIN_ID) return json({ ok: false, error: 'no_id' });
-  if (attemptId.length < 8) return json({ ok: false, error: 'no_attempt' });
-  if (!isFinite(total) || total < 0 || total > 1000) return json({ ok: false, error: 'bad_total' });
-  if (hasScore && (!isFinite(score) || score < 0 || (total > 0 && score > total))) {
-    return json({ ok: false, error: 'bad_score' });
-  }
-
-  var wrong = wrongNumbers_(data);
+/* كتابة صف واحد. بترجّع {duplicate, repeat} ومش بترجّع أي بيانات تانية. */
+function writeRow_(name, exam, score, total, wrong, studentId, attemptId) {
   var lock = LockService.getScriptLock();
-  if (!lock.tryLock(20000)) return json({ ok: false, error: 'busy' });
+  if (!lock.tryLock(20000)) return { duplicate: false, repeat: false, busy: true };
 
   try {
     var sheet = sheet_();
@@ -132,7 +295,7 @@ function saveAttempt_(data) {
     }
 
     /* نفس المحاولة اتبعتت تاني (دبل كليك أو نت قطعت وردّت) — مش بنسجّل صف جديد. */
-    if (already) return json({ ok: true, duplicate: true, repeat: sameExam > 1 });
+    if (already) return { duplicate: true, repeat: sameExam > 1 };
 
     var repeat = sameExam > 0;
 
@@ -160,10 +323,35 @@ function saveAttempt_(data) {
       "'" + wrong.join('، ')
     ]);
 
-    return json({ ok: true, duplicate: false, repeat: repeat, scored: score !== null });
+    return { duplicate: false, repeat: repeat };
   } finally {
     lock.releaseLock();
   }
+}
+
+/* كتابة فقط، للصفحات القديمة أو أي امتحان بيبعت درجته جاهزة. */
+function saveAttempt_(data) {
+  var name = clean_(data.name, MAX_NAME);
+  var exam = clean_(data.exam, MAX_EXAM);
+  var studentId = clean_(data.studentId, 64);
+  var attemptId = clean_(data.attemptId, 64);
+  var total = Number(data.total);
+  /* امتحان الاختياري بيتصحح لوحده، فبييجي معاه درجته. امتحان التكملة بييجي من غير درجة. */
+  var hasScore = data.score !== undefined && data.score !== null && String(data.score).trim() !== '';
+  var score = hasScore ? Number(data.score) : null;
+
+  if (!name || !exam) return json({ ok: false, error: 'missing' });
+  if (studentId.length < MIN_ID) return json({ ok: false, error: 'no_id' });
+  if (attemptId.length < 8) return json({ ok: false, error: 'no_attempt' });
+  if (!isFinite(total) || total < 0 || total > 1000) return json({ ok: false, error: 'bad_total' });
+  if (hasScore && (!isFinite(score) || score < 0 || (total > 0 && score > total))) {
+    return json({ ok: false, error: 'bad_score' });
+  }
+
+  var wrong = wrongNumbers_(data);
+  var written = writeRow_(name, exam, score, total, wrong, studentId, attemptId);
+  if (written.busy) return json({ ok: false, error: 'busy' });
+  return json({ ok: true, duplicate: written.duplicate, repeat: written.repeat, scored: score !== null });
 }
 
 /* قراءة نتيجة طالب واحد بس، بمعرّف جهازه. مفيش أسماء ولا صفوف حد تاني. */
