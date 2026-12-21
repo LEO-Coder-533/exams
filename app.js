@@ -929,6 +929,27 @@
     return p;
   }
 
+  var MARKS = ["أ", "ب", "ج", "د"];
+
+  /* الإجابة بتتسجل في المحاولة بالحرف (أ/ب/ج/د)، فبنحوّلها لنص الاختيار نفسه
+     عشان الطالب يشوف «ب) الفولت» مش «ب» لوحدها. */
+  function optionText(question, value) {
+    var options = question && question.options;
+    var text = value == null ? "" : String(value);
+    if (!options || !options.length) return text;
+    var idx = -1;
+    for (var i = 0; i < options.length; i++) {
+      if (String(options[i]) === text) { idx = i; break; }
+    }
+    if (idx < 0) {
+      var m = MARKS.indexOf(text);
+      if (m >= 0) idx = m;
+      else if (/^\d+$/.test(text)) idx = Number(text);
+    }
+    if (idx < 0 || idx >= options.length) return text;
+    return MARKS[idx] + ") " + options[idx];
+  }
+
   function openWrongSheet(attempt) {
     sheetBody.innerHTML = "";
     sheetBody.classList.remove("has-scroll");
@@ -984,9 +1005,9 @@
         item.appendChild(el("p", "wrong-n", "السؤال " + ar(num)));
         item.appendChild(lineWith("wrong-q", "", question && question.text ? question.text : "سؤال " + ar(num)));
         var mine = attempt.answers && attempt.answers[num] != null ? String(attempt.answers[num]) : "";
-        item.appendChild(lineWith("wrong-mine", "إجابتك: ", mine ? mine : "ماسبتش إجابة"));
+        item.appendChild(lineWith("wrong-mine", "إجابتك: ", mine ? optionText(question, mine) : "ماسبتش إجابة"));
         if (question && question.answer != null) {
-          item.appendChild(lineWith("wrong-right", "الصح: ", question.answer));
+          item.appendChild(lineWith("wrong-right", "الصح: ", optionText(question, question.answer)));
         }
         wrap.appendChild(item);
       });
