@@ -390,6 +390,11 @@
             var score = row.score == null ? null : Number(row.score);
             var total = row.total == null ? null : Number(row.total);
             var wrong = normalizeWrong(row.wrong);
+            /* لو عدد الأرقام اللي راجعة من الشيت مش مطابق للدرجة (حصل إن رقمين
+               اتلزقوا)، بنسيب المحفوظ على الجهاز بدل ما نكتب رقم غلط. */
+            var expected = (score != null && total != null && Number(total) > Number(score))
+              ? Number(total) - Number(score) : 0;
+            if (wrong && wrong.length !== expected) wrong = list[i].wrong || null;
             if (
               list[i].score !== score ||
               list[i].total !== total ||
@@ -985,6 +990,21 @@
         if (String(review[r] && review[r].n) === String(num)) return review[r];
       }
       return null;
+    }
+
+    /* أرقام الغلط ممكن توصل ملزوقة في بعضها (٢ و٩ تبقى ٢٩)، فلو عددها مش
+       مطابق للدرجة، بنحسب الغلط من إجابات الطالب نفسه + بنك الأسئلة. */
+    var expectedWrong = (attempt.total != null && attempt.score != null && Number(attempt.total) > Number(attempt.score))
+      ? Number(attempt.total) - Number(attempt.score) : 0;
+    if (bank && bank.questions && attempt.answers && (!wrongNums || wrongNums.length !== expectedWrong)) {
+      var derived = [];
+      bank.questions.forEach(function (q) {
+        var mine = attempt.answers[q.n];
+        var idx = mine == null ? -1 : MARKS.indexOf(String(mine));
+        var rightIdx = q.options ? q.options.indexOf(q.answer) : -1;
+        if (idx < 0 || rightIdx < 0 || idx !== rightIdx) derived.push(String(q.n));
+      });
+      if (derived.length === expectedWrong) wrongNums = derived;
     }
 
     if (!wrongNums || !wrongNums.length) {
