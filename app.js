@@ -839,11 +839,50 @@
     });
 
     screenEl.appendChild(list);
+    screenEl.appendChild(makeResetControl());
     document.title = SITE_NAME + " — صندوق نتايجك";
     markSeenOnView(list);
 
     /* بيرسم من المحفوظ على طول، وبعدين يسأل الشيت ويحدّث لو الدرجة اتغيرت. */
     syncScores().then(function (changed) { if (changed) renderBox(); });
+  }
+
+
+  /* زر هادي في آخر الصندوق: بيمسح النتايج المحفوظة على الجهاز ده بس. الشيت مش بيتأثر. */
+  function makeResetControl() {
+    var wrap = el("div", "reset-wrap");
+
+    function showLink() {
+      wrap.innerHTML = "";
+      var link = el("button", "reset-link", "امسح نتايجي");
+      link.type = "button";
+      link.addEventListener("click", showConfirm);
+      wrap.appendChild(link);
+    }
+
+    function showConfirm() {
+      wrap.innerHTML = "";
+      wrap.appendChild(el("p", "reset-note", "هتمسح النتايج المحفوظة على الجهاز ده. اللي في الشيت مش هيتأثر."));
+      var row = el("div", "reset-actions");
+      var yes = el("button", "reset-yes", "امسح");
+      yes.type = "button";
+      yes.addEventListener("click", function () {
+        try {
+          localStorage.removeItem(ATTEMPTS_KEY);
+          localStorage.removeItem("exams.drafts");
+        } catch (e) {}
+        renderBox();
+      });
+      var no = el("button", "reset-no", "إلغاء");
+      no.type = "button";
+      no.addEventListener("click", showLink);
+      row.appendChild(yes);
+      row.appendChild(no);
+      wrap.appendChild(row);
+    }
+
+    showLink();
+    return wrap;
   }
 
   var WRONG_FORMS = { one: "سؤال واحد", two: "سؤالين", few: "أسئلة", many: "سؤال" };
