@@ -167,3 +167,21 @@ and re-send. Same for every exam after this one.
   n/text/options, bank answer === options[correct]); jsdom run of the real exam.html + exam.js
   (19 questions in order, all-correct = ١٩ من ١٩, attempt saved with wrong: []); hub test (one
   science card, title «الوحدة الرابعة: تاريخ كوكب الأرض»).
+
+## 2026-12-21 14:30 — design pass (remove AI tells) + a publish mistake
+- His list of tells: cream background, gradient text, italic word in a heading, tiny dots between
+  words, a kicker line above the heading, sparkle icons, three icon cards in a row, invented numbers.
+- Changed: --bg #f7f4ee -> #f7f7f6 and every beige line/tint/hover derived from it (incl. the exam
+  progress track #eae5db -> #e9e9e7); removed the «تالتة إعدادي» kicker and its green dot; removed
+  the «قبل ما تبدأ» kicker from both name gates; visible « · » separators became Arabic commas and
+  document titles use «—»; removed the two radial gradient blobs behind the hero.
+- Kept: layout, Cairo, the green accent, the five subject tiles and their tints, error/warning tints
+  (semantic), the exam progress fill gradient (functional).
+- MISTAKE: the design push also carried the server-side exam.js before script v6 was deployed, which
+  would have stopped the exam page. Caught it, reverted exam.js and the exam.html script refs to the
+  client-scored build (commit 1ff53d3768) and verified the live exam again (q1 + «السؤال ١ من ١٩»).
+  The new app.js / papers.js / questions.js are still unpushed on purpose.
+- Commits: 41ba215d7f, 173c97c7f2, 2f3c94719d, 1ff53d3768.
+- Privacy: code.txt in this public repo contains the 19 answers, so that set is public knowledge now
+  (git history keeps it even after deletion). Next exam should read questions and key from a private
+  tab in the results sheet instead of the script source.
