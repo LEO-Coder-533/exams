@@ -9,7 +9,7 @@
  */
 
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = '6';
+var SCRIPT_VERSION = '7';
 
 var SHEET_ID = '1TwKpeHLiFHqWFx8I87SyiT6xDLJ6KNnfz1UwQMjTj4U';
 var TAB = 'النتائج';
@@ -312,7 +312,8 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId) {
       exam,
       score === null ? '' : score,   /* الدرجة: من الامتحان لو اختياري، فاضية لو مستنية تصحيح */
       total || '',
-      '',                      /* النسبة: بتتحسب لما الدرجة تتكتب */
+      /* النسبة: بتتحسب هنا وقت الكتابة (مش محتاجة لصق أو معادلة في الشيت). */
+      (score === null || !total) ? '' : Math.round(score / total * 100) + '%',
       repeat ? 'مكررة' : 'أولى',
       studentId,
       attemptId,
