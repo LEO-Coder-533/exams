@@ -23,6 +23,9 @@ window.EXAM_DATA = {
 
   exams: [
 
+    /* الوحدة الرابعة دراسات — الحركة الوطنية في مواجهة الاحتلال البريطاني: ٧ اختيار + ٤ صح/خطأ. */
+    { id: "social-u4-national-movement", subject: "social", title: "الوحدة الرابعة: الحركة الوطنية في مواجهة الاحتلال البريطاني", type: "اختياري", count: 11, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
     /* الوحدة الثالثة دراسات — النظم البيئية في قارات العالم الجديد: ١٢ اختيار من متعدد. */
     { id: "social-u3-ecosystems", subject: "social", title: "الوحدة الثالثة: النظم البيئية في قارات العالم الجديد", type: "اختياري", count: 12, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
