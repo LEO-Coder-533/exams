@@ -32,6 +32,8 @@ window.EXAM_DATA = {
 
     { id: "science-u1-chem", subject: "science", title: "الوحدة الأولى: التفاعلات الكيميائية وأثرها البيئية", type: "اختياري", count: 16, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
+    { id: "english-u1-identity", subject: "english", title: "Unit 1: Personal Identity", type: "اختياري", count: 19, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
     /* مثال لامتحان جديد — شيل علامة // من السطرين اللي تحت وغيّر البيانات:
 
     { id: "science-u1", subject: "science", title: "الوحدة الأولى", type: "اختياري", count: 30, url: "https://leo-coder-533.github.io/example/" }
