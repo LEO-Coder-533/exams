@@ -2614,5 +2614,268 @@ window.EXAM_PAPERS = {
         "correct": 1
       }
     ]
+  },
+  "english-u5-design": {
+    "id": "english-u5-design",
+    "subject": "إنجليزي",
+    "title": "Unit 5: Design Thinking",
+    "subtitle": "وزارة التربية والتعليم — تالتة إعدادي، الترم الأول",
+    "count": 23,
+    "countWord": "سؤال",
+    "questions": [
+      {
+        "n": 1,
+        "text": "\".............\" is a process of solving complex problems in a short time.",
+        "options": [
+          "Prototype",
+          "Sprint",
+          "Ideation",
+          "Thinking"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 2,
+        "text": "The hotel looks very ......... with its modern design, large garden, and bright colors.",
+        "options": [
+          "ugly",
+          "dirty",
+          "boring",
+          "attractive"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 3,
+        "text": "The suffix \"-er\" forms the ......... from the word \"design\".",
+        "options": [
+          "adverb",
+          "adjective",
+          "verb",
+          "noun"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 4,
+        "text": "\"Practical\" and \".............\" are synonyms.",
+        "options": [
+          "complex",
+          "useless",
+          "effective",
+          "attractive"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 5,
+        "text": "To form the adjective from the verb \"confuse\" we add the suffix \".............\".",
+        "options": [
+          "-ment",
+          "-er",
+          "-ed",
+          "-ness"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 6,
+        "text": "\"Welcome\" and \"greet\" are .............",
+        "options": [
+          "synonyms",
+          "opposites",
+          "antonyms",
+          "adjectives"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 7,
+        "text": "The teacher gave the class a ......... to design a useful new product.",
+        "options": [
+          "feeling",
+          "break",
+          "challenge",
+          "problem"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 8,
+        "text": "Our group will think of some ideas for the project tomorrow. \"Think of\" means \".............\".",
+        "options": [
+          "feel",
+          "relax",
+          "brainstorm",
+          "welcome"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 9,
+        "text": "The recycling ......... helps reduce waste.",
+        "options": [
+          "painting",
+          "process",
+          "printer",
+          "collection"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 10,
+        "text": "You might make something really ......... if you follow the design thinking steps.",
+        "options": [
+          "bad",
+          "wrong",
+          "perfect",
+          "worse"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 11,
+        "text": "Follow these ......... to create a model.",
+        "options": [
+          "steps",
+          "stairs",
+          "spices",
+          "feelings"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 12,
+        "text": "Every ......... should enter their name and password to log in.",
+        "options": [
+          "website",
+          "user",
+          "process",
+          "idea"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 13,
+        "text": "\".............\" means as good as possible; ideal.",
+        "options": [
+          "Perfect",
+          "Wrong",
+          "Negative",
+          "Lazy"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 14,
+        "text": "A/An ......... is a series of steps or actions taken to achieve something.",
+        "options": [
+          "flight",
+          "drone",
+          "process",
+          "advertisement"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 15,
+        "text": "Reading can help students to ......... their language and communication skills quickly.",
+        "options": [
+          "improve",
+          "put",
+          "damage",
+          "lose"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 16,
+        "text": "Be creative and don't worry about being perfect. The synonym of \"perfect\" is \".............\".",
+        "options": [
+          "theoretical",
+          "unrealistic",
+          "ideal",
+          "impossible"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 17,
+        "text": "To form the noun from the verb \"use\", we add the suffix \".............\".",
+        "options": [
+          "-er",
+          "-ment",
+          "-ness",
+          "-ly"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 18,
+        "text": "\".............\" means to invent or think of an idea or plan.",
+        "options": [
+          "Make sense",
+          "Decide on",
+          "Log in",
+          "Come up with"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 19,
+        "text": "\".............\" means logically correct; easy to understand.",
+        "options": [
+          "Ancient",
+          "Advanced",
+          "Make sense",
+          "Negative"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 20,
+        "text": "Make a prototype and keep improving it. This means to make it .............",
+        "options": [
+          "badly",
+          "worse",
+          "better",
+          "deadly"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 21,
+        "text": "He always brainstorms useful solutions. He is always .............",
+        "options": [
+          "greedy",
+          "creative",
+          "stupid",
+          "weak"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 22,
+        "text": "The suffix \"-ly\" in \"naturally\" makes it a/an .............",
+        "options": [
+          "noun",
+          "adjective",
+          "adverb",
+          "preposition"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 23,
+        "text": "The suffix \"-er\" forms the ......... of the verb \"remind\".",
+        "options": [
+          "noun",
+          "adjective",
+          "pronoun",
+          "adverb"
+        ],
+        "correct": 0
+      }
+    ]
   }
 };
