@@ -23,6 +23,9 @@ window.EXAM_DATA = {
 
   exams: [
 
+    /* الوحدة الثانية رياضة — الدالة التربيعية والكسور الجبرية: 26 اختيار من متعدد. */
+    { id: "math-u3-geometry", subject: "math", title: "الوحدة الثالثة: الهندسة", type: "اختياري", count: 26, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
     /* الوحدة الثانية رياضة — الدالة التربيعية والكسور الجبرية: 22 اختيار من متعدد. */
     { id: "math-u2-algebra", subject: "math", title: "الوحدة الثانية: الدالة التربيعية والكسور الجبرية", type: "اختياري", count: 22, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
