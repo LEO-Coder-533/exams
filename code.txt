@@ -29,6 +29,18 @@ var HEADER = [
   'أرقام الأسئلة الغلط'
 ];
 
+/* ============================================================
+   كلمة سر لوحة المعلّم.
+   مكانها هنا في السكريبت وبس - مش في أي ملف من ملفات الموقع.
+   اكتب الكلمة بنفسك بين علامتي التنصيص، احفظ، وبعدين:
+   Deploy -> Manage deployments -> Edit -> Version: New version -> Deploy.
+   ============================================================ */
+var TEACHER_PASSWORD = 'حط كلمة السر هنا';
+
+/* عدد محاولات الدخول الغلط المسموحة قبل ما نقفل الباب شوية. */
+var LOGIN_TRIES = 8;
+var LOGIN_WINDOW_SECONDS = 600;
+
 var MIN_ID = 16;      /* أقل طول لمعرّف الطالب اللي نقبله كتوكن */
 var MAX_NAME = 40;
 var MAX_EXAM = 120;
@@ -128,6 +140,35 @@ var PAPERS = {
   }
 };
 
+/* ============================================================
+   لوحة المعلّم: التحقق من كلمة السر بيحصل هنا على السيرفر.
+   الصفحة بتبعت الكلمة، وإحنا بنرد {ok:true} ولينك الشيت بس لو الكلمة صح.
+   مفيش أي كلمة سر في ملفات الموقع المنشورة.
+   ============================================================ */
+function adminLogin_(data) {
+  var pass = String(data && data.password != null ? data.password : '');
+
+  /* لسه محدش حط كلمة سر في السطر اللي فوق. */
+  if (!TEACHER_PASSWORD || TEACHER_PASSWORD.indexOf('حط كلمة السر') === 0) {
+    return json({ ok: false, error: 'no_password_set' });
+  }
+
+  var cache = CacheService.getScriptCache();
+  var tries = Number(cache.get('adminTries') || 0);
+  if (tries >= LOGIN_TRIES) return json({ ok: false, error: 'too_many' });
+
+  if (pass !== TEACHER_PASSWORD) {
+    cache.put('adminTries', String(tries + 1), LOGIN_WINDOW_SECONDS);
+    return json({ ok: false, error: 'wrong_password', triesLeft: LOGIN_TRIES - tries - 1 });
+  }
+
+  cache.remove('adminTries');
+  return json({
+    ok: true,
+    sheetUrl: 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit'
+  });
+}
+
 function json(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
 }
@@ -151,6 +192,7 @@ function doPost(e) {
   if (action === 'submit') return submit_(data);
   if (action === 'save') return saveAttempt_(data);
   if (action === 'mine') return mine_(data);
+  if (action === 'adminLogin') return adminLogin_(data);
   return json({ ok: false, error: 'unknown_action' });
 }
 

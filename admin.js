@@ -1,15 +1,18 @@
 /* لوحة المعلّم — الصفحة دي مش بتصحح ومفيش فيها بيانات طلبة.
    الدرجات بتتكتب في شيت النتائج، والصفحة دي بتوصّل له.
 
-   كلمة السر مكانها في السطر اللي تحت وبس. */
+   كلمة السر مش هنا خالص: الصفحة بتبعت اللي المستخدم كتبه للسكريبت
+   (Apps Script)، والسكريبت هو اللي بيتحقق ويرجّع لينك الشيت لو الكلمة صح.
+   يعني أي حد يقرا الملف ده مش هيلاقي فيه كلمة سر. */
 
 (function () {
   "use strict";
 
-  var ADMIN_PASSWORD = "20272027"; // ← كلمة السر هنا وبس
+  /* نفس لينك النشر اللي في exams.js (window.RESULTS_ENDPOINT). */
+  var ENDPOINT = String(window.RESULTS_ENDPOINT || "").trim();
 
   var UNLOCK_KEY = "exams.adminUnlocked";
-  var SHEET_URL = "https://docs.google.com/spreadsheets/d/1TwKpeHLiFHqWFx8I87SyiT6xDLJ6KNnfz1UwQMjTj4U/edit";
+  var SHEET_KEY = "exams.adminSheet";
 
   var screenEl = document.getElementById("screen");
   var noticeEl = document.getElementById("notice");
@@ -22,14 +25,14 @@
     return node;
   }
 
-  function isUnlocked() {
-    try { return sessionStorage.getItem(UNLOCK_KEY) === "1"; } catch (e) { return false; }
+  function get(key) {
+    try { return sessionStorage.getItem(key); } catch (e) { return null; }
   }
 
-  function setUnlocked(value) {
+  function set(key, value) {
     try {
-      if (value) sessionStorage.setItem(UNLOCK_KEY, "1");
-      else sessionStorage.removeItem(UNLOCK_KEY);
+      if (value) sessionStorage.setItem(key, value);
+      else sessionStorage.removeItem(key);
     } catch (e) {}
   }
 
@@ -39,9 +42,34 @@
     noticeEl.hidden = false;
   }
 
+  /* ---------- التحقق من كلمة السر على السيرفر ---------- */
+
+  function askServer(password) {
+    if (!ENDPOINT) return Promise.resolve({ ok: false, error: "no_endpoint" });
+    return fetch(ENDPOINT, {
+      method: "POST",
+      /* نص عادي بدل application/json عشان مايحتاجش preflight. */
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "adminLogin", password: password })
+    })
+      .then(function (res) { return res.json(); })
+      .catch(function () { return { ok: false, error: "network" }; });
+  }
+
+  function errorText(code) {
+    if (code === "wrong_password") return "كلمة السر غلط. جرّب تاني.";
+    if (code === "no_password_set") return "لسه مفيش كلمة سر متسجلة في السكريبت. المعلّم لازم يحطها في سطر TEACHER_PASSWORD وينشر نسخة جديدة.";
+    if (code === "too_many") return "محاولات كتير غلط. استنى شوية وجرّب تاني.";
+    if (code === "no_endpoint") return "الصفحة مش متوصّلة بالسكريبت لسه (RESULTS_ENDPOINT فاضي في exams.js).";
+    if (code === "unknown_action") return "السكريبت اللي منشور لسه النسخة القديمة. لازم تلزق كود النسخة ٧ في Apps Script وتعمل Deploy من جديد.";
+    if (code === "network") return "مش عارف أوصل للسيرفر. اتأكد من النت وجرّب تاني.";
+    return "حصلت مشكلة. جرّب تاني.";
+  }
+
   /* ---------- الشاشة اللي بعد كلمة السر ---------- */
 
   function renderSheet() {
+    var sheetUrl = get(SHEET_KEY) || "";
     ledeEl.textContent = "التصحيح من الشيت مباشرة.";
     notice("");
     screenEl.innerHTML = "";
@@ -57,11 +85,13 @@
       )
     );
 
-    var link = el("a", "admin-open", "افتح شيت النتائج");
-    link.href = SHEET_URL;
-    link.target = "_blank";
-    link.rel = "noopener";
-    card.appendChild(link);
+    if (sheetUrl) {
+      var link = el("a", "admin-open", "افتح شيت النتائج");
+      link.href = sheetUrl;
+      link.target = "_blank";
+      link.rel = "noopener";
+      card.appendChild(link);
+    }
 
     card.appendChild(
       el(
@@ -74,7 +104,8 @@
     var lock = el("button", "admin-lock", "اقفل الصفحة");
     lock.type = "button";
     lock.addEventListener("click", function () {
-      setUnlocked(false);
+      set(UNLOCK_KEY, "");
+      set(SHEET_KEY, "");
       renderLogin();
     });
     card.appendChild(lock);
@@ -144,19 +175,31 @@
         input.focus();
         return;
       }
-      if (value !== ADMIN_PASSWORD) {
-        input.value = "";
-        input.type = "password";
-        toggle.textContent = "إظهار";
-        toggle.setAttribute("aria-label", "إظهار كلمة السر");
-        toggle.setAttribute("aria-pressed", "false");
-        err.textContent = "كلمة السر غلط. جرّب تاني.";
-        err.hidden = false;
-        input.focus();
-        return;
-      }
-      setUnlocked(true);
-      renderSheet();
+
+      submit.disabled = true;
+      submit.textContent = "بنتأكد...";
+      notice("");
+
+      askServer(value).then(function (res) {
+        submit.disabled = false;
+        submit.textContent = "دخول";
+
+        if (!res || !res.ok) {
+          input.value = "";
+          input.type = "password";
+          toggle.textContent = "إظهار";
+          toggle.setAttribute("aria-label", "إظهار كلمة السر");
+          toggle.setAttribute("aria-pressed", "false");
+          err.textContent = errorText(res && res.error);
+          err.hidden = false;
+          input.focus();
+          return;
+        }
+
+        set(UNLOCK_KEY, "1");
+        set(SHEET_KEY, res.sheetUrl || "");
+        renderSheet();
+      });
     });
 
     card.appendChild(form);
@@ -174,6 +217,6 @@
 
   /* ---------- البداية ---------- */
 
-  if (isUnlocked()) renderSheet();
+  if (get(UNLOCK_KEY) === "1" && get(SHEET_KEY)) renderSheet();
   else renderLogin();
 })();
