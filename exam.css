@@ -155,6 +155,8 @@ main {
   font-weight: 700;
   line-height: 1.8;
   overflow-wrap: anywhere;
+  /* السطر الجديد في نص السؤال = سطر جديد على الشاشة (المعادلات في سطر لوحدها). */
+  white-space: pre-line;
 }
 
 .q-text:focus { outline: none; }
