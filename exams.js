@@ -42,6 +42,9 @@ window.EXAM_DATA = {
 
     { id: "science-u2-elec", subject: "science", title: "الوحدة الثانية: الكهربية والمغناطيسية", type: "اختياري", count: 23, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
+    /* Unit 6 — Stories: ٢٠ اختيار من متعدد من كتاب المعاصر (Lessons 1–6 + Exercise on Vocabulary). */
+    { id: "english-u6-stories", subject: "english", title: "Unit 6: Stories", type: "اختياري", count: 20, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
     /* Unit 5 — Design Thinking: ٢٣ اختيار من متعدد من كتاب المعاصر (Lessons 1–6 + Exercise on Vocabulary). */
     { id: "english-u5-design", subject: "english", title: "Unit 5: Design Thinking", type: "اختياري", count: 23, url: "https://leo-coder-533.github.io/exams/exam.html" },
 

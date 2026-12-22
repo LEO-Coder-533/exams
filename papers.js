@@ -2877,5 +2877,235 @@ window.EXAM_PAPERS = {
         "correct": 0
       }
     ]
+  },
+  "english-u6-stories": {
+    "id": "english-u6-stories",
+    "subject": "إنجليزي",
+    "title": "Unit 6: Stories",
+    "subtitle": "وزارة التربية والتعليم — تالتة إعدادي، الترم الأول",
+    "count": 20,
+    "countWord": "سؤال",
+    "questions": [
+      {
+        "n": 1,
+        "text": "During the class ........., Youssef tried to prove that he is right.",
+        "options": [
+          "match",
+          "race",
+          "debate",
+          "team"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 2,
+        "text": "The main character ......... calm and respectful.",
+        "options": [
+          "did",
+          "went",
+          "made",
+          "stayed"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 3,
+        "text": "The suffix \".............\" forms the adjective of the word \"respect\".",
+        "options": [
+          "-ment",
+          "-ly",
+          "-ful",
+          "-al"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 4,
+        "text": "\".............\" means not treating people in an equal way.",
+        "options": [
+          "Courage",
+          "Unfair",
+          "Kind",
+          "Modern"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 5,
+        "text": "\".............\" means stories made up with imaginary characters.",
+        "options": [
+          "Real",
+          "True",
+          "Fiction",
+          "Ancient"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 6,
+        "text": "\".............\" stories are funny stories full of humor.",
+        "options": [
+          "Comic",
+          "Hard",
+          "Lazy",
+          "New"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 7,
+        "text": "\".............\" means where and when the story happens.",
+        "options": [
+          "Conflict",
+          "Solution",
+          "Character",
+          "Setting"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 8,
+        "text": "\".............\" are people or animals in a story.",
+        "options": [
+          "Chapters",
+          "Characters",
+          "Problems",
+          "Relatives"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 9,
+        "text": "Listening is a key ......... of good communication.",
+        "options": [
+          "element",
+          "song",
+          "book",
+          "color"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 10,
+        "text": "The fox caught the cheese and ran away. \"Ran away\" means \".............\".",
+        "options": [
+          "stopped",
+          "smiled",
+          "escaped",
+          "laughed"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 11,
+        "text": "He retold the nice story. \"Retold\" here means to ......... again.",
+        "options": [
+          "tell",
+          "write",
+          "draw",
+          "ask"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 12,
+        "text": "His story about losing the money wasn't true. He ......... it up.",
+        "options": [
+          "looked",
+          "fell",
+          "made",
+          "ran"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 13,
+        "text": "A story has many important ......... such as characters and setting.",
+        "options": [
+          "places",
+          "elements",
+          "solutions",
+          "voices"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 14,
+        "text": "The characters in the story of Cinderella were ......... from the writer's imagination.",
+        "options": [
+          "real",
+          "fictional",
+          "wooden",
+          "oral"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 15,
+        "text": "The ......... child wants to have all the presents for himself.",
+        "options": [
+          "greedy",
+          "kind",
+          "brave",
+          "loyal"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 16,
+        "text": "They ate the whole chicken and left only the ..........",
+        "options": [
+          "shape",
+          "smoke",
+          "shadow",
+          "bones"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 17,
+        "text": "The dog ......... loudly to frighten the thief.",
+        "options": [
+          "whispered",
+          "barked",
+          "meowed",
+          "sang"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 18,
+        "text": "I read that stories often teach a life lesson. The word \"lesson\" here can be replaced with ..........",
+        "options": [
+          "moral",
+          "menu",
+          "game",
+          "hobby"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 19,
+        "text": "The dog was walking across a wooden bridge. The word \"wooden\" means made of ..........",
+        "options": [
+          "gold",
+          "metal",
+          "silver",
+          "wood"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 20,
+        "text": "The underlined word \"please\" in the passage means make someone ..........",
+        "options": [
+          "happy",
+          "greedy",
+          "nervous",
+          "calm"
+        ],
+        "correct": 0
+      }
+    ]
   }
 };
