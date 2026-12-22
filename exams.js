@@ -23,6 +23,9 @@ window.EXAM_DATA = {
 
   exams: [
 
+    /* الوحدة الأولى عربي — قيم تحمي شبابنا: 16 اختيار من متعدد. */
+    { id: "arabic-u1-values", subject: "arabic", title: "الوحدة الأولى: قيم تحمي شبابنا", type: "اختياري", count: 16, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
     /* الوحدة الرابعة دراسات — الحركة الوطنية في مواجهة الاحتلال البريطاني: ٧ اختيار + ٤ صح/خطأ. */
     { id: "social-u4-national-movement", subject: "social", title: "الوحدة الرابعة: الحركة الوطنية في مواجهة الاحتلال البريطاني", type: "اختياري", count: 11, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
