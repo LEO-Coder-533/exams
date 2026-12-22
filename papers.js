@@ -29,7 +29,7 @@ window.EXAM_PAPERS = {
         options: ["confident", "unique", "supportive", "curious"],
         correct: 3 },
       { n: 2,
-        text: "The opposite of "unique" is .............",
+        text: "The opposite of \"unique\" is .............",
         options: ["special", "common", "different", "shy"],
         correct: 1 },
       { n: 3,
@@ -49,7 +49,7 @@ window.EXAM_PAPERS = {
         options: ["curious", "hungry", "sleepy", "fired"],
         correct: 0 },
       { n: 7,
-        text: "Nour panicked when the lights went out. The word "panicked" means to feel .............",
+        text: "Nour panicked when the lights went out. The word \"panicked\" means to feel .............",
         options: ["happy", "delighted", "frightened", "enjoyable"],
         correct: 2 },
       { n: 8,
@@ -61,7 +61,7 @@ window.EXAM_PAPERS = {
         options: ["said", "stayed", "gave", "mended"],
         correct: 2 },
       { n: 10,
-        text: "Yasser is very outgoing and loves meeting new people. "Outgoing" is an antonym for .............",
+        text: "Yasser is very outgoing and loves meeting new people. \"Outgoing\" is an antonym for .............",
         options: ["honest", "happy", "outstanding", "shy"],
         correct: 3 },
       { n: 11,
@@ -89,19 +89,21 @@ window.EXAM_PAPERS = {
         options: ["feels", "has", "does", "goes"],
         correct: 0 },
       { n: 17,
-        text: "The prefix "dis-" in "discomfort" means .............",
+        text: "The prefix \"dis-\" in \"discomfort\" means .............",
         options: ["again", "before", "not", "inside"],
         correct: 2 },
       { n: 18,
-        text: "The suffix "-ion" in "decision" turns the word into a/an .............",
+        text: "The suffix \"-ion\" in \"decision\" turns the word into a/an .............",
         options: ["adjective", "noun", "verb", "adverb"],
         correct: 1 },
       { n: 19,
-        text: ""Adjust" and "adapt" are .............",
+        text: "\"Adjust\" and \"adapt\" are .............",
         options: ["synonyms", "antonyms", "adjectives", "nouns"],
         correct: 0 }
     ]
   },
+
+
 
   "science-u1-chem": {
     id: "science-u1-chem",
