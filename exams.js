@@ -26,11 +26,11 @@ window.EXAM_DATA = {
     /* الوحدة الرابعة — تاريخ كوكب الأرض (السجل الحفري + الأزمنة الجيولوجية): الورقة في papers.js. */
     { id: "science-u4-geo", subject: "science", title: "الوحدة الرابعة: تاريخ كوكب الأرض", type: "اختياري", count: 19, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
-    { id: "science-u2-elec", subject: "science", title: "الوحدة الثانية: الكهربية والمغناطيسية", type: "اختياري", count: 20, url: "https://leo-coder-533.github.io/exams/exam.html" },
+    { id: "science-u2-elec", subject: "science", title: "الوحدة الثانية: الكهربية والمغناطيسية", type: "اختياري", count: 23, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     { id: "english-u4-screen", subject: "english", title: "Unit 4: Screen Time", type: "اختياري", count: 24, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
-    { id: "science-u1-chem", subject: "science", title: "الوحدة الأولى: التفاعلات الكيميائية وأثرها البيئية", type: "اختياري", count: 16, url: "https://leo-coder-533.github.io/exams/exam.html" },
+    { id: "science-u1-chem", subject: "science", title: "الوحدة الأولى: التفاعلات الكيميائية وأثرها البيئية", type: "اختياري", count: 20, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     { id: "english-u1-identity", subject: "english", title: "Unit 1: Personal Identity", type: "اختياري", count: 19, url: "https://leo-coder-533.github.io/exams/exam.html" },
 

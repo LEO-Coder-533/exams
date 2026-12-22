@@ -1,472 +1,1207 @@
-/* أوراق الامتحانات — نص الأسئلة والاختيارات والإجابة الصح لكل امتحان.
-
-   الصفحة exam.html بتقرا من هنا بالـ id اللي في اللينك (?exam=معرّف-الامتحان).
-   كل سؤال: n (رقمه)، text (نص السؤال)، options (الاختيارات بالترتيب)،
-   correct (ترتيب الإجابة الصح جوه options، يبدأ من 0).
-
-   الشكل:
-   window.EXAM_PAPERS = {
-     "معرّف الامتحان": {
-       id, subject, title, subtitle, count, countWord,
-       questions: [ { n: 1, text: "...", options: ["...","...","...","..."], correct: 0 } ]
-     }
-   };
-
-   مفيش ولا امتحان هنا دلوقتي. أي لينك بيفتح امتحان مش موجود بيوري «الامتحان مش موجود». */
-
 window.EXAM_PAPERS = {
-
   "english-u1-identity": {
-    id: "english-u1-identity",
-    subject: "إنجليزي",
-    title: "Unit 1: Personal Identity",
-    subtitle: "المعاصر — تالتة إعدادي، الترم الأول",
-    count: 19,
-    countWord: "سؤال",
-    questions: [
-      { n: 1,
-        text: "Someone who is ............. is interested in discovering new things.",
-        options: ["confident", "unique", "supportive", "curious"],
-        correct: 3 },
-      { n: 2,
-        text: "The opposite of \"unique\" is .............",
-        options: ["special", "common", "different", "shy"],
-        correct: 1 },
-      { n: 3,
-        text: "It took me a few days to ............. to my new school.",
-        options: ["invite", "collect", "adjust", "repair"],
-        correct: 2 },
-      { n: 4,
-        text: "Hard work helps students ............. challenges in their studies.",
-        options: ["gain", "build", "overcome", "stay"],
-        correct: 2 },
-      { n: 5,
-        text: "Ibrahim stood in front of the mirror, ............. his clothes for the fifth time.",
-        options: ["adjusting", "cutting", "buying", "selling"],
-        correct: 0 },
-      { n: 6,
-        text: "The little boy was ............. to know what was inside the box.",
-        options: ["curious", "hungry", "sleepy", "fired"],
-        correct: 0 },
-      { n: 7,
-        text: "Nour panicked when the lights went out. The word \"panicked\" means to feel .............",
-        options: ["happy", "delighted", "frightened", "enjoyable"],
-        correct: 2 },
-      { n: 8,
-        text: "She ............. comfort only in her sketchbook.",
-        options: ["plays", "finds", "swims", "sleeps"],
-        correct: 1 },
-      { n: 9,
-        text: "The girl in the front row, ............. her a thumbs-up.",
-        options: ["said", "stayed", "gave", "mended"],
-        correct: 2 },
-      { n: 10,
-        text: "Yasser is very outgoing and loves meeting new people. \"Outgoing\" is an antonym for .............",
-        options: ["honest", "happy", "outstanding", "shy"],
-        correct: 3 },
-      { n: 11,
-        text: "............. are the beliefs and principles that guide how we live.",
-        options: ["Problems", "Hobbies", "Meals", "Values"],
-        correct: 3 },
-      { n: 12,
-        text: "Feeling sure about your abilities, qualities or decisions means .............",
-        options: ["confident", "worried", "asleep", "frightened"],
-        correct: 0 },
-      { n: 13,
-        text: "Sara is very .............; she always comes up with new ideas.",
-        options: ["nervous", "careless", "lazy", "creative"],
-        correct: 3 },
-      { n: 14,
-        text: "Don't ............. . It's an easy exam.",
-        options: ["panic", "relax", "calm down", "rest"],
-        correct: 0 },
-      { n: 15,
-        text: "I need to ............. a look at this map before we start our journey.",
-        options: ["do", "have", "find", "feel"],
-        correct: 1 },
-      { n: 16,
-        text: "She always ............. unsure about her appearance.",
-        options: ["feels", "has", "does", "goes"],
-        correct: 0 },
-      { n: 17,
-        text: "The prefix \"dis-\" in \"discomfort\" means .............",
-        options: ["again", "before", "not", "inside"],
-        correct: 2 },
-      { n: 18,
-        text: "The suffix \"-ion\" in \"decision\" turns the word into a/an .............",
-        options: ["adjective", "noun", "verb", "adverb"],
-        correct: 1 },
-      { n: 19,
-        text: "\"Adjust\" and \"adapt\" are .............",
-        options: ["synonyms", "antonyms", "adjectives", "nouns"],
-        correct: 0 }
+    "id": "english-u1-identity",
+    "subject": "إنجليزي",
+    "title": "Unit 1: Personal Identity",
+    "subtitle": "المعاصر — تالتة إعدادي، الترم الأول",
+    "count": 19,
+    "countWord": "سؤال",
+    "questions": [
+      {
+        "n": 1,
+        "text": "Someone who is ............. is interested in discovering new things.",
+        "options": [
+          "confident",
+          "unique",
+          "supportive",
+          "curious"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 2,
+        "text": "The opposite of \"unique\" is .............",
+        "options": [
+          "special",
+          "common",
+          "different",
+          "shy"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 3,
+        "text": "It took me a few days to ............. to my new school.",
+        "options": [
+          "invite",
+          "collect",
+          "adjust",
+          "repair"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 4,
+        "text": "Hard work helps students ............. challenges in their studies.",
+        "options": [
+          "gain",
+          "build",
+          "overcome",
+          "stay"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 5,
+        "text": "Ibrahim stood in front of the mirror, ............. his clothes for the fifth time.",
+        "options": [
+          "adjusting",
+          "cutting",
+          "buying",
+          "selling"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 6,
+        "text": "The little boy was ............. to know what was inside the box.",
+        "options": [
+          "curious",
+          "hungry",
+          "sleepy",
+          "fired"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 7,
+        "text": "Nour panicked when the lights went out. The word \"panicked\" means to feel .............",
+        "options": [
+          "happy",
+          "delighted",
+          "frightened",
+          "enjoyable"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 8,
+        "text": "She ............. comfort only in her sketchbook.",
+        "options": [
+          "plays",
+          "finds",
+          "swims",
+          "sleeps"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 9,
+        "text": "The girl in the front row, ............. her a thumbs-up.",
+        "options": [
+          "said",
+          "stayed",
+          "gave",
+          "mended"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 10,
+        "text": "Yasser is very outgoing and loves meeting new people. \"Outgoing\" is an antonym for .............",
+        "options": [
+          "honest",
+          "happy",
+          "outstanding",
+          "shy"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 11,
+        "text": "............. are the beliefs and principles that guide how we live.",
+        "options": [
+          "Problems",
+          "Hobbies",
+          "Meals",
+          "Values"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 12,
+        "text": "Feeling sure about your abilities, qualities or decisions means .............",
+        "options": [
+          "confident",
+          "worried",
+          "asleep",
+          "frightened"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 13,
+        "text": "Sara is very .............; she always comes up with new ideas.",
+        "options": [
+          "nervous",
+          "careless",
+          "lazy",
+          "creative"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 14,
+        "text": "Don't ............. . It's an easy exam.",
+        "options": [
+          "panic",
+          "relax",
+          "calm down",
+          "rest"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 15,
+        "text": "I need to ............. a look at this map before we start our journey.",
+        "options": [
+          "do",
+          "have",
+          "find",
+          "feel"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 16,
+        "text": "She always ............. unsure about her appearance.",
+        "options": [
+          "feels",
+          "has",
+          "does",
+          "goes"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 17,
+        "text": "The prefix \"dis-\" in \"discomfort\" means .............",
+        "options": [
+          "again",
+          "before",
+          "not",
+          "inside"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 18,
+        "text": "The suffix \"-ion\" in \"decision\" turns the word into a/an .............",
+        "options": [
+          "adjective",
+          "noun",
+          "verb",
+          "adverb"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 19,
+        "text": "\"Adjust\" and \"adapt\" are .............",
+        "options": [
+          "synonyms",
+          "antonyms",
+          "adjectives",
+          "nouns"
+        ],
+        "correct": 0
+      }
     ]
   },
-
-
-
   "science-u1-chem": {
-    id: "science-u1-chem",
-    subject: "علوم",
-    title: "الوحدة الأولى: التفاعلات الكيميائية وأثرها البيئية",
-    subtitle: "أنواع التفاعلات الكيميائية، تفاعلات الأكسدة والاختزال، التدخين ومخاطره",
-    count: 16,
-    countWord: "سؤال",
-    questions: [
-      { n: 1,
-        text: "احتراق سلك تنظيف الأواني المصنوع من الحديد في الهواء الجوي يُعد أحد تفاعلات ................",
-        options: ["الاتحاد المباشر", "الانحلال الحراري", "الإحلال البسيط", "الإحلال المزدوج"],
-        correct: 0 },
-      { n: 2,
-        text: "لديك تفاعلان كيميائيان (X)، (Y): التفاعل (X) هو 2Na + 2H₂O → 2NaOH + H₂، والتفاعل (Y) هو NaOH + HCl → NaCl + H₂O. أي مما يلي صحيح عن هذين التفاعلين؟",
-        options: ["التفاعلان من تفاعلات الإحلال البسيط", "التفاعلان من تفاعلات الإحلال المزدوج", "التفاعل (X) إحلال بسيط، والتفاعل (Y) إحلال مزدوج", "التفاعل (X) إحلال مزدوج، والتفاعل (Y) إحلال بسيط"],
-        correct: 2 },
-      { n: 3,
-        text: "ما الغاز المتصاعد عند تسخين أكسيد الزئبق الأحمر؟",
-        options: ["الأكسجين", "الهيدروجين", "النيتروجين", "ثاني أكسيد الكربون"],
-        correct: 0 },
-      { n: 4,
-        text: "عند غمر ساق من الخارصين في محلول كبريتات النحاس، فإن الخارصين ................",
-        options: ["يتأكسد", "يختزل", "يصبح أزرق اللون", "يترسب في المحلول"],
-        correct: 0 },
-      { n: 5,
-        text: "لديك ثلاث أنابيب اختبار مرقمة (١)، (٢)، (٣) وبكل منها كتلة متساوية من الخارصين (Zn) والرصاص (Pb) والماغنسيوم (Mg) على الترتيب، أضيف لكل فلز حجم متساوٍ من حمض الهيدروكلوريك المخفف، وجُمع الغاز المتصاعد من كل أنبوبة. ما الترتيب الصحيح لأنابيب الاختبار حسب كمية الغاز التي تم تجميعها بعد دقيقة واحدة من بدء التفاعل؟",
-        options: ["(١) > (٢) > (٣)", "(٣) > (٢) > (١)", "(٢) > (٣) > (١)", "(٣) > (١) > (٢)"],
-        correct: 3 },
-      { n: 6,
-        text: "لماذا تزداد نسبة الغازات الضارة في عادم السيارة عند عدم صيانة المحرك بشكل جيد؟",
-        options: ["لعدم احتراق الوقود تمامًا", "لارتفاع معدل احتراق الوقود", "لانخفاض درجة حرارة المحرك", "لتكثف بخار الماء داخل المحرك"],
-        correct: 0 },
-      { n: 7,
-        text: "كم عدد جزيئات الأكسجين اللازم لاحتراق ٤ جزيئات من الميثان احتراقًا تامًا؟",
-        options: ["٢", "٤", "٦", "٨"],
-        correct: 3 },
-      { n: 8,
-        text: "أي الغازات التالية بني اللون وذو رائحة نفاذة وينتج عن احتراق نوع من الشوائب في الوقود الحفري؟",
-        options: ["أكسيد النيتريك", "أول أكسيد الكربون", "ثاني أكسيد الكبريت", "ثاني أكسيد النيتروجين"],
-        correct: 3 },
-      { n: 9,
-        text: "يحتوي رأس عود الثقاب على ................",
-        options: ["أكسيد زئبق ومسحوق زجاج", "فوسفور أحمر ومسحوق زجاج", "الكبريت والفوسفور الأحمر", "كلورات البوتاسيوم وكبريتيد الأنتيمون"],
-        correct: 3 },
-      { n: 10,
-        text: "يتحول لون كلوريد الكوبلت اللامائي من الأزرق إلى الوردي في وجود ................",
-        options: ["H₂O", "CO₂", "NO₂", "SO₂"],
-        correct: 0 },
-      { n: 11,
-        text: "أي المواد التالية تسبب إدمان تدخين السجائر؟",
-        options: ["القطران", "النيكوتين", "بخار الماء", "الأكسجين"],
-        correct: 1 },
-      { n: 12,
-        text: "أي الغازات التالية إذا تم استنشاقه يقلل من قدرة الدم على نقل الأكسجين؟",
-        options: ["ثاني أكسيد الكربون", "النيتروجين", "أول أكسيد الكربون", "الأكسجين"],
-        correct: 2 },
-      { n: 13,
-        text: "تتلف جدران الحويصلات الهوائية وتقل مساحة السطح المتاحة لتبادل الغازات نتيجة تراكم مادة ................",
-        options: ["النيكوتين", "القطران", "الرصاص", "الرماد"],
-        correct: 1 },
-      { n: 14,
-        text: "ما أعضاء الجسم التي تتضرر مباشرة بالتدخين وتؤثر سلبًا على صحة الإنسان ونشاطه؟",
-        options: ["الرئتان", "الأسنان", "العظام", "الأظافر"],
-        correct: 0 },
-      { n: 15,
-        text: "تكمن خطورة تدخين التبغ في أنه ................",
-        options: ["ينتج مواد سامة ومسرطنة", "يزيد كمية الأكسجين في الدم", "يحسن عمل الرئتين", "يقلل تلوث الهواء"],
-        correct: 0 },
-      { n: 16,
-        text: "أي العناصر التالية يُعد مشعًا ويتسرب إلى الرئتين مع تدخين السجائر؟",
-        options: ["الكادميوم", "الرصاص", "البولونيوم", "الزرنيخ"],
-        correct: 2 }
+    "id": "science-u1-chem",
+    "subject": "علوم",
+    "title": "الوحدة الأولى: التفاعلات الكيميائية وأثرها البيئية",
+    "subtitle": "أنواع التفاعلات الكيميائية، تفاعلات الأكسدة والاختزال، التدخين ومخاطره",
+    "count": 20,
+    "countWord": "سؤال",
+    "questions": [
+      {
+        "n": 1,
+        "text": "احتراق سلك تنظيف الأواني المصنوع من الحديد في الهواء الجوي يُعد أحد تفاعلات ................",
+        "options": [
+          "الاتحاد المباشر",
+          "الانحلال الحراري",
+          "الإحلال البسيط",
+          "الإحلال المزدوج"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 2,
+        "text": "لديك تفاعلان كيميائيان (X)، (Y): التفاعل (X) هو 2Na + 2H₂O → 2NaOH + H₂، والتفاعل (Y) هو NaOH + HCl → NaCl + H₂O. أي مما يلي صحيح عن هذين التفاعلين؟",
+        "options": [
+          "التفاعلان من تفاعلات الإحلال البسيط",
+          "التفاعلان من تفاعلات الإحلال المزدوج",
+          "التفاعل (X) إحلال بسيط، والتفاعل (Y) إحلال مزدوج",
+          "التفاعل (X) إحلال مزدوج، والتفاعل (Y) إحلال بسيط"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 3,
+        "text": "ما الغاز المتصاعد عند تسخين أكسيد الزئبق الأحمر؟",
+        "options": [
+          "الأكسجين",
+          "الهيدروجين",
+          "النيتروجين",
+          "ثاني أكسيد الكربون"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 4,
+        "text": "عند غمر ساق من الخارصين في محلول كبريتات النحاس، فإن الخارصين ................",
+        "options": [
+          "يتأكسد",
+          "يختزل",
+          "يصبح أزرق اللون",
+          "يترسب في المحلول"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 5,
+        "text": "لديك ثلاث أنابيب اختبار مرقمة (١)، (٢)، (٣) وبكل منها كتلة متساوية من الخارصين (Zn) والرصاص (Pb) والماغنسيوم (Mg) على الترتيب، أضيف لكل فلز حجم متساوٍ من حمض الهيدروكلوريك المخفف، وجُمع الغاز المتصاعد من كل أنبوبة. ما الترتيب الصحيح لأنابيب الاختبار حسب كمية الغاز التي تم تجميعها بعد دقيقة واحدة من بدء التفاعل؟",
+        "options": [
+          "(١) > (٢) > (٣)",
+          "(٣) > (٢) > (١)",
+          "(٢) > (٣) > (١)",
+          "(٣) > (١) > (٢)"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 6,
+        "text": "لماذا تزداد نسبة الغازات الضارة في عادم السيارة عند عدم صيانة المحرك بشكل جيد؟",
+        "options": [
+          "لعدم احتراق الوقود تمامًا",
+          "لارتفاع معدل احتراق الوقود",
+          "لانخفاض درجة حرارة المحرك",
+          "لتكثف بخار الماء داخل المحرك"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 7,
+        "text": "كم عدد جزيئات الأكسجين اللازم لاحتراق ٤ جزيئات من الميثان احتراقًا تامًا؟",
+        "options": [
+          "٢",
+          "٤",
+          "٦",
+          "٨"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 8,
+        "text": "أي الغازات التالية بني اللون وذو رائحة نفاذة وينتج عن احتراق نوع من الشوائب في الوقود الحفري؟",
+        "options": [
+          "أكسيد النيتريك",
+          "أول أكسيد الكربون",
+          "ثاني أكسيد الكبريت",
+          "ثاني أكسيد النيتروجين"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 9,
+        "text": "يحتوي رأس عود الثقاب على ................",
+        "options": [
+          "أكسيد زئبق ومسحوق زجاج",
+          "فوسفور أحمر ومسحوق زجاج",
+          "الكبريت والفوسفور الأحمر",
+          "كلورات البوتاسيوم وكبريتيد الأنتيمون"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 10,
+        "text": "يتحول لون كلوريد الكوبلت اللامائي من الأزرق إلى الوردي في وجود ................",
+        "options": [
+          "H₂O",
+          "CO₂",
+          "NO₂",
+          "SO₂"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 11,
+        "text": "أي المواد التالية تسبب إدمان تدخين السجائر؟",
+        "options": [
+          "القطران",
+          "النيكوتين",
+          "بخار الماء",
+          "الأكسجين"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 12,
+        "text": "أي الغازات التالية إذا تم استنشاقه يقلل من قدرة الدم على نقل الأكسجين؟",
+        "options": [
+          "ثاني أكسيد الكربون",
+          "النيتروجين",
+          "أول أكسيد الكربون",
+          "الأكسجين"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 13,
+        "text": "تتلف جدران الحويصلات الهوائية وتقل مساحة السطح المتاحة لتبادل الغازات نتيجة تراكم مادة ................",
+        "options": [
+          "النيكوتين",
+          "القطران",
+          "الرصاص",
+          "الرماد"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 14,
+        "text": "ما أعضاء الجسم التي تتضرر مباشرة بالتدخين وتؤثر سلبًا على صحة الإنسان ونشاطه؟",
+        "options": [
+          "الرئتان",
+          "الأسنان",
+          "العظام",
+          "الأظافر"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 15,
+        "text": "تكمن خطورة تدخين التبغ في أنه ................",
+        "options": [
+          "ينتج مواد سامة ومسرطنة",
+          "يزيد كمية الأكسجين في الدم",
+          "يحسن عمل الرئتين",
+          "يقلل تلوث الهواء"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 16,
+        "text": "أي العناصر التالية يُعد مشعًا ويتسرب إلى الرئتين مع تدخين السجائر؟",
+        "options": [
+          "الكادميوم",
+          "الرصاص",
+          "البولونيوم",
+          "الزرنيخ"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 17,
+        "text": "تعتمد فكرة إشعال عود الثقاب على تحويل الطاقة ..... إلى طاقة حرارية تكفي لبدء التفاعل.",
+        "options": [
+          "الكهربية",
+          "الضوئية",
+          "الميكانيكية",
+          "الكيميائية"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 18,
+        "text": "عند إضافة فلز نشط إلى محلول كبريتات النحاس الزرقاء CuSO₄ يختفي لون المحلول تدريجيًا بسبب أن أيونات النحاس Cu²⁺ يحدث لها عملية ......",
+        "options": [
+          "أكسدة",
+          "اختزال",
+          "انحلال",
+          "تبادل أيوني"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 19,
+        "text": "لحدوث عملية الاحتراق يشترط اكتمال وجود ثلاثة عناصر تعرف بمثلث الاحتراق، من بينها .....",
+        "options": [
+          "النيتروجين",
+          "غاز ثاني أكسيد الكربون",
+          "الأكسجين",
+          "غاز أول أكسيد الكربون"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 20,
+        "text": "تكمن خطورة تدخين التبغ في أنه ......",
+        "options": [
+          "ينتج مواد سامة ومسرطنة",
+          "يقلل تلوث الهواء",
+          "يحسن عمل الرئتين",
+          "يزيد كمية الأكسجين في الدم"
+        ],
+        "correct": 0
+      }
     ]
   },
-
   "english-u4-screen": {
-    id: "english-u4-screen",
-    subject: "إنجليزي",
-    title: "Unit 4: Screen Time",
-    subtitle: "المعاصر — تالتة إعدادي، الترم الأول",
-    count: 24,
-    countWord: "سؤال",
-    questions: [
-      { n: 1,
-        text: "Things that are related to the body are called .............",
-        options: ["social", "physical", "mental", "emotional"],
-        correct: 1 },
-      { n: 2,
-        text: "............. means something that stops you from paying attention.",
-        options: ["Focus", "Concentration", "Distraction", "Quietness"],
-        correct: 2 },
-      { n: 3,
-        text: "Amazing projects are built with cutting-edge technology. This means with ............. technology.",
-        options: ["old", "ancient", "bad", "advanced"],
-        correct: 3 },
-      { n: 4,
-        text: "You should ............. useful activities away from screens.",
-        options: ["take", "meet", "do", "make"],
-        correct: 2 },
-      { n: 5,
-        text: "Do you think it is good to ............. much time on screens?",
-        options: ["do", "go", "make", "spend"],
-        correct: 3 },
-      { n: 6,
-        text: "The word \"focused\" is the antonym of \".............\".",
-        options: ["distracted", "advanced", "modern", "boring"],
-        correct: 0 },
-      { n: 7,
-        text: "The synonym of \"balance\" is \".............\".",
-        options: ["waste", "enjoy", "imbalance", "adjust"],
-        correct: 3 },
-      { n: 8,
-        text: "............. means the time spent looking at a screen.",
-        options: ["Screen time", "Balance", "Entertainment", "Drought"],
-        correct: 0 },
-      { n: 9,
-        text: "Stress affects your mental health badly. The word \"mental\" is related to your .............",
-        options: ["heart", "emotions", "body", "mind"],
-        correct: 3 },
-      { n: 10,
-        text: "You should ............. a break to make your body fresh.",
-        options: ["do", "take", "balance", "feed"],
-        correct: 1 },
-      { n: 11,
-        text: "We ............. throw rubbish into the sea or leave plastic on the beach.",
-        options: ["can", "must", "mustn't", "should"],
-        correct: 2 },
-      { n: 12,
-        text: "You ............. wear a seatbelt when you drive.",
-        options: ["can", "must", "shouldn't", "can't"],
-        correct: 1 },
-      { n: 13,
-        text: "You ............. study harder.",
-        options: ["can't", "should", "mustn't", "shouldn't"],
-        correct: 1 },
-      { n: 14,
-        text: "............. we advised him a lot, he didn't change his bad habits.",
-        options: ["Because", "So", "Although", "But"],
-        correct: 2 },
-      { n: 15,
-        text: "............. are alerts or messages from social media or digital apps.",
-        options: ["Plans", "Journals", "Notifications", "Reports"],
-        correct: 2 },
-      { n: 16,
-        text: "I turned off social media notifications before studying. The word \"turn off\" means \".............\".",
-        options: ["improve", "believe", "stop", "plan"],
-        correct: 2 },
-      { n: 17,
-        text: "He realized his mistakes and said \"sorry\". \".............\" is the synonym of \"realized\".",
-        options: ["Understood", "Controlled", "Went", "Improved"],
-        correct: 0 },
-      { n: 18,
-        text: "The underlined word \"shocked\" means \"very .............\".",
-        options: ["tired", "hungry", "happy", "surprised"],
-        correct: 3 },
-      { n: 19,
-        text: "Zeina was always ............. and liked to notice everything around her.",
-        options: ["busy", "curious", "sad", "lazy"],
-        correct: 1 },
-      { n: 20,
-        text: "Zeina wanted to create a ............. to make the playground beautiful.",
-        options: ["club", "library", "theater", "garden"],
-        correct: 3 },
-      { n: 21,
-        text: "At the playground the ground was all .............",
-        options: ["grass", "sand", "concrete", "dust"],
-        correct: 2 },
-      { n: 22,
-        text: "Nancy thought that the playground was a little .............",
-        options: ["depressing", "exciting", "amazing", "funny"],
-        correct: 0 },
-      { n: 23,
-        text: "Zeina knew her idea of making a garden wasn't .............",
-        options: ["hard", "good", "easy", "helpful"],
-        correct: 2 },
-      { n: 24,
-        text: "Zeina believed that the garden could bring the ............. together.",
-        options: ["school", "playground", "garden", "plants"],
-        correct: 0 }
+    "id": "english-u4-screen",
+    "subject": "إنجليزي",
+    "title": "Unit 4: Screen Time",
+    "subtitle": "المعاصر — تالتة إعدادي، الترم الأول",
+    "count": 24,
+    "countWord": "سؤال",
+    "questions": [
+      {
+        "n": 1,
+        "text": "Things that are related to the body are called .............",
+        "options": [
+          "social",
+          "physical",
+          "mental",
+          "emotional"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 2,
+        "text": "............. means something that stops you from paying attention.",
+        "options": [
+          "Focus",
+          "Concentration",
+          "Distraction",
+          "Quietness"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 3,
+        "text": "Amazing projects are built with cutting-edge technology. This means with ............. technology.",
+        "options": [
+          "old",
+          "ancient",
+          "bad",
+          "advanced"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 4,
+        "text": "You should ............. useful activities away from screens.",
+        "options": [
+          "take",
+          "meet",
+          "do",
+          "make"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 5,
+        "text": "Do you think it is good to ............. much time on screens?",
+        "options": [
+          "do",
+          "go",
+          "make",
+          "spend"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 6,
+        "text": "The word \"focused\" is the antonym of \".............\".",
+        "options": [
+          "distracted",
+          "advanced",
+          "modern",
+          "boring"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 7,
+        "text": "The synonym of \"balance\" is \".............\".",
+        "options": [
+          "waste",
+          "enjoy",
+          "imbalance",
+          "adjust"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 8,
+        "text": "............. means the time spent looking at a screen.",
+        "options": [
+          "Screen time",
+          "Balance",
+          "Entertainment",
+          "Drought"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 9,
+        "text": "Stress affects your mental health badly. The word \"mental\" is related to your .............",
+        "options": [
+          "heart",
+          "emotions",
+          "body",
+          "mind"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 10,
+        "text": "You should ............. a break to make your body fresh.",
+        "options": [
+          "do",
+          "take",
+          "balance",
+          "feed"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 11,
+        "text": "We ............. throw rubbish into the sea or leave plastic on the beach.",
+        "options": [
+          "can",
+          "must",
+          "mustn't",
+          "should"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 12,
+        "text": "You ............. wear a seatbelt when you drive.",
+        "options": [
+          "can",
+          "must",
+          "shouldn't",
+          "can't"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 13,
+        "text": "You ............. study harder.",
+        "options": [
+          "can't",
+          "should",
+          "mustn't",
+          "shouldn't"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 14,
+        "text": "............. we advised him a lot, he didn't change his bad habits.",
+        "options": [
+          "Because",
+          "So",
+          "Although",
+          "But"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 15,
+        "text": "............. are alerts or messages from social media or digital apps.",
+        "options": [
+          "Plans",
+          "Journals",
+          "Notifications",
+          "Reports"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 16,
+        "text": "I turned off social media notifications before studying. The word \"turn off\" means \".............\".",
+        "options": [
+          "improve",
+          "believe",
+          "stop",
+          "plan"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 17,
+        "text": "He realized his mistakes and said \"sorry\". \".............\" is the synonym of \"realized\".",
+        "options": [
+          "Understood",
+          "Controlled",
+          "Went",
+          "Improved"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 18,
+        "text": "The underlined word \"shocked\" means \"very .............\".",
+        "options": [
+          "tired",
+          "hungry",
+          "happy",
+          "surprised"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 19,
+        "text": "Zeina was always ............. and liked to notice everything around her.",
+        "options": [
+          "busy",
+          "curious",
+          "sad",
+          "lazy"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 20,
+        "text": "Zeina wanted to create a ............. to make the playground beautiful.",
+        "options": [
+          "club",
+          "library",
+          "theater",
+          "garden"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 21,
+        "text": "At the playground the ground was all .............",
+        "options": [
+          "grass",
+          "sand",
+          "concrete",
+          "dust"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 22,
+        "text": "Nancy thought that the playground was a little .............",
+        "options": [
+          "depressing",
+          "exciting",
+          "amazing",
+          "funny"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 23,
+        "text": "Zeina knew her idea of making a garden wasn't .............",
+        "options": [
+          "hard",
+          "good",
+          "easy",
+          "helpful"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 24,
+        "text": "Zeina believed that the garden could bring the ............. together.",
+        "options": [
+          "school",
+          "playground",
+          "garden",
+          "plants"
+        ],
+        "correct": 0
+      }
     ]
   },
-
   "science-u2-elec": {
-    id: "science-u2-elec",
-    subject: "علوم",
-    title: "الوحدة الثانية: الكهربية والمغناطيسية",
-    subtitle: "التيار الكهربي، الدوائر الكهربية، القوى الكهربية والمغناطيسية",
-    count: 20,
-    countWord: "سؤال",
-    questions: [
-      { n: 1,
-        text: "أي الوحدات الآتية تكافئ وحدة جول/كولوم؟",
-        options: ["الأمبير", "الفولت", "الأوم", "الثانية"],
-        correct: 1 },
-      { n: 2,
-        text: "ما الدور الأساسي الذي يقوم به المصدر الكهربي في الدائرة الكهربية؟",
-        options: ["إنتاج الشحنات الكهربية", "دفع الشحنات الكهربية", "إعاقة حركة الشحنات", "إكمال مسار الشحنات"],
-        correct: 1 },
-      { n: 3,
-        text: "أربعة أعمدة كهربية متماثلة متصلة معًا على التوالي، فكانت القوة الدافعة الكهربية الكلية لها ٦ فولت، فكم تكون القوة الدافعة الكهربية لها إذا تم توصيلها جميعًا على التوازي؟",
-        options: ["٦ فولت", "٤.٥ فولت", "٣ فولت", "١.٥ فولت"],
-        correct: 3 },
-      { n: 4,
-        text: "كمية الشحنة الكهربية التي تمر خلال مقطع الموصل في الثانية الواحدة تُعبّر عن .........",
-        options: ["شدة التيار الكهربي", "فرق الجهد الكهربي", "المقاومة الكهربية", "القدرة الكهربية"],
-        correct: 0 },
-      { n: 5,
-        text: "إذا كانت كمية الشحنة الكهربية المارة في موصل ٣٠ كولوم خلال ٥ ثوانٍ، فإن شدة التيار الكهربي المار فيه تساوي .........",
-        options: ["٦ أمبير", "١٥٠ أمبير", "٢٥ أمبير", "٠.١٧ أمبير"],
-        correct: 0 },
-      { n: 6,
-        text: "الجهاز المستخدم لقياس قيمة المقاومة الكهربية هو .........",
-        options: ["الأميتر", "الفولتميتر", "الأوميتر", "الريوستات"],
-        correct: 2 },
-      { n: 7,
-        text: "في تجربة تحقيق قانون أوم عمليًا، بتغيير مقاومة الريوستات عدة مرات، يكون العامل الثابت في التجربة هو .........",
-        options: ["فرق الجهد بين طرفي الموصل", "شدة التيار المار في الموصل", "مقاومة الموصل", "كمية الشحنة المارة عبر مقطع الموصل"],
-        correct: 2 },
-      { n: 8,
-        text: "شدة التيار المار في موصل تتناسب ......... مع فرق الجهد بين طرفيه عند ثبوت درجة الحرارة.",
-        options: ["طرديًا", "عكسيًا", "طرديًا مع مربع فرق الجهد", "لا تتناسب"],
-        correct: 0 },
-      { n: 9,
-        text: "عندما كان فرق الجهد بين طرفي مقاومة ١٠ فولت، مر خلالها تيار كهربي شدته ٢ أمبير، فإن قيمة هذه المقاومة تساوي .........",
-        options: ["٠.٢ أوم", "٥ أوم", "٨ أوم", "٢٠ أوم"],
-        correct: 1 },
-      { n: 10,
-        text: "سلك معدني مقاومته ٤ أوم وفرق الجهد بين طرفيه ١٢ فولت، فإن شدة التيار المار فيه تساوي .........",
-        options: ["٣ أمبير", "٤٨ أمبير", "٨ أمبير", "٠.٣٣ أمبير"],
-        correct: 0 },
-      { n: 11,
-        text: "ثلاث مقاومات متماثلة متصلة معًا على التوازي، فكانت مقاومتها المكافئة ٢ أوم، كم تكون مقاومتها المكافئة عند توصيلها معًا على التوالي؟",
-        options: ["٢ أوم", "٣ أوم", "٦ أوم", "١٨ أوم"],
-        correct: 3 },
-      { n: 12,
-        text: "وحدة قياس معدل استهلاك جهاز للطاقة الكهربية هي .........",
-        options: ["الأمبير", "الفولت", "الأوم", "الوات"],
-        correct: 3 },
-      { n: 13,
-        text: "جهازان كهربيان (x)، (y) قدرتهما ١٠٠٠ وات، ٢٠٠٠ وات على الترتيب، فإذا استهلك الجهاز (x) كمية طاقة معينة عند تشغيله لمدة ٣ ساعات، فما زمن تشغيل الجهاز (y) ليستهلك نفس كمية الطاقة؟",
-        options: ["٦ ساعات", "٣ ساعات", "١.٥ ساعة", "١ ساعة"],
-        correct: 2 },
-      { n: 14,
-        text: "عند مرور تيار كهربي في سلك مستقيم، فإنه ينتج حول السلك .........",
-        options: ["فرق جهد كهربي", "مجال مغناطيسي", "تيارات هوائية", "شحنات كهربية"],
-        correct: 1 },
-      { n: 15,
-        text: "اكتشف العالم ......... أن مرور تيار كهربي في سلك ينتج مجالًا مغناطيسيًا حوله.",
-        options: ["أورستد", "فاراداي", "أوم", "نيوتن"],
-        correct: 0 },
-      { n: 16,
-        text: "أي العبارات التالية تعبر بشكل صحيح عن إحدى خصائص المغناطيس الكهربي؟",
-        options: ["لا يمكنه رفع الكتل الحديدية الثقيلة", "يمكنه جذب المواد غير المغناطيسية", "لا يمكن التحكم في قوة جذبه", "يفقد مغناطيته فور انقطاع التيار الكهربي"],
-        correct: 3 },
-      { n: 17,
-        text: "أي العوامل التالية يزيد من عزم الازدواج المؤثر على ملف المحرك الكهربي؟",
-        options: ["زيادة عدد لفات الملف", "تقليل شدة التيار المار في الملف", "تقليل مساحة سطح الملف", "إلغاء المجال المغناطيسي"],
-        correct: 0 },
-      { n: 18,
-        text: "ما وظيفة فرشتي الجرافيت في المحرك الكهربي؟",
-        options: ["زيادة مقاومة الدائرة", "توصيل التيار الكهربي إلى الملف", "توليد مجال مغناطيسي", "تقليل سرعة دوران الملف"],
-        correct: 1 },
-      { n: 19,
-        text: "يقوم المحرك الكهربي بتحويل الطاقة .........",
-        options: ["الحرارية إلى كهربية", "الكهربية إلى ميكانيكية", "الضوئية إلى كهربية", "الميكانيكية إلى كهربية"],
-        correct: 1 },
-      { n: 20,
-        text: "تعتمد فكرة عمل المولد الكهربي على .........",
-        options: ["التأثير المغناطيسي للتيار الكهربي", "التأثير الحراري للتيار الكهربي", "تولد عزم ازدواج على ملف يمر به تيار كهربي وموضوع في مجال مغناطيسي", "تولد قوة دافعة كهربية في ملف عند إدارته في مجال مغناطيسي"],
-        correct: 3 }
+    "id": "science-u2-elec",
+    "subject": "علوم",
+    "title": "الوحدة الثانية: الكهربية والمغناطيسية",
+    "subtitle": "التيار الكهربي، الدوائر الكهربية، القوى الكهربية والمغناطيسية",
+    "count": 23,
+    "countWord": "سؤال",
+    "questions": [
+      {
+        "n": 1,
+        "text": "أي الوحدات الآتية تكافئ وحدة جول/كولوم؟",
+        "options": [
+          "الأمبير",
+          "الفولت",
+          "الأوم",
+          "الثانية"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 2,
+        "text": "ما الدور الأساسي الذي يقوم به المصدر الكهربي في الدائرة الكهربية؟",
+        "options": [
+          "إنتاج الشحنات الكهربية",
+          "دفع الشحنات الكهربية",
+          "إعاقة حركة الشحنات",
+          "إكمال مسار الشحنات"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 3,
+        "text": "أربعة أعمدة كهربية متماثلة متصلة معًا على التوالي، فكانت القوة الدافعة الكهربية الكلية لها ٦ فولت، فكم تكون القوة الدافعة الكهربية لها إذا تم توصيلها جميعًا على التوازي؟",
+        "options": [
+          "٦ فولت",
+          "٤.٥ فولت",
+          "٣ فولت",
+          "١.٥ فولت"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 4,
+        "text": "كمية الشحنة الكهربية التي تمر خلال مقطع الموصل في الثانية الواحدة تُعبّر عن .........",
+        "options": [
+          "شدة التيار الكهربي",
+          "فرق الجهد الكهربي",
+          "المقاومة الكهربية",
+          "القدرة الكهربية"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 5,
+        "text": "إذا كانت كمية الشحنة الكهربية المارة في موصل ٣٠ كولوم خلال ٥ ثوانٍ، فإن شدة التيار الكهربي المار فيه تساوي .........",
+        "options": [
+          "٦ أمبير",
+          "١٥٠ أمبير",
+          "٢٥ أمبير",
+          "٠.١٧ أمبير"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 6,
+        "text": "الجهاز المستخدم لقياس قيمة المقاومة الكهربية هو .........",
+        "options": [
+          "الأميتر",
+          "الفولتميتر",
+          "الأوميتر",
+          "الريوستات"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 7,
+        "text": "في تجربة تحقيق قانون أوم عمليًا، بتغيير مقاومة الريوستات عدة مرات، يكون العامل الثابت في التجربة هو .........",
+        "options": [
+          "فرق الجهد بين طرفي الموصل",
+          "شدة التيار المار في الموصل",
+          "مقاومة الموصل",
+          "كمية الشحنة المارة عبر مقطع الموصل"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 8,
+        "text": "شدة التيار المار في موصل تتناسب ......... مع فرق الجهد بين طرفيه عند ثبوت درجة الحرارة.",
+        "options": [
+          "طرديًا",
+          "عكسيًا",
+          "طرديًا مع مربع فرق الجهد",
+          "لا تتناسب"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 9,
+        "text": "عندما كان فرق الجهد بين طرفي مقاومة ١٠ فولت، مر خلالها تيار كهربي شدته ٢ أمبير، فإن قيمة هذه المقاومة تساوي .........",
+        "options": [
+          "٠.٢ أوم",
+          "٥ أوم",
+          "٨ أوم",
+          "٢٠ أوم"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 10,
+        "text": "سلك معدني مقاومته ٤ أوم وفرق الجهد بين طرفيه ١٢ فولت، فإن شدة التيار المار فيه تساوي .........",
+        "options": [
+          "٣ أمبير",
+          "٤٨ أمبير",
+          "٨ أمبير",
+          "٠.٣٣ أمبير"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 11,
+        "text": "ثلاث مقاومات متماثلة متصلة معًا على التوازي، فكانت مقاومتها المكافئة ٢ أوم، كم تكون مقاومتها المكافئة عند توصيلها معًا على التوالي؟",
+        "options": [
+          "٢ أوم",
+          "٣ أوم",
+          "٦ أوم",
+          "١٨ أوم"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 12,
+        "text": "وحدة قياس معدل استهلاك جهاز للطاقة الكهربية هي .........",
+        "options": [
+          "الأمبير",
+          "الفولت",
+          "الأوم",
+          "الوات"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 13,
+        "text": "جهازان كهربيان (x)، (y) قدرتهما ١٠٠٠ وات، ٢٠٠٠ وات على الترتيب، فإذا استهلك الجهاز (x) كمية طاقة معينة عند تشغيله لمدة ٣ ساعات، فما زمن تشغيل الجهاز (y) ليستهلك نفس كمية الطاقة؟",
+        "options": [
+          "٦ ساعات",
+          "٣ ساعات",
+          "١.٥ ساعة",
+          "١ ساعة"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 14,
+        "text": "عند مرور تيار كهربي في سلك مستقيم، فإنه ينتج حول السلك .........",
+        "options": [
+          "فرق جهد كهربي",
+          "مجال مغناطيسي",
+          "تيارات هوائية",
+          "شحنات كهربية"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 15,
+        "text": "اكتشف العالم ......... أن مرور تيار كهربي في سلك ينتج مجالًا مغناطيسيًا حوله.",
+        "options": [
+          "أورستد",
+          "فاراداي",
+          "أوم",
+          "نيوتن"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 16,
+        "text": "أي العبارات التالية تعبر بشكل صحيح عن إحدى خصائص المغناطيس الكهربي؟",
+        "options": [
+          "لا يمكنه رفع الكتل الحديدية الثقيلة",
+          "يمكنه جذب المواد غير المغناطيسية",
+          "لا يمكن التحكم في قوة جذبه",
+          "يفقد مغناطيته فور انقطاع التيار الكهربي"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 17,
+        "text": "أي العوامل التالية يزيد من عزم الازدواج المؤثر على ملف المحرك الكهربي؟",
+        "options": [
+          "زيادة عدد لفات الملف",
+          "تقليل شدة التيار المار في الملف",
+          "تقليل مساحة سطح الملف",
+          "إلغاء المجال المغناطيسي"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 18,
+        "text": "ما وظيفة فرشتي الجرافيت في المحرك الكهربي؟",
+        "options": [
+          "زيادة مقاومة الدائرة",
+          "توصيل التيار الكهربي إلى الملف",
+          "توليد مجال مغناطيسي",
+          "تقليل سرعة دوران الملف"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 19,
+        "text": "يقوم المحرك الكهربي بتحويل الطاقة .........",
+        "options": [
+          "الحرارية إلى كهربية",
+          "الكهربية إلى ميكانيكية",
+          "الضوئية إلى كهربية",
+          "الميكانيكية إلى كهربية"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 20,
+        "text": "تعتمد فكرة عمل المولد الكهربي على .........",
+        "options": [
+          "التأثير المغناطيسي للتيار الكهربي",
+          "التأثير الحراري للتيار الكهربي",
+          "تولد عزم ازدواج على ملف يمر به تيار كهربي وموضوع في مجال مغناطيسي",
+          "تولد قوة دافعة كهربية في ملف عند إدارته في مجال مغناطيسي"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 21,
+        "text": "إذا زاد طول السلك الموصل فإن مقاومته الكهربية .....",
+        "options": [
+          "تزداد",
+          "تقل",
+          "تزداد ثم تقل",
+          "لا تتغير"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 22,
+        "text": "مقاومة ثابتة ٦ أوم موصلة على التوالي مع مصدر كهربي، يكون فرق الجهد اللازم لمرور تيار شدته ٢ أمبير في الدائرة ......",
+        "options": [
+          "١٢ أوم",
+          "٣ أمبير",
+          "١٢ فولت",
+          "٣ كولوم"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 23,
+        "text": "يصنع قلب المغناطيس الكهربي من ...... لسهولة اكتسابه وفقدانه للمغنطة.",
+        "options": [
+          "النحاس",
+          "البلاستيك",
+          "الألومنيوم",
+          "الحديد المطاوع"
+        ],
+        "correct": 3
+      }
     ]
   },
-
-  /* الوحدة الرابعة — تاريخ كوكب الأرض (السجل الحفري + الأزمنة الجيولوجية).
-     المصدر: كتاب العلوم المدرسي ٢٠٢٦/٢٠٢٧ ص٩٤ وص١٠٢ (١١ سؤال «اختر» بالنص)،
-     وكتاب الأداءات والتقييمات (٨ أسئلة محوّلة من «أكمل» و«ما المقصود» بنفس النص).
-     الأسئلة مخلوطة من الدرسين ومن المصدرين، مفيش فصل بين الدروس. */
   "science-u4-geo": {
-    id: "science-u4-geo",
-    subject: "علوم",
-    title: "الوحدة الرابعة: تاريخ كوكب الأرض",
-    subtitle: "السجل الحفري والأزمنة الجيولوجية",
-    count: 19,
-    countWord: "سؤال",
-    questions: [
-      { n: 1,
-        text: "ماذا يُقصد بالحفرية؟",
-        options: ["بقايا كائن حي عاش حديثًا", "بقايا محفوظة لكائنات عاشت في الماضي السحيق", "طبقات الصخور الرسوبية", "معادن توجد في باطن الأرض"],
-        correct: 1 },
-      { n: 2,
-        text: "يمثل ......... التفاصيل الداخلية لهيكل كائن حي قديم.",
-        options: ["الطابع", "القالب", "الحفرية المرشدة", "حفرية الأثر"],
-        correct: 1 },
-      { n: 3,
-        text: "ماذا يُقصد بمقياس الزمن الجيولوجي؟",
-        options: ["جهاز لقياس الزمن قديمًا", "تقسيم تاريخ الأرض إلى فترات زمنية", "طريقة لتحديد كثافة الصخور", "جدول يوضح ترتيب طبقات الأرض"],
-        correct: 1 },
-      { n: 4,
-        text: "من أمثلة حفريات كائن كامل حفرية ......... المحفوظة في الجليد.",
-        options: ["الأركيوبتركس", "الأمونيت", "الماموث", "ثلاثيات الفصوص"],
-        correct: 2 },
-      { n: 5,
-        text: "إذا وجدت في تتابع طبقي صخري لم يتعرض للتشوه حفرية ديناصور في طبقة سفلية (X)، وحفرية حيوان ثديي في طبقة تعلوها (Y)، فماذا تستنتج؟",
-        options: ["الثدييات سبقت الديناصورات في الظهور على كوكب الأرض", "طبقة الصخور (X) أقدم من طبقة الصخور (Y)", "طبقة الصخور (Y) أقدم من طبقة الصخور (X)", "الديناصورات أثقل وزنًا من الثدييات"],
-        correct: 1 },
-      { n: 6,
-        text: "من المعادن التي تحل محل المواد العضوية في الحفريات المتحجرة مادة .........",
-        options: ["البازلت", "الجرانيت", "السيليكا", "الحجر الجيري"],
-        correct: 2 },
-      { n: 7,
-        text: "أي مما يلي يُعد مثالًا على التراكيب المتماثلة؟",
-        options: ["جناح الفراشة وجناح الطائر", "زعنفة الحوت وذراع الإنسان", "جناح الخفاش وجناح الحشرة", "زعنفة السمكة وجناح الخفاش"],
-        correct: 1 },
-      { n: 8,
-        text: "ما المقصود بقانون التعاقب الطبقي؟",
-        options: ["في أي تتابع صخري رسوبي لم يتعرض للتشوه تكون الطبقات الأقدم في الأسفل والأحدث في الأعلى", "تحديد العمر الفعلي للصخور بواسطة النشاط الإشعاعي", "انتشار الحفريات في طبقات تنتمي لأزمنة جيولوجية متعددة", "ترتيب الكائنات الحية حسب درجة تعقيدها"],
-        correct: 0 },
-      { n: 9,
-        text: "أي نوع من الحفريات التالية يُعد اختيارًا أفضل للحصول على عينة سليمة من أنسجة رخوة لكائن منقرض؟",
-        options: ["حفرية الطابع للكائن في الحجر الجيري", "حفرية أثر أقدام الكائن في طين متصلب", "حفرية متحجرة للكائن", "حفرية جسم الكائن كاملًا محفوظة في الجليد"],
-        correct: 3 },
-      { n: 10,
-        text: "تسمى الكوارث التي تؤدي إلى اختفاء أكثر من ٧٥٪ من الأنواع الحية في فترة قصيرة بـ .........",
-        options: ["الانقراض الجماعي", "الانتخاب الطبيعي", "السعة التحملية", "الانتخاب الصناعي"],
-        correct: 0 },
-      { n: 11,
-        text: "أي مما يلي يُعد من مميزات الحفريات المرشدة؟",
-        options: ["انتشارها المحدود في منطقة معينة", "وجودها في طبقات تنتمي لأزمنة جيولوجية متعددة", "انتشارها الواسع، واستمرار وجودها لفترة قصيرة", "وجودها في الصخور النارية والمتحولة"],
-        correct: 2 },
-      { n: 12,
-        text: "يجمع الأركيوبتركس بين صفات ......... وصفات الطيور ويُعد حلقة وصل بينهما.",
-        options: ["الأسماك", "البرمائيات", "الثدييات", "الزواحف"],
-        correct: 3 },
-      { n: 13,
-        text: "ماذا نستنتج من تشريح الجناحين لنوعين من الكائنات الطائرة، أحدهما مدعوم بعظام، والآخر يمثل امتدادًا للهيكل الخارجي للكائن؟",
-        options: ["وجود روابط تطورية بينهما", "لا يوجد أصل مشترك قريب بينهما", "أيهما تطورا من نوع واحد نتيجة انعزال جغرافي", "أيهما تطورا من نوع واحد نتيجة طفرات جينية"],
-        correct: 1 },
-      { n: 14,
-        text: "ما المقصود بالسجل الصخري؟",
-        options: ["جميع طبقات الصخور وتكوينها في القشرة الأرضية", "العناصر المشعة غير المستقرة في القشرة الأرضية", "تصنيف الكائنات الحية حسب أزمنة ظهورها", "نوع من الحفريات يدل على عمر الطبقة"],
-        correct: 0 },
-      { n: 15,
-        text: "أي العوامل التالية قد يؤدي إلى الانقراض الجماعي لبعض الكائنات؟",
-        options: ["الانعزال الجغرافي", "وفرة الغذاء", "التغيرات البيئية الحادة", "زيادة التنوع الحيوي"],
-        correct: 2 },
-      { n: 16,
-        text: "ما المقصود بالعناصر المشعة غير المستقرة؟",
-        options: ["عناصر تبقى في القشرة الأرضية دون تحلل", "عناصر تتحلل تلقائيًا بمعدل ثابت وتُستخدم في تحديد العمر المطلق للصخور، مثل اليورانيوم ٢٣٨ والكربون ١٤", "معادن تحل محل المواد العضوية في الحفريات المتحجرة", "عناصر تُستخدم في تحديد العمر النسبي بترتيب الطبقات"],
-        correct: 1 },
-      { n: 17,
-        text: "إذا احتوت عينة صخرية على ٥٠٪ فقط من الكمية الأصلية لعنصر مشع، كم عدد فترات «عمر النصف» التي مرت على هذا الصخر؟",
-        options: ["فترة واحدة", "فترتان", "ثلاث فترات", "أربع فترات"],
-        correct: 0 },
-      { n: 18,
-        text: "يُستدل من وجود حفريات لكائنات بحرية في منطقة صحراوية حالية على ................",
-        options: ["حدوث زلازل مدمرة في المنطقة", "أن المنطقة كانت مغطاة بالماء قديمًا", "عدم تغير سطح الأرض منذ تكونها", "انتقال هذه الكائنات للعيش في الصحراء"],
-        correct: 1 },
-      { n: 19,
-        text: "أي مما يلي يُعتبر طريقة دقيقة لتحديد عُمر عينة من الصخور بالسنوات؟",
-        options: ["قانون التعاقب الطبقي", "الحفريات المرشدة", "التحلل الإشعاعي", "التشريح المقارن"],
-        correct: 2 }
+    "id": "science-u4-geo",
+    "subject": "علوم",
+    "title": "الوحدة الرابعة: تاريخ كوكب الأرض",
+    "subtitle": "السجل الحفري والأزمنة الجيولوجية",
+    "count": 19,
+    "countWord": "سؤال",
+    "questions": [
+      {
+        "n": 1,
+        "text": "ماذا يُقصد بالحفرية؟",
+        "options": [
+          "بقايا كائن حي عاش حديثًا",
+          "بقايا محفوظة لكائنات عاشت في الماضي السحيق",
+          "طبقات الصخور الرسوبية",
+          "معادن توجد في باطن الأرض"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 2,
+        "text": "يمثل ......... التفاصيل الداخلية لهيكل كائن حي قديم.",
+        "options": [
+          "الطابع",
+          "القالب",
+          "الحفرية المرشدة",
+          "حفرية الأثر"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 3,
+        "text": "ماذا يُقصد بمقياس الزمن الجيولوجي؟",
+        "options": [
+          "جهاز لقياس الزمن قديمًا",
+          "تقسيم تاريخ الأرض إلى فترات زمنية",
+          "طريقة لتحديد كثافة الصخور",
+          "جدول يوضح ترتيب طبقات الأرض"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 4,
+        "text": "من أمثلة حفريات كائن كامل حفرية ......... المحفوظة في الجليد.",
+        "options": [
+          "الأركيوبتركس",
+          "الأمونيت",
+          "الماموث",
+          "ثلاثيات الفصوص"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 5,
+        "text": "إذا وجدت في تتابع طبقي صخري لم يتعرض للتشوه حفرية ديناصور في طبقة سفلية (X)، وحفرية حيوان ثديي في طبقة تعلوها (Y)، فماذا تستنتج؟",
+        "options": [
+          "الثدييات سبقت الديناصورات في الظهور على كوكب الأرض",
+          "طبقة الصخور (X) أقدم من طبقة الصخور (Y)",
+          "طبقة الصخور (Y) أقدم من طبقة الصخور (X)",
+          "الديناصورات أثقل وزنًا من الثدييات"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 6,
+        "text": "من المعادن التي تحل محل المواد العضوية في الحفريات المتحجرة مادة .........",
+        "options": [
+          "البازلت",
+          "الجرانيت",
+          "السيليكا",
+          "الحجر الجيري"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 7,
+        "text": "أي مما يلي يُعد مثالًا على التراكيب المتماثلة؟",
+        "options": [
+          "جناح الفراشة وجناح الطائر",
+          "زعنفة الحوت وذراع الإنسان",
+          "جناح الخفاش وجناح الحشرة",
+          "زعنفة السمكة وجناح الخفاش"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 8,
+        "text": "ما المقصود بقانون التعاقب الطبقي؟",
+        "options": [
+          "في أي تتابع صخري رسوبي لم يتعرض للتشوه تكون الطبقات الأقدم في الأسفل والأحدث في الأعلى",
+          "تحديد العمر الفعلي للصخور بواسطة النشاط الإشعاعي",
+          "انتشار الحفريات في طبقات تنتمي لأزمنة جيولوجية متعددة",
+          "ترتيب الكائنات الحية حسب درجة تعقيدها"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 9,
+        "text": "أي نوع من الحفريات التالية يُعد اختيارًا أفضل للحصول على عينة سليمة من أنسجة رخوة لكائن منقرض؟",
+        "options": [
+          "حفرية الطابع للكائن في الحجر الجيري",
+          "حفرية أثر أقدام الكائن في طين متصلب",
+          "حفرية متحجرة للكائن",
+          "حفرية جسم الكائن كاملًا محفوظة في الجليد"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 10,
+        "text": "تسمى الكوارث التي تؤدي إلى اختفاء أكثر من ٧٥٪ من الأنواع الحية في فترة قصيرة بـ .........",
+        "options": [
+          "الانقراض الجماعي",
+          "الانتخاب الطبيعي",
+          "السعة التحملية",
+          "الانتخاب الصناعي"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 11,
+        "text": "أي مما يلي يُعد من مميزات الحفريات المرشدة؟",
+        "options": [
+          "انتشارها المحدود في منطقة معينة",
+          "وجودها في طبقات تنتمي لأزمنة جيولوجية متعددة",
+          "انتشارها الواسع، واستمرار وجودها لفترة قصيرة",
+          "وجودها في الصخور النارية والمتحولة"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 12,
+        "text": "يجمع الأركيوبتركس بين صفات ......... وصفات الطيور ويُعد حلقة وصل بينهما.",
+        "options": [
+          "الأسماك",
+          "البرمائيات",
+          "الثدييات",
+          "الزواحف"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 13,
+        "text": "ماذا نستنتج من تشريح الجناحين لنوعين من الكائنات الطائرة، أحدهما مدعوم بعظام، والآخر يمثل امتدادًا للهيكل الخارجي للكائن؟",
+        "options": [
+          "وجود روابط تطورية بينهما",
+          "لا يوجد أصل مشترك قريب بينهما",
+          "أيهما تطورا من نوع واحد نتيجة انعزال جغرافي",
+          "أيهما تطورا من نوع واحد نتيجة طفرات جينية"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 14,
+        "text": "ما المقصود بالسجل الصخري؟",
+        "options": [
+          "جميع طبقات الصخور وتكوينها في القشرة الأرضية",
+          "العناصر المشعة غير المستقرة في القشرة الأرضية",
+          "تصنيف الكائنات الحية حسب أزمنة ظهورها",
+          "نوع من الحفريات يدل على عمر الطبقة"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 15,
+        "text": "أي العوامل التالية قد يؤدي إلى الانقراض الجماعي لبعض الكائنات؟",
+        "options": [
+          "الانعزال الجغرافي",
+          "وفرة الغذاء",
+          "التغيرات البيئية الحادة",
+          "زيادة التنوع الحيوي"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 16,
+        "text": "ما المقصود بالعناصر المشعة غير المستقرة؟",
+        "options": [
+          "عناصر تبقى في القشرة الأرضية دون تحلل",
+          "عناصر تتحلل تلقائيًا بمعدل ثابت وتُستخدم في تحديد العمر المطلق للصخور، مثل اليورانيوم ٢٣٨ والكربون ١٤",
+          "معادن تحل محل المواد العضوية في الحفريات المتحجرة",
+          "عناصر تُستخدم في تحديد العمر النسبي بترتيب الطبقات"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 17,
+        "text": "إذا احتوت عينة صخرية على ٥٠٪ فقط من الكمية الأصلية لعنصر مشع، كم عدد فترات «عمر النصف» التي مرت على هذا الصخر؟",
+        "options": [
+          "فترة واحدة",
+          "فترتان",
+          "ثلاث فترات",
+          "أربع فترات"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 18,
+        "text": "يُستدل من وجود حفريات لكائنات بحرية في منطقة صحراوية حالية على ................",
+        "options": [
+          "حدوث زلازل مدمرة في المنطقة",
+          "أن المنطقة كانت مغطاة بالماء قديمًا",
+          "عدم تغير سطح الأرض منذ تكونها",
+          "انتقال هذه الكائنات للعيش في الصحراء"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 19,
+        "text": "أي مما يلي يُعتبر طريقة دقيقة لتحديد عُمر عينة من الصخور بالسنوات؟",
+        "options": [
+          "قانون التعاقب الطبقي",
+          "الحفريات المرشدة",
+          "التحلل الإشعاعي",
+          "التشريح المقارن"
+        ],
+        "correct": 2
+      }
     ]
   }
-
 };
