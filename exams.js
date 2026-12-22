@@ -23,6 +23,9 @@ window.EXAM_DATA = {
 
   exams: [
 
+    /* الوحدة الأولى عربي — قيم تحمي شبابنا: 13 اختيار من متعدد. */
+    { id: "arabic-u2-thinking", subject: "arabic", title: "الوحدة الثانية: نحو تفكير سليم", type: "اختياري", count: 13, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
     /* الوحدة الأولى عربي — قيم تحمي شبابنا: 16 اختيار من متعدد. */
     { id: "arabic-u1-values", subject: "arabic", title: "الوحدة الأولى: قيم تحمي شبابنا", type: "اختياري", count: 16, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
