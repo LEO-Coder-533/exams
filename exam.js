@@ -53,6 +53,35 @@
  return node;
  }
 
+ /* المعادلات والصيغ اللاتينية جوه نص عربي بتتقلب لو سبتها RTL (الـ + والسهم
+    والأرقام بيطلعوا بترتيب غلط)، فبنلف كل جزء لاتيني/رياضي في span اتجاهه ltr
+    ومعزول عن النص العربي. */
+ var LATIN_RUN = /[A-Za-z0-9\u2080-\u2089+\-=\u2192\u2190\u2191\u2193()[\]\/.,:;%\u00b0\u00d7\u00f7 ]*[A-Za-z\u2080-\u2089\u2192\u2190\u2191\u2193][A-Za-z0-9\u2080-\u2089+\-=\u2192\u2190\u2191\u2193()[\]\/.,:;%\u00b0\u00d7\u00f7 ]*/g;
+
+ function richText(node, value) {
+ var text = value == null ? "" : String(value);
+ var last = 0;
+ var m;
+ LATIN_RUN.lastIndex = 0;
+ while ((m = LATIN_RUN.exec(text)) !== null) {
+ var run = m[0];
+ var lead = run.match(/^\s*/)[0].length;
+ var trail = run.match(/\s*$/)[0].length;
+ var core = run.slice(lead, run.length - trail);
+ if (last < m.index + lead) node.appendChild(document.createTextNode(text.slice(last, m.index + lead)));
+ if (core) {
+ var span = document.createElement("span");
+ span.className = "ltr";
+ span.textContent = core;
+ node.appendChild(span);
+ }
+ last = m.index + run.length - trail;
+ LATIN_RUN.lastIndex = m.index + run.length;
+ }
+ if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
+ return node;
+ }
+
  function ar(n) { return Number(n).toLocaleString("ar-EG"); }
 
  function newStudentId() {
@@ -265,7 +294,7 @@
  screenEl.innerHTML = "";
  var card = el("div", "q-card");
 
- var text = el("p", "q-text", q.text);
+ var text = richText(el("p", "q-text"), q.text);
  text.id = "q-text";
  text.setAttribute("tabindex", "-1");
  text.setAttribute("dir", "auto");
@@ -295,7 +324,7 @@
  });
  label.appendChild(input);
  label.appendChild(el("span", "mark", MARKS[i] || String(i + 1)));
- var txt = el("span", "opt-txt", option);
+ var txt = richText(el("span", "opt-txt"), option);
  txt.setAttribute("dir", "auto");
  label.appendChild(txt);
  group.appendChild(label);
