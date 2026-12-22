@@ -24,7 +24,7 @@ window.EXAM_DATA = {
   exams: [
 
     /* الوحدة الثالثة عربي — أنا والمستقبل: 13 اختيار من متعدد. */
-    { id: "arabic-u3-future", subject: "arabic", title: "الوحدة الثالثة: أنا والمستقبل", type: "اختياري", count: 13, url: "https://leo-coder-533.github.io/exams/exam.html" },
+    { id: "arabic-u3-future", subject: "arabic", title: "الوحدة الثالثة: أنا والمستقبل", type: "اختياري", count: 12, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     /* الوحدة الأولى عربي — قيم تحمي شبابنا: 13 اختيار من متعدد. */
     { id: "arabic-u2-thinking", subject: "arabic", title: "الوحدة الثانية: نحو تفكير سليم", type: "اختياري", count: 13, url: "https://leo-coder-533.github.io/exams/exam.html" },
