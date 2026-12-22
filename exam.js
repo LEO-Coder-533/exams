@@ -70,10 +70,12 @@
  var core = run.slice(lead, run.length - trail);
  if (last < m.index + lead) node.appendChild(document.createTextNode(text.slice(last, m.index + lead)));
  if (core) {
- var span = document.createElement("span");
- span.className = "ltr";
- span.textContent = core;
- node.appendChild(span);
+ /* المعادلة بتاخد سطر لوحدها، والكلمة اللاتينية العادية تفضل جوه السطر. */
+ var isEq = /[\u2192\u2190\u2191\u2193=+]/.test(core) || /[0-9]\s*[A-Za-z]/.test(core) || /[A-Za-z]\s*[0-9]/.test(core);
+ var box = document.createElement("span");
+ box.className = isEq ? "eq" : "ltr";
+ box.textContent = core;
+ node.appendChild(box);
  }
  last = m.index + run.length - trail;
  LATIN_RUN.lastIndex = m.index + run.length;

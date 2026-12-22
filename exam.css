@@ -443,3 +443,12 @@ main {
   unicode-bidi: isolate;
   display: inline-block;
 }
+
+/* المعادلة في سطر لوحدها، LTR ومعزولة عن النص العربي. */
+.eq {
+  display: block;
+  direction: ltr;
+  unicode-bidi: isolate;
+  margin: 8px 0;
+  font-weight: 600;
+}
