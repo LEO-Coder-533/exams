@@ -4,7 +4,7 @@ window.EXAM_PAPERS = {
     "subject": "إنجليزي",
     "title": "Unit 1: Personal Identity",
     "subtitle": "المعاصر — تالتة إعدادي، الترم الأول",
-    "count": 19,
+    "count": 26,
     "countWord": "سؤال",
     "questions": [
       {
@@ -215,6 +215,83 @@ window.EXAM_PAPERS = {
           "nouns"
         ],
         "correct": 0
+      },
+      {
+        "n": 20,
+        "text": "He was very delighted after the match. The antonym of \"delighted\" is .............",
+        "options": [
+          "happy",
+          "depressed",
+          "glad",
+          "tired"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 21,
+        "text": "............. means bravery to do something new or scary.",
+        "options": [
+          "Ambition",
+          "Courage",
+          "Symbol",
+          "Honesty"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 22,
+        "text": "Hassan decided to ............. responsibility for his family.",
+        "options": [
+          "make",
+          "do",
+          "take",
+          "write"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 23,
+        "text": "These beliefs ............. my character and help me know what's right.",
+        "options": [
+          "share",
+          "shape",
+          "chop",
+          "shade"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 24,
+        "text": "We add the prefix ............. to give the opposite of \"patient\".",
+        "options": [
+          "in-",
+          "il-",
+          "im-",
+          "un-"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 25,
+        "text": "We add the suffix ............. to make an adjective from \"interest\".",
+        "options": [
+          "-ed",
+          "-al",
+          "-er",
+          "-ment"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 26,
+        "text": "The synonym of \"kind\" is .............",
+        "options": [
+          "cruel",
+          "unkind",
+          "bad",
+          "friendly"
+        ],
+        "correct": 3
       }
     ]
   },
@@ -453,7 +530,7 @@ window.EXAM_PAPERS = {
     "subject": "إنجليزي",
     "title": "Unit 4: Screen Time",
     "subtitle": "المعاصر — تالتة إعدادي، الترم الأول",
-    "count": 24,
+    "count": 26,
     "countWord": "سؤال",
     "questions": [
       {
@@ -719,6 +796,28 @@ window.EXAM_PAPERS = {
           "plants"
         ],
         "correct": 0
+      },
+      {
+        "n": 25,
+        "text": "There was an awkward silence when nobody knew what to say. The word \"awkward\" means .............",
+        "options": [
+          "comfortable and relaxing",
+          "noisy and cheerful",
+          "uncomfortable and strange",
+          "funny and exciting"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 26,
+        "text": "Modern ............. improves our daily lives greatly.",
+        "options": [
+          "emotion",
+          "technology",
+          "invitations",
+          "reactions"
+        ],
+        "correct": 1
       }
     ]
   },
@@ -1201,6 +1300,313 @@ window.EXAM_PAPERS = {
           "التشريح المقارن"
         ],
         "correct": 2
+      }
+    ]
+  },
+  "english-u2-communication": {
+    "id": "english-u2-communication",
+    "subject": "إنجليزي",
+    "title": "Unit 2: Communication",
+    "subtitle": "المعاصر — تالتة إعدادي، الترم الأول",
+    "count": 27,
+    "countWord": "سؤال",
+    "questions": [
+      {
+        "n": 1,
+        "text": "The prefix \".............\" gives the opposite of \"appear\".",
+        "options": [
+          "im-",
+          "il-",
+          "in-",
+          "dis-"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 2,
+        "text": "............. means emotionally or physically not close.",
+        "options": [
+          "Close",
+          "Distant",
+          "Near",
+          "Open"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 3,
+        "text": "The opposite of \"embarrassing\" is .............",
+        "options": [
+          "far",
+          "comfortable",
+          "awkward",
+          "silent"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 4,
+        "text": "The family seemed frustrated because no one could break the silence. The word \"frustrated\" means .............",
+        "options": [
+          "proud",
+          "upset",
+          "excited",
+          "connected"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 5,
+        "text": "They made a ............. to work on the project together.",
+        "options": [
+          "misunderstanding",
+          "flight",
+          "deal",
+          "distance"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 6,
+        "text": "Everyone trusts Nader because he is always .............",
+        "options": [
+          "honest",
+          "dishonest",
+          "angry",
+          "frustrated"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 7,
+        "text": "They passed a/an ............. situation during the earthquake.",
+        "options": [
+          "honest",
+          "enjoyable",
+          "glad",
+          "tough"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 8,
+        "text": "\"I totally get that.\" This sentence means you ............. completely.",
+        "options": [
+          "disagree",
+          "understand",
+          "forget",
+          "like"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 9,
+        "text": "I have been thinking about our fight. The word \"fight\" here means .............",
+        "options": [
+          "agreement",
+          "happiness",
+          "conflict",
+          "relatives"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 10,
+        "text": "It ............. courage to say sorry.",
+        "options": [
+          "takes",
+          "makes",
+          "loses",
+          "fails"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 11,
+        "text": "Sisters and brothers should ............. close to each other to be powerful.",
+        "options": [
+          "turn",
+          "pack",
+          "pay",
+          "stay"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 12,
+        "text": "\"Fix\" and \"repair\" are .............",
+        "options": [
+          "nouns",
+          "opposites",
+          "antonyms",
+          "synonyms"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 13,
+        "text": "The suffix \"-ly\" changes the word \"total\" into a/an .............",
+        "options": [
+          "verb",
+          "adverb",
+          "noun",
+          "adjective"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 14,
+        "text": "The words \"glad\" and \"upset\" are .............",
+        "options": [
+          "synonyms",
+          "antonyms",
+          "verbs",
+          "adverbs"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 15,
+        "text": "You should wear proper clothes for the interview. \"Proper\" here means .............",
+        "options": [
+          "suitable",
+          "old",
+          "cheap",
+          "tough"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 16,
+        "text": "It's hard to hide your ............. when you're sad.",
+        "options": [
+          "clothes",
+          "ideas",
+          "rules",
+          "feelings"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 17,
+        "text": "She achieved success through hard work and .............",
+        "options": [
+          "distance",
+          "feelings",
+          "determination",
+          "messages"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 18,
+        "text": "The word \"doubt\" has the same meaning as .............",
+        "options": [
+          "damage",
+          "distrust",
+          "belief",
+          "honesty"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 19,
+        "text": "............. helps make relationships more meaningful.",
+        "options": [
+          "Sending many text messages",
+          "Avoiding difficult topics",
+          "Being busy all the time",
+          "Having the courage to be honest"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 20,
+        "text": "The word \"supportive\" means .............",
+        "options": [
+          "helpful",
+          "dishonest",
+          "selfish",
+          "powerful"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 21,
+        "text": "In the story, Zeina felt ............. when the students laughed at her.",
+        "options": [
+          "calm",
+          "pleased",
+          "hurt",
+          "happy"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 22,
+        "text": "In the story, Zeina wrote a simple ............. to explain her idea.",
+        "options": [
+          "poster",
+          "story",
+          "proposal",
+          "letter"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 23,
+        "text": "In the story, Ms. Hoda was a/an ............. teacher.",
+        "options": [
+          "science",
+          "art",
+          "biology",
+          "math"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 24,
+        "text": "The ability to understand and share someone else's feelings is called .............",
+        "options": [
+          "safety",
+          "curiosity",
+          "empathy",
+          "imagination"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 25,
+        "text": "The group combined the best suggestions. The word \"combined\" means .............",
+        "options": [
+          "put together",
+          "got separated",
+          "forgot",
+          "rejected"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 26,
+        "text": "............. is a series of steps or actions taken to achieve something.",
+        "options": [
+          "process",
+          "message",
+          "gesture",
+          "conflict"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 27,
+        "text": "In the story, Zeina believed that ............. could bring the school community together.",
+        "options": [
+          "the garden",
+          "honesty",
+          "Miss Huda",
+          "friends"
+        ],
+        "correct": 0
       }
     ]
   }
