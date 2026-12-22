@@ -53,7 +53,7 @@ window.EXAM_DATA = {
 
     { id: "english-u4-screen", subject: "english", title: "Unit 4: Screen Time", type: "اختياري", count: 26, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
-    { id: "science-u1-chem", subject: "science", title: "الوحدة الأولى: التفاعلات الكيميائية وأثرها البيئية", type: "اختياري", count: 20, url: "https://leo-coder-533.github.io/exams/exam.html" },
+    { id: "science-u1-chem", subject: "science", title: "الوحدة الأولى: التفاعلات الكيميائية وأثرها البيئية", type: "اختياري", count: 19, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     { id: "english-u1-identity", subject: "english", title: "Unit 1: Personal Identity", type: "اختياري", count: 26, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
