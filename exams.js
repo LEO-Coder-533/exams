@@ -37,6 +37,9 @@ window.EXAM_DATA = {
     /* الوحدة الرابعة — تاريخ كوكب الأرض (السجل الحفري + الأزمنة الجيولوجية): الورقة في papers.js. */
     { id: "science-u4-geo", subject: "science", title: "الوحدة الرابعة: تاريخ كوكب الأرض", type: "اختياري", count: 19, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
+    /* الوحدة الثالثة علوم — تنوع الصفات في الكائنات الحية: ١٣ اختيار من متعدد (١٢ من الكتاب + ١ من النموذج). */
+    { id: "science-u3-variation", subject: "science", title: "الوحدة الثالثة: تنوع الصفات في الكائنات الحية", type: "اختياري", count: 13, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
     { id: "science-u2-elec", subject: "science", title: "الوحدة الثانية: الكهربية والمغناطيسية", type: "اختياري", count: 23, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     { id: "english-u4-screen", subject: "english", title: "Unit 4: Screen Time", type: "اختياري", count: 26, url: "https://leo-coder-533.github.io/exams/exam.html" },
