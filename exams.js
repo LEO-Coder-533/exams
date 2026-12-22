@@ -24,6 +24,8 @@ window.EXAM_DATA = {
   exams: [
 
     /* الوحدة الأولى دراسات — الملاحم الطبيعية والحضارية لقارات العالم الجديد: ٧ اختيار + ٧ صح/خطأ. */
+    { id: "social-u2-mohamed-ali", subject: "social", title: "الوحدة الثانية: مصر في عصر «محمد علي» وخلفائه", type: "اختياري", count: 22, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
     { id: "social-u1-new-world", subject: "social", title: "الوحدة الأولى: الملاحم الطبيعية والحضارية لقارات العالم الجديد", type: "اختياري", count: 14, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     /* الوحدة الرابعة — تاريخ كوكب الأرض (السجل الحفري + الأزمنة الجيولوجية): الورقة في papers.js. */
