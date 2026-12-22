@@ -42,6 +42,9 @@ window.EXAM_DATA = {
 
     { id: "science-u2-elec", subject: "science", title: "الوحدة الثانية: الكهربية والمغناطيسية", type: "اختياري", count: 23, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
+    /* Unit 3 — Artificial Intelligence: ١٧ اختيار من متعدد من كتاب المعاصر (General Exercises + Sample Tests 5 و6). */
+    { id: "english-u3-ai", subject: "english", title: "Unit 3: Artificial Intelligence", type: "اختياري", count: 17, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
     { id: "english-u4-screen", subject: "english", title: "Unit 4: Screen Time", type: "اختياري", count: 26, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     { id: "science-u1-chem", subject: "science", title: "الوحدة الأولى: التفاعلات الكيميائية وأثرها البيئية", type: "اختياري", count: 20, url: "https://leo-coder-533.github.io/exams/exam.html" },

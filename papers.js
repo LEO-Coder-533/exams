@@ -2417,5 +2417,202 @@ window.EXAM_PAPERS = {
         "correct": 0
       }
     ]
+  },
+  "english-u3-ai": {
+    "id": "english-u3-ai",
+    "subject": "إنجليزي",
+    "title": "Unit 3: Artificial Intelligence",
+    "subtitle": "وزارة التربية والتعليم — تالتة إعدادي، الترم الأول",
+    "count": 17,
+    "countWord": "سؤال",
+    "questions": [
+      {
+        "n": 1,
+        "text": "My teacher gave me extra homework to help me practice. \"Extra\" here means .............",
+        "options": [
+          "virtual",
+          "useless",
+          "tiny",
+          "more"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 2,
+        "text": "\".............\" means without any delay.",
+        "options": [
+          "Slowly",
+          "Gradually",
+          "Instantly",
+          "Completely"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 3,
+        "text": "The suffix \"-ly\" turns the word \"instant\" into a/an .............",
+        "options": [
+          "verb",
+          "adjective",
+          "noun",
+          "adverb"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 4,
+        "text": "The word \"confused\" has the same meaning as \".............\".",
+        "options": [
+          "puzzled",
+          "organized",
+          "direct",
+          "clear"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 5,
+        "text": "An advanced machine is one that is very .............",
+        "options": [
+          "simple",
+          "modern",
+          "cheap",
+          "basic"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 6,
+        "text": "The suffix \"-ion\" turns the word \"innovate\" into a/an \".............\".",
+        "options": [
+          "verb",
+          "noun",
+          "adjective",
+          "adverb"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 7,
+        "text": "A \".............\" is the point where something stops or cannot go further.",
+        "options": [
+          "limit",
+          "drone",
+          "recipe",
+          "robot"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 8,
+        "text": "The opposite of \"advanced\" is \".............\".",
+        "options": [
+          "modern",
+          "expensive",
+          "basic",
+          "smart"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 9,
+        "text": "The underlined word \"specific\" in the passage can be replaced by \".............\".",
+        "options": [
+          "certain",
+          "possible",
+          "famous",
+          "perfect"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 10,
+        "text": "In the story, some members wanted to ........., but Zeina encouraged them to go on.",
+        "options": [
+          "quit",
+          "continue",
+          "create",
+          "innovate"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 11,
+        "text": "In the story, Amal was ......... after the plants died.",
+        "options": [
+          "happy",
+          "excited",
+          "frustrated",
+          "strong"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 12,
+        "text": "In the story, the team needed money to buy tools, seeds and .........",
+        "options": [
+          "soil",
+          "rain",
+          "plants",
+          "food"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 13,
+        "text": "In the story, instead of giving up, Zeina showed .........",
+        "options": [
+          "sadness",
+          "determination",
+          "fear",
+          "loss"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 14,
+        "text": "The suffix \"-ity\" gives the .............",
+        "options": [
+          "noun",
+          "verb",
+          "adjective",
+          "adverb"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 15,
+        "text": "Artificial Intelligence allows the robot to ............. decisions.",
+        "options": [
+          "do",
+          "make",
+          "read",
+          "put"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 16,
+        "text": "To get a response from someone, you usually wait for their .............",
+        "options": [
+          "signal",
+          "feedback",
+          "noise",
+          "mistake"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 17,
+        "text": "............. means the ability to make new ideas.",
+        "options": [
+          "Comfort",
+          "Creativity",
+          "Stylish",
+          "Determination"
+        ],
+        "correct": 1
+      }
+    ]
   }
 };
