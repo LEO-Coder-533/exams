@@ -451,6 +451,6 @@ main {
   display: block;
   direction: ltr;
   unicode-bidi: isolate;
-  margin: 8px 0;
+  margin: 3px 0;
   font-weight: 600;
 }
