@@ -116,10 +116,10 @@
  var out = [];
  var seen = {};
  source.questions.forEach(function (q, i) {
- if (!q || !Array.isArray(q.options) || q.options.length !== 4) return;
+ if (!q || !Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6) return;
  if (typeof q.text !== "string" || !q.text.trim()) return;
  if (typeof q.correct !== "number" || q.correct % 1 !== 0) return;
- if (q.correct < 0 || q.correct > 3) return;
+ if (q.correct < 0 || q.correct >= q.options.length) return;
  var n = typeof q.n === "number" && q.n % 1 === 0 && q.n > 0 ? q.n : i + 1;
  if (seen[n]) return;
  var options = [];

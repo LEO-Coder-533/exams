@@ -23,6 +23,9 @@ window.EXAM_DATA = {
 
   exams: [
 
+    /* الوحدة الأولى دراسات — الملاحم الطبيعية والحضارية لقارات العالم الجديد: ٧ اختيار + ٧ صح/خطأ. */
+    { id: "social-u1-new-world", subject: "social", title: "الوحدة الأولى: الملاحم الطبيعية والحضارية لقارات العالم الجديد", type: "اختياري", count: 14, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
     /* الوحدة الرابعة — تاريخ كوكب الأرض (السجل الحفري + الأزمنة الجيولوجية): الورقة في papers.js. */
     { id: "science-u4-geo", subject: "science", title: "الوحدة الرابعة: تاريخ كوكب الأرض", type: "اختياري", count: 19, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
