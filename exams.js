@@ -23,6 +23,9 @@ window.EXAM_DATA = {
 
   exams: [
 
+    /* الوحدة الأولى رياضة — الأعداد والقوى: 18 اختيار من متعدد. */
+    { id: "math-u1-powers", subject: "math", title: "الوحدة الأولى: الأعداد والقوى", type: "اختياري", count: 18, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
     /* الوحدة الثالثة عربي — أنا والمستقبل: 13 اختيار من متعدد. */
     { id: "arabic-u3-future", subject: "arabic", title: "الوحدة الثالثة: أنا والمستقبل", type: "اختياري", count: 12, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
