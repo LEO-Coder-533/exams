@@ -2,983 +2,1148 @@
 
 window.EXAM_QUESTIONS = {
   "english-u4-comprehensive": {
-    "questions": [
-      {
-        "n": 1,
-        "text": "Screen time means the total time a person spends ............ .",
-        "options": [
-          "looking at screens",
-          "sleeping at night",
-          "doing homework",
-          "playing outside"
-        ],
-        "answer": "looking at screens"
-      },
-      {
-        "n": 2,
-        "text": "Students use laptops for homework, teenagers ............ through social media, and families watch movies on the weekend.",
-        "options": [
-          "scroll",
-          "blame",
-          "protect",
-          "reduce"
-        ],
-        "answer": "scroll"
-      },
-      {
-        "n": 3,
-        "text": "Some of it is ............ , like doing schoolwork or learning a new skill online.",
-        "options": [
-          "harmful",
-          "useful",
-          "wasteful",
-          "boring"
-        ],
-        "answer": "useful"
-      },
-      {
-        "n": 4,
-        "text": "Other screen time, such as watching videos or playing games for hours, may not be ............ .",
-        "options": [
-          "helpful",
-          "modern",
-          "physical",
-          "smart"
-        ],
-        "answer": "helpful"
-      },
-      {
-        "n": 5,
-        "text": "Experts say young people should not spend more than two hours a day on ............ screen time.",
-        "options": [
-          "physical",
-          "entertainment",
-          "school",
-          "useful"
-        ],
-        "answer": "entertainment"
-      },
-      {
-        "n": 6,
-        "text": "It's important to ............ screen use with physical activity, face-to-face time with friends, and rest.",
-        "options": [
-          "waste",
-          "balance",
-          "spend",
-          "close"
-        ],
-        "answer": "balance"
-      },
-      {
-        "n": 7,
-        "text": "Spending too much time on screens can also affect your health physically and ............ .",
-        "options": [
-          "politely",
-          "slowly",
-          "mentally",
-          "quietly"
-        ],
-        "answer": "mentally"
-      },
-      {
-        "n": 8,
-        "text": "It causes tired eyes, headaches, and trouble ............ .",
-        "options": [
-          "sleeping",
-          "eating",
-          "walking",
-          "reading"
-        ],
-        "answer": "sleeping"
-      },
-      {
-        "n": 9,
-        "text": "So, to avoid these ............ , you should take short breaks during meals, before bedtime, and while doing your homework.",
-        "options": [
-          "advantages",
-          "side effects",
-          "solutions",
-          "rewards"
-        ],
-        "answer": "side effects"
-      },
-      {
-        "n": 10,
-        "text": "You should also do other activities ............ from screens.",
-        "options": [
-          "away",
-          "near",
-          "inside",
-          "behind"
-        ],
-        "answer": "away"
-      },
-      {
-        "n": 11,
-        "text": "A person who knows a lot about something is called an ............ .",
-        "options": [
-          "expert",
-          "owner",
-          "user",
-          "artist"
-        ],
-        "answer": "expert"
-      },
-      {
-        "n": 12,
-        "text": "............ means fun activities like games or watching TV.",
-        "options": [
-          "Entertainment",
-          "Agriculture",
-          "Education",
-          "Transport"
-        ],
-        "answer": "Entertainment"
-      },
-      {
-        "n": 13,
-        "text": "Last weekend, I checked my ............ time report.",
-        "options": [
-          "screen",
-          "study",
-          "break",
-          "free"
-        ],
-        "answer": "screen"
-      },
-      {
-        "n": 14,
-        "text": "I was ............ - I used my phone for almost six hours each day!",
-        "options": [
-          "relaxed",
-          "shocked",
-          "proud",
-          "bored"
-        ],
-        "answer": "shocked"
-      },
-      {
-        "n": 15,
-        "text": "I didn't ............ how often I picked it up.",
-        "options": [
-          "realize",
-          "blame",
-          "protect",
-          "reduce"
-        ],
-        "answer": "realize"
-      },
-      {
-        "n": 16,
-        "text": "I will turn off social media ............ and keep my phone away when I study.",
-        "options": [
-          "notifications",
-          "vegetables",
-          "machines",
-          "lessons"
-        ],
-        "answer": "notifications"
-      },
-      {
-        "n": 17,
-        "text": "Before bedtime, I will read a book or write in my ............ .",
-        "options": [
-          "journal",
-          "garden",
-          "screen",
-          "cafeteria"
-        ],
-        "answer": "journal"
-      },
-      {
-        "n": 18,
-        "text": "I hope this plan helps me sleep better, feel less ............ , and have more time for fun activities.",
-        "options": [
-          "stressed",
-          "proud",
-          "famous",
-          "late"
-        ],
-        "answer": "stressed"
-      },
-      {
-        "n": 19,
-        "text": "Little by little, I believe I can ............ .",
-        "options": [
-          "improve",
-          "waste",
-          "forget",
-          "hide"
-        ],
-        "answer": "improve"
-      },
-      {
-        "n": 20,
-        "text": "Egypt is working on smart ............ like the Monorail.",
-        "options": [
-          "projects",
-          "screens",
-          "gardens",
-          "museums"
-        ],
-        "answer": "projects"
-      },
-      {
-        "n": 21,
-        "text": "Young people are the ............ of Egypt.",
-        "options": [
-          "past",
-          "problem",
-          "future",
-          "noise"
-        ],
-        "answer": "future"
-      },
-      {
-        "n": 22,
-        "text": "Good habits make our minds and bodies ............ .",
-        "options": [
-          "healthy",
-          "weak",
-          "tired",
-          "angry"
-        ],
-        "answer": "healthy"
-      },
-      {
-        "n": 23,
-        "text": "Staying ............ during class helps us learn more.",
-        "options": [
-          "focused",
-          "lazy",
-          "late",
-          "bored"
-        ],
-        "answer": "focused"
-      },
-      {
-        "n": 24,
-        "text": "\"............\" means something that takes attention away.",
-        "options": [
-          "Distraction",
-          "Balance",
-          "Entertainment",
-          "Education"
-        ],
-        "answer": "Distraction"
-      },
-      {
-        "n": 25,
-        "text": "After three months of hard work, the garden finally looked ............ .",
-        "options": [
-          "amazing",
-          "closed",
-          "empty",
-          "dirty"
-        ],
-        "answer": "amazing"
-      },
-      {
-        "n": 26,
-        "text": "Students started eating lunch outside, surrounded by fresh tomatoes, lettuce, and colorful ............ .",
-        "options": [
-          "flowers",
-          "chairs",
-          "books",
-          "screens"
-        ],
-        "answer": "flowers"
-      },
-      {
-        "n": 27,
-        "text": "The cafeteria began using some of the garden ............ , which made everyone feel proud.",
-        "options": [
-          "vegetables",
-          "chairs",
-          "computers",
-          "books"
-        ],
-        "answer": "vegetables"
-      },
-      {
-        "n": 28,
-        "text": "Zeina learned something new about being a ............ .",
-        "options": [
-          "leader",
-          "visitor",
-          "gardener",
-          "tourist"
-        ],
-        "answer": "leader"
-      },
-      {
-        "n": 29,
-        "text": "Being a leader meant being ............ for both the successes and the mistakes.",
-        "options": [
-          "famous",
-          "late",
-          "responsible",
-          "afraid"
-        ],
-        "answer": "responsible"
-      },
-      {
-        "n": 30,
-        "text": "When some plants didn't grow well, Zeina didn't ............ anyone.",
-        "options": [
-          "thank",
-          "blame",
-          "invite",
-          "teach"
-        ],
-        "answer": "blame"
-      },
-      {
-        "n": 31,
-        "text": "They used eco-friendly methods: no harmful chemicals, only natural ............ .",
-        "options": [
-          "fertilizers",
-          "machines",
-          "medicines",
-          "tools"
-        ],
-        "answer": "fertilizers"
-      },
-      {
-        "n": 32,
-        "text": "This also helped the soil and reduced ............ .",
-        "options": [
-          "trash",
-          "homework",
-          "flowers",
-          "noise"
-        ],
-        "answer": "trash"
-      },
-      {
-        "n": 33,
-        "text": "They were a team with a shared ............ .",
-        "options": [
-          "purpose",
-          "problem",
-          "holiday",
-          "mistake"
-        ],
-        "answer": "purpose"
-      },
-      {
-        "n": 34,
-        "text": "If students ............ too much time playing video games late at night, they will feel tired the next morning.",
-        "options": [
-          "spend",
-          "save",
-          "lose",
-          "hide"
-        ],
-        "answer": "spend"
-      },
-      {
-        "n": 35,
-        "text": "This can ............ their ability to concentrate at school.",
-        "options": [
-          "affect",
-          "protect",
-          "invite",
-          "repeat"
-        ],
-        "answer": "affect"
-      },
-      {
-        "n": 36,
-        "text": "Modern life is full of challenges, so people must learn how to ............ their emotions and actions in difficult situations.",
-        "options": [
-          "control",
-          "waste",
-          "forget",
-          "sell"
-        ],
-        "answer": "control"
-      },
-      {
-        "n": 37,
-        "text": "A truly ............ person knows how to use time wisely and focus on useful activities.",
-        "options": [
-          "smart",
-          "noisy",
-          "lazy",
-          "slow"
-        ],
-        "answer": "smart"
-      },
-      {
-        "n": 38,
-        "text": "Young people should try to ............ their skills through reading, practice, and new experiences instead of spending hours on games.",
-        "options": [
-          "develop",
-          "damage",
-          "refuse",
-          "lose"
-        ],
-        "answer": "develop"
-      },
-      {
-        "n": 39,
-        "text": "It is also important not to ............ valuable resources like water, food, or electricity.",
-        "options": [
-          "waste",
-          "save",
-          "protect",
-          "respect"
-        ],
-        "answer": "waste"
-      },
-      {
-        "n": 40,
-        "text": "He is very ............ . He can't lift the heavy weight.",
-        "options": [
-          "smart",
-          "lazy",
-          "slow",
-          "weak"
-        ],
-        "answer": "weak"
-      },
-      {
-        "n": 41,
-        "text": "We live in a ............ world where technology develops quickly and changes our daily lives.",
-        "options": [
-          "lazy",
-          "modern",
-          "weak",
-          "old"
-        ],
-        "answer": "modern"
-      },
-      {
-        "n": 42,
-        "text": "A truly ............ student always thinks carefully before answering and uses knowledge to solve problems.",
-        "options": [
-          "clever",
-          "noisy",
-          "tired",
-          "careless"
-        ],
-        "answer": "clever"
-      },
-      {
-        "n": 43,
-        "text": "The antonym of the word \"interesting\" is ............ .",
-        "options": [
-          "enjoyable",
-          "boring",
-          "exciting",
-          "wonderful"
-        ],
-        "answer": "boring"
-      },
-      {
-        "n": 44,
-        "text": "I read a lot about the Grand Egyptian Museum, and that made me think about how ............ our history is.",
-        "options": [
-          "important",
-          "boring",
-          "late",
-          "weak"
-        ],
-        "answer": "important"
-      },
-      {
-        "n": 45,
-        "text": "Many young people spend a lot of time online but they rarely use it to learn about Egypt's ............ .",
-        "options": [
-          "culture",
-          "weather",
-          "traffic",
-          "sports"
-        ],
-        "answer": "culture"
-      },
-      {
-        "n": 46,
-        "text": "My new goal is to help them use some of it to explore Egyptian history and ............ like this one.",
-        "options": [
-          "museums",
-          "bakeries",
-          "stadiums",
-          "factories"
-        ],
-        "answer": "museums"
-      },
-      {
-        "n": 47,
-        "text": "Learning about our past can help us feel more ............ to our country.",
-        "options": [
-          "connected",
-          "bored",
-          "angry",
-          "late"
-        ],
-        "answer": "connected"
-      },
-      {
-        "n": 48,
-        "text": "If young people know their history, they can help ............ it.",
-        "options": [
-          "waste",
-          "protect",
-          "sell",
-          "lose"
-        ],
-        "answer": "protect"
-      },
-      {
-        "n": 49,
-        "text": "This habit can prepare us to be better ............ of Egypt.",
-        "options": [
-          "citizens",
-          "visitors",
-          "tourists",
-          "farmers"
-        ],
-        "answer": "citizens"
-      },
-      {
-        "n": 50,
-        "text": "Buy from ............ sources and make sure you read the user reviews of both the seller and the product.",
-        "options": [
-          "trusted",
-          "expensive",
-          "new",
-          "unknown"
-        ],
-        "answer": "trusted"
-      }
-    ],
-    "passages": {}
+      "questions": [
+          {
+              "n": 1,
+              "text": "Screen time means the total time a person spends ............ .",
+              "options": [
+                  "playing outside",
+                  "looking at screens",
+                  "doing homework",
+                  "sleeping at night"
+              ],
+              "answer": "looking at screens"
+          },
+          {
+              "n": 2,
+              "text": "Students use laptops for homework, teenagers ............ through social media, and families watch movies on the weekend.",
+              "options": [
+                  "protect",
+                  "blame",
+                  "reduce",
+                  "scroll"
+              ],
+              "answer": "scroll"
+          },
+          {
+              "n": 3,
+              "text": "Some of it is ............ , like doing schoolwork or learning a new skill online.",
+              "options": [
+                  "wasteful",
+                  "useful",
+                  "boring",
+                  "harmful"
+              ],
+              "answer": "useful"
+          },
+          {
+              "n": 4,
+              "text": "Other screen time, such as watching videos or playing games for hours, may not be ............ .",
+              "options": [
+                  "physical",
+                  "helpful",
+                  "modern",
+                  "smart"
+              ],
+              "answer": "helpful"
+          },
+          {
+              "n": 5,
+              "text": "Experts say young people should not spend more than two hours a day on ............ screen time.",
+              "options": [
+                  "physical",
+                  "useful",
+                  "entertainment",
+                  "school"
+              ],
+              "answer": "entertainment"
+          },
+          {
+              "n": 6,
+              "text": "It's important to ............ screen use with physical activity, face-to-face time with friends, and rest.",
+              "options": [
+                  "waste",
+                  "spend",
+                  "balance",
+                  "close"
+              ],
+              "answer": "balance"
+          },
+          {
+              "n": 7,
+              "text": "Spending too much time on screens can also affect your health physically and ............ .",
+              "options": [
+                  "quietly",
+                  "politely",
+                  "slowly",
+                  "mentally"
+              ],
+              "answer": "mentally"
+          },
+          {
+              "n": 8,
+              "text": "It causes tired eyes, headaches, and trouble ............ .",
+              "options": [
+                  "eating",
+                  "sleeping",
+                  "reading",
+                  "walking"
+              ],
+              "answer": "sleeping"
+          },
+          {
+              "n": 9,
+              "text": "So, to avoid these ............ , you should take short breaks during meals, before bedtime, and while doing your homework.",
+              "options": [
+                  "side effects",
+                  "advantages",
+                  "solutions",
+                  "rewards"
+              ],
+              "answer": "side effects"
+          },
+          {
+              "n": 10,
+              "text": "You should also do other activities ............ from screens.",
+              "options": [
+                  "away",
+                  "inside",
+                  "behind",
+                  "near"
+              ],
+              "answer": "away"
+          },
+          {
+              "n": 11,
+              "text": "A person who knows a lot about something is called an ............ .",
+              "options": [
+                  "expert",
+                  "user",
+                  "owner",
+                  "artist"
+              ],
+              "answer": "expert"
+          },
+          {
+              "n": 12,
+              "text": "............ means fun activities like games or watching TV.",
+              "options": [
+                  "Education",
+                  "Agriculture",
+                  "Transport",
+                  "Entertainment"
+              ],
+              "answer": "Entertainment"
+          },
+          {
+              "n": 13,
+              "text": "Last weekend, I checked my ............ time report.",
+              "options": [
+                  "screen",
+                  "study",
+                  "break",
+                  "free"
+              ],
+              "answer": "screen"
+          },
+          {
+              "n": 14,
+              "text": "I was ............ - I used my phone for almost six hours each day!",
+              "options": [
+                  "bored",
+                  "shocked",
+                  "proud",
+                  "relaxed"
+              ],
+              "answer": "shocked"
+          },
+          {
+              "n": 15,
+              "text": "I didn't ............ how often I picked it up.",
+              "options": [
+                  "blame",
+                  "realize",
+                  "protect",
+                  "reduce"
+              ],
+              "answer": "realize"
+          },
+          {
+              "n": 16,
+              "text": "I will turn off social media ............ and keep my phone away when I study.",
+              "options": [
+                  "machines",
+                  "lessons",
+                  "notifications",
+                  "vegetables"
+              ],
+              "answer": "notifications"
+          },
+          {
+              "n": 17,
+              "text": "Before bedtime, I will read a book or write in my ............ .",
+              "options": [
+                  "garden",
+                  "journal",
+                  "cafeteria",
+                  "screen"
+              ],
+              "answer": "journal"
+          },
+          {
+              "n": 18,
+              "text": "I hope this plan helps me sleep better, feel less ............ , and have more time for fun activities.",
+              "options": [
+                  "stressed",
+                  "late",
+                  "famous",
+                  "proud"
+              ],
+              "answer": "stressed"
+          },
+          {
+              "n": 19,
+              "text": "Little by little, I believe I can ............ .",
+              "options": [
+                  "improve",
+                  "hide",
+                  "forget",
+                  "waste"
+              ],
+              "answer": "improve"
+          },
+          {
+              "n": 20,
+              "text": "Egypt is working on smart ............ like the Monorail.",
+              "options": [
+                  "projects",
+                  "gardens",
+                  "screens",
+                  "museums"
+              ],
+              "answer": "projects"
+          },
+          {
+              "n": 21,
+              "text": "Young people are the ............ of Egypt.",
+              "options": [
+                  "noise",
+                  "future",
+                  "problem",
+                  "past"
+              ],
+              "answer": "future"
+          },
+          {
+              "n": 22,
+              "text": "Good habits make our minds and bodies ............ .",
+              "options": [
+                  "tired",
+                  "weak",
+                  "angry",
+                  "healthy"
+              ],
+              "answer": "healthy"
+          },
+          {
+              "n": 23,
+              "text": "Staying ............ during class helps us learn more.",
+              "options": [
+                  "late",
+                  "bored",
+                  "lazy",
+                  "focused"
+              ],
+              "answer": "focused"
+          },
+          {
+              "n": 24,
+              "text": "\"............\" means something that takes attention away.",
+              "options": [
+                  "Entertainment",
+                  "Balance",
+                  "Distraction",
+                  "Education"
+              ],
+              "answer": "Distraction"
+          },
+          {
+              "n": 25,
+              "text": "After three months of hard work, the garden finally looked ............ .",
+              "options": [
+                  "closed",
+                  "dirty",
+                  "empty",
+                  "amazing"
+              ],
+              "answer": "amazing"
+          },
+          {
+              "n": 26,
+              "text": "Students started eating lunch outside, surrounded by fresh tomatoes, lettuce, and colorful ............ .",
+              "options": [
+                  "chairs",
+                  "screens",
+                  "flowers",
+                  "books"
+              ],
+              "answer": "flowers"
+          },
+          {
+              "n": 27,
+              "text": "The cafeteria began using some of the garden ............ , which made everyone feel proud.",
+              "options": [
+                  "chairs",
+                  "books",
+                  "vegetables",
+                  "computers"
+              ],
+              "answer": "vegetables"
+          },
+          {
+              "n": 28,
+              "text": "Zeina learned something new about being a ............ .",
+              "options": [
+                  "tourist",
+                  "gardener",
+                  "visitor",
+                  "leader"
+              ],
+              "answer": "leader"
+          },
+          {
+              "n": 29,
+              "text": "Being a leader meant being ............ for both the successes and the mistakes.",
+              "options": [
+                  "responsible",
+                  "late",
+                  "afraid",
+                  "famous"
+              ],
+              "answer": "responsible"
+          },
+          {
+              "n": 30,
+              "text": "When some plants didn't grow well, Zeina didn't ............ anyone.",
+              "options": [
+                  "invite",
+                  "blame",
+                  "teach",
+                  "thank"
+              ],
+              "answer": "blame"
+          },
+          {
+              "n": 31,
+              "text": "They used eco-friendly methods: no harmful chemicals, only natural ............ .",
+              "options": [
+                  "medicines",
+                  "machines",
+                  "tools",
+                  "fertilizers"
+              ],
+              "answer": "fertilizers"
+          },
+          {
+              "n": 32,
+              "text": "This also helped the soil and reduced ............ .",
+              "options": [
+                  "noise",
+                  "trash",
+                  "flowers",
+                  "homework"
+              ],
+              "answer": "trash"
+          },
+          {
+              "n": 33,
+              "text": "They were a team with a shared ............ .",
+              "options": [
+                  "purpose",
+                  "problem",
+                  "mistake",
+                  "holiday"
+              ],
+              "answer": "purpose"
+          },
+          {
+              "n": 34,
+              "text": "If students ............ too much time playing video games late at night, they will feel tired the next morning.",
+              "options": [
+                  "lose",
+                  "hide",
+                  "spend",
+                  "save"
+              ],
+              "answer": "spend"
+          },
+          {
+              "n": 35,
+              "text": "This can ............ their ability to concentrate at school.",
+              "options": [
+                  "protect",
+                  "invite",
+                  "affect",
+                  "repeat"
+              ],
+              "answer": "affect"
+          },
+          {
+              "n": 36,
+              "text": "Modern life is full of challenges, so people must learn how to ............ their emotions and actions in difficult situations.",
+              "options": [
+                  "sell",
+                  "waste",
+                  "control",
+                  "forget"
+              ],
+              "answer": "control"
+          },
+          {
+              "n": 37,
+              "text": "A truly ............ person knows how to use time wisely and focus on useful activities.",
+              "options": [
+                  "smart",
+                  "noisy",
+                  "lazy",
+                  "slow"
+              ],
+              "answer": "smart"
+          },
+          {
+              "n": 38,
+              "text": "Young people should try to ............ their skills through reading, practice, and new experiences instead of spending hours on games.",
+              "options": [
+                  "refuse",
+                  "damage",
+                  "develop",
+                  "lose"
+              ],
+              "answer": "develop"
+          },
+          {
+              "n": 39,
+              "text": "It is also important not to ............ valuable resources like water, food, or electricity.",
+              "options": [
+                  "waste",
+                  "protect",
+                  "save",
+                  "respect"
+              ],
+              "answer": "waste"
+          },
+          {
+              "n": 40,
+              "text": "He is very ............ . He can't lift the heavy weight.",
+              "options": [
+                  "slow",
+                  "lazy",
+                  "smart",
+                  "weak"
+              ],
+              "answer": "weak"
+          },
+          {
+              "n": 41,
+              "text": "We live in a ............ world where technology develops quickly and changes our daily lives.",
+              "options": [
+                  "lazy",
+                  "weak",
+                  "modern",
+                  "old"
+              ],
+              "answer": "modern"
+          },
+          {
+              "n": 42,
+              "text": "A truly ............ student always thinks carefully before answering and uses knowledge to solve problems.",
+              "options": [
+                  "noisy",
+                  "clever",
+                  "tired",
+                  "careless"
+              ],
+              "answer": "clever"
+          },
+          {
+              "n": 43,
+              "text": "The antonym of the word \"interesting\" is ............ .",
+              "options": [
+                  "enjoyable",
+                  "boring",
+                  "exciting",
+                  "wonderful"
+              ],
+              "answer": "boring"
+          },
+          {
+              "n": 44,
+              "text": "I read a lot about the Grand Egyptian Museum, and that made me think about how ............ our history is.",
+              "options": [
+                  "weak",
+                  "late",
+                  "important",
+                  "boring"
+              ],
+              "answer": "important"
+          },
+          {
+              "n": 45,
+              "text": "Many young people spend a lot of time online but they rarely use it to learn about Egypt's ............ .",
+              "options": [
+                  "traffic",
+                  "sports",
+                  "weather",
+                  "culture"
+              ],
+              "answer": "culture"
+          },
+          {
+              "n": 46,
+              "text": "My new goal is to help them use some of it to explore Egyptian history and ............ like this one.",
+              "options": [
+                  "factories",
+                  "museums",
+                  "stadiums",
+                  "bakeries"
+              ],
+              "answer": "museums"
+          },
+          {
+              "n": 47,
+              "text": "Learning about our past can help us feel more ............ to our country.",
+              "options": [
+                  "connected",
+                  "bored",
+                  "late",
+                  "angry"
+              ],
+              "answer": "connected"
+          },
+          {
+              "n": 48,
+              "text": "If young people know their history, they can help ............ it.",
+              "options": [
+                  "sell",
+                  "lose",
+                  "waste",
+                  "protect"
+              ],
+              "answer": "protect"
+          },
+          {
+              "n": 49,
+              "text": "This habit can prepare us to be better ............ of Egypt.",
+              "options": [
+                  "tourists",
+                  "visitors",
+                  "farmers",
+                  "citizens"
+              ],
+              "answer": "citizens"
+          },
+          {
+              "n": 50,
+              "text": "Buy from ............ sources and make sure you read the user reviews of both the seller and the product.",
+              "options": [
+                  "expensive",
+                  "unknown",
+                  "trusted",
+                  "new"
+              ],
+              "answer": "trusted"
+          },
+          {
+              "n": 51,
+              "text": "Spending too much time on screens can also make it harder to ………… .",
+              "options": [
+                  "eat",
+                  "drink",
+                  "focus",
+                  "play"
+              ],
+              "answer": "focus"
+          }
+      ],
+      "passages": {}
   },
 
   "english-u5-comprehensive": {
-    "questions": [
-      {
-        "n": 1,
-        "text": "\"............\" is a process of solving complex problems in a short time.",
-        "options": [
-          "Prototype",
-          "Sprint",
-          "Ideation",
-          "Thinking"
-        ],
-        "answer": "Sprint"
-      },
-      {
-        "n": 2,
-        "text": "The hotel looks very ............ with its modern design, large garden, and bright colors.",
-        "options": [
-          "ugly",
-          "dirty",
-          "boring",
-          "attractive"
-        ],
-        "answer": "attractive"
-      },
-      {
-        "n": 3,
-        "text": "The suffix \"-er\" forms the ............ from the word \"design\".",
-        "options": [
-          "adverb",
-          "adjective",
-          "verb",
-          "noun"
-        ],
-        "answer": "noun"
-      },
-      {
-        "n": 4,
-        "text": "\"Practical\" and \"............\" are synonyms.",
-        "options": [
-          "complex",
-          "useless",
-          "effective",
-          "attractive"
-        ],
-        "answer": "effective"
-      },
-      {
-        "n": 5,
-        "text": "To form the adjective from the verb \"confuse\" we add the suffix ............ .",
-        "options": [
-          "-ment",
-          "-er",
-          "-ed",
-          "-ness"
-        ],
-        "answer": "-ed"
-      },
-      {
-        "n": 6,
-        "text": "\"Welcome\" and \"greet\" are ............ .",
-        "options": [
-          "synonyms",
-          "opposites",
-          "antonyms",
-          "adjectives"
-        ],
-        "answer": "synonyms"
-      },
-      {
-        "n": 7,
-        "text": "The teacher gave the class a ............ to design a useful new product.",
-        "options": [
-          "feeling",
-          "break",
-          "challenge",
-          "problem"
-        ],
-        "answer": "challenge"
-      },
-      {
-        "n": 8,
-        "text": "Our group will think of some ideas for the project tomorrow. \"Think of\" means \"............\".",
-        "options": [
-          "feel",
-          "relax",
-          "brainstorm",
-          "welcome"
-        ],
-        "answer": "brainstorm"
-      },
-      {
-        "n": 9,
-        "text": "Follow these ............ to create a model.",
-        "options": [
-          "steps",
-          "stairs",
-          "spices",
-          "feelings"
-        ],
-        "answer": "steps"
-      },
-      {
-        "n": 10,
-        "text": "Every ............ should enter their name and password to log in.",
-        "options": [
-          "website",
-          "user",
-          "process",
-          "idea"
-        ],
-        "answer": "user"
-      },
-      {
-        "n": 11,
-        "text": "A/An ............ is a series of steps or actions taken to achieve something.",
-        "options": [
-          "flight",
-          "drone",
-          "process",
-          "advertisement"
-        ],
-        "answer": "process"
-      },
-      {
-        "n": 12,
-        "text": "Reading can help students to ............ their language and communication skills quickly.",
-        "options": [
-          "improve",
-          "put",
-          "damage",
-          "lose"
-        ],
-        "answer": "improve"
-      },
-      {
-        "n": 13,
-        "text": "\"............\" means to invent or think of an idea or plan.",
-        "options": [
-          "Make sense",
-          "Decide on",
-          "Log in",
-          "Come up with"
-        ],
-        "answer": "Come up with"
-      },
-      {
-        "n": 14,
-        "text": "\"............\" means logically correct; easy to understand.",
-        "options": [
-          "Ancient",
-          "Advanced",
-          "Make sense",
-          "Negative"
-        ],
-        "answer": "Make sense"
-      },
-      {
-        "n": 15,
-        "text": "Make a prototype and keep improving it. This means to make it ............ .",
-        "options": [
-          "badly",
-          "worse",
-          "better",
-          "deadly"
-        ],
-        "answer": "better"
-      },
-      {
-        "n": 16,
-        "text": "He always brainstorms useful solutions. He is always ............ .",
-        "options": [
-          "greedy",
-          "creative",
-          "stupid",
-          "weak"
-        ],
-        "answer": "creative"
-      },
-      {
-        "n": 17,
-        "text": "The suffix \"-ly\" in \"naturally\" makes it a/an ............ .",
-        "options": [
-          "noun",
-          "adjective",
-          "adverb",
-          "preposition"
-        ],
-        "answer": "adverb"
-      },
-      {
-        "n": 18,
-        "text": "Design thinking means caring about people and imagining better ............ .",
-        "options": [
-          "solutions",
-          "screens",
-          "gardens",
-          "museums"
-        ],
-        "answer": "solutions"
-      },
-      {
-        "n": 19,
-        "text": "Designers are everyday problem-............ .",
-        "options": [
-          "solvers",
-          "makers",
-          "buyers",
-          "visitors"
-        ],
-        "answer": "solvers"
-      },
-      {
-        "n": 20,
-        "text": "Designers explore ideas from different points of view and test simple models called ............ .",
-        "options": [
-          "prototypes",
-          "prices",
-          "posters",
-          "promises"
-        ],
-        "answer": "prototypes"
-      },
-      {
-        "n": 21,
-        "text": "Designers think about the ............ of things and how people interact with them.",
-        "options": [
-          "price",
-          "function",
-          "colour",
-          "size"
-        ],
-        "answer": "function"
-      },
-      {
-        "n": 22,
-        "text": "Designing a school backpack is not just about style. It's about comfort, weight, space, and ............ .",
-        "options": [
-          "safety",
-          "noise",
-          "weather",
-          "traffic"
-        ],
-        "answer": "safety"
-      },
-      {
-        "n": 23,
-        "text": "Creativity, listening, and ............ are important skills in design.",
-        "options": [
-          "curiosity",
-          "laziness",
-          "silence",
-          "traffic"
-        ],
-        "answer": "curiosity"
-      },
-      {
-        "n": 24,
-        "text": "Omar had a few ideas, but his teacher stopped him. \"First, see through their ............ ,\" she said.",
-        "options": [
-          "eyes",
-          "hands",
-          "books",
-          "chairs"
-        ],
-        "answer": "eyes"
-      },
-      {
-        "n": 25,
-        "text": "You need to understand how they ............ .",
-        "options": [
-          "feel",
-          "sit",
-          "read",
-          "sell"
-        ],
-        "answer": "feel"
-      },
-      {
-        "n": 26,
-        "text": "Karim didn't know where to sit or what to do during the ............ .",
-        "options": [
-          "break",
-          "lesson",
-          "exam",
-          "trip"
-        ],
-        "answer": "break"
-      },
-      {
-        "n": 27,
-        "text": "Later, Omar and his group wrote down everything they ............ .",
-        "options": [
-          "noticed",
-          "forgot",
-          "sold",
-          "hid"
-        ],
-        "answer": "noticed"
-      },
-      {
-        "n": 28,
-        "text": "Then they ............ ideas.",
-        "options": [
-          "brainstormed",
-          "wasted",
-          "forgot",
-          "hid"
-        ],
-        "answer": "brainstormed"
-      },
-      {
-        "n": 29,
-        "text": "Good design starts with real people and real ............ .",
-        "options": [
-          "feelings",
-          "prices",
-          "screens",
-          "rules"
-        ],
-        "answer": "feelings"
-      },
-      {
-        "n": 30,
-        "text": "Amal, who had almost ............ , became one of the most dedicated gardeners.",
-        "options": [
-          "quit",
-          "started",
-          "arrived",
-          "won"
-        ],
-        "answer": "quit"
-      },
-      {
-        "n": 31,
-        "text": "Nancy discovered a love for growing food and wanted to study ............ .",
-        "options": [
-          "art",
-          "agriculture",
-          "medicine",
-          "design"
-        ],
-        "answer": "agriculture"
-      },
-      {
-        "n": 32,
-        "text": "Being honest with others and with ............ helps people trust you.",
-        "options": [
-          "yourself",
-          "nobody",
-          "somebody else",
-          "the garden"
-        ],
-        "answer": "yourself"
-      },
-      {
-        "n": 33,
-        "text": "Nothing felt as exciting as getting a ............ book.",
-        "options": [
-          "brand-new",
-          "second-hand",
-          "torn",
-          "cheap"
-        ],
-        "answer": "brand-new"
-      },
-      {
-        "n": 34,
-        "text": "My parents encouraged me to ............ library books.",
-        "options": [
-          "borrow",
-          "buy",
-          "sell",
-          "hide"
-        ],
-        "answer": "borrow"
-      },
-      {
-        "n": 35,
-        "text": "While reading a library book, I found two hundred pounds ............ inside.",
-        "options": [
-          "hidden",
-          "printed",
-          "drawn",
-          "cooked"
-        ],
-        "answer": "hidden"
-      },
-      {
-        "n": 36,
-        "text": "The librarian couldn't find the ............ of the money, so he decided to give it to me.",
-        "options": [
-          "owner",
-          "price",
-          "colour",
-          "size"
-        ],
-        "answer": "owner"
-      },
-      {
-        "n": 37,
-        "text": "A ............ is a simple model that designers test.",
-        "options": [
-          "prototype",
-          "price",
-          "poster",
-          "promise"
-        ],
-        "answer": "prototype"
-      },
-      {
-        "n": 38,
-        "text": "\"............\" is the stage of thinking of many ideas.",
-        "options": [
-          "Ideation",
-          "Attention",
-          "Decoration",
-          "Education"
-        ],
-        "answer": "Ideation"
-      }
-    ],
-    "passages": {}
+      "questions": [
+          {
+              "n": 1,
+              "text": "\"............\" is a process of solving complex problems in a short time.",
+              "options": [
+                  "Thinking",
+                  "Prototype",
+                  "Ideation",
+                  "Sprint"
+              ],
+              "answer": "Sprint"
+          },
+          {
+              "n": 2,
+              "text": "The hotel looks very ............ with its modern design, large garden, and bright colors.",
+              "options": [
+                  "boring",
+                  "dirty",
+                  "attractive",
+                  "ugly"
+              ],
+              "answer": "attractive"
+          },
+          {
+              "n": 3,
+              "text": "The suffix \"-er\" forms the ............ from the word \"design\".",
+              "options": [
+                  "verb",
+                  "adjective",
+                  "noun",
+                  "adverb"
+              ],
+              "answer": "noun"
+          },
+          {
+              "n": 4,
+              "text": "\"Practical\" and \"............\" are synonyms.",
+              "options": [
+                  "harmful",
+                  "complex",
+                  "useless",
+                  "effective"
+              ],
+              "answer": "effective"
+          },
+          {
+              "n": 5,
+              "text": "To form the adjective from the verb \"confuse\" we add the suffix ............ .",
+              "options": [
+                  "-ment",
+                  "-ness",
+                  "-er",
+                  "-ed"
+              ],
+              "answer": "-ed"
+          },
+          {
+              "n": 6,
+              "text": "\"Welcome\" and \"greet\" are ............ .",
+              "options": [
+                  "synonyms",
+                  "antonyms",
+                  "verbs",
+                  "adjectives"
+              ],
+              "answer": "synonyms"
+          },
+          {
+              "n": 7,
+              "text": "The teacher gave the class a ............ to design a useful new product.",
+              "options": [
+                  "price",
+                  "feeling",
+                  "break",
+                  "challenge"
+              ],
+              "answer": "challenge"
+          },
+          {
+              "n": 8,
+              "text": "Our group will think of some ideas for the project tomorrow. \"Think of\" means \"............\".",
+              "options": [
+                  "relax",
+                  "feel",
+                  "welcome",
+                  "brainstorm"
+              ],
+              "answer": "brainstorm"
+          },
+          {
+              "n": 9,
+              "text": "Follow these ............ to create a model.",
+              "options": [
+                  "stairs",
+                  "steps",
+                  "spices",
+                  "feelings"
+              ],
+              "answer": "steps"
+          },
+          {
+              "n": 10,
+              "text": "Every ............ should enter their name and password to log in.",
+              "options": [
+                  "website",
+                  "process",
+                  "idea",
+                  "user"
+              ],
+              "answer": "user"
+          },
+          {
+              "n": 11,
+              "text": "A/An ............ is a series of steps or actions taken to achieve something.",
+              "options": [
+                  "flight",
+                  "process",
+                  "drone",
+                  "advertisement"
+              ],
+              "answer": "process"
+          },
+          {
+              "n": 12,
+              "text": "Reading can help students to ............ their language and communication skills quickly.",
+              "options": [
+                  "damage",
+                  "put",
+                  "lose",
+                  "improve"
+              ],
+              "answer": "improve"
+          },
+          {
+              "n": 13,
+              "text": "\"............\" means to invent or think of an idea or plan.",
+              "options": [
+                  "Make sense",
+                  "Decide on",
+                  "Log in",
+                  "Come up with"
+              ],
+              "answer": "Come up with"
+          },
+          {
+              "n": 14,
+              "text": "\"............\" means logically correct; easy to understand.",
+              "options": [
+                  "Negative",
+                  "Advanced",
+                  "Make sense",
+                  "Ancient"
+              ],
+              "answer": "Make sense"
+          },
+          {
+              "n": 15,
+              "text": "Make a prototype and keep improving it. This means to make it ............ .",
+              "options": [
+                  "worse",
+                  "badly",
+                  "better",
+                  "deadly"
+              ],
+              "answer": "better"
+          },
+          {
+              "n": 16,
+              "text": "He always brainstorms useful solutions. He is always ............ .",
+              "options": [
+                  "stupid",
+                  "weak",
+                  "greedy",
+                  "creative"
+              ],
+              "answer": "creative"
+          },
+          {
+              "n": 17,
+              "text": "The suffix \"-ly\" in \"naturally\" makes it a/an ............ .",
+              "options": [
+                  "adjective",
+                  "noun",
+                  "preposition",
+                  "adverb"
+              ],
+              "answer": "adverb"
+          },
+          {
+              "n": 18,
+              "text": "Design thinking means caring about people and imagining better ............ .",
+              "options": [
+                  "solutions",
+                  "museums",
+                  "gardens",
+                  "screens"
+              ],
+              "answer": "solutions"
+          },
+          {
+              "n": 19,
+              "text": "Designers are everyday problem-............ .",
+              "options": [
+                  "solvers",
+                  "visitors",
+                  "buyers",
+                  "makers"
+              ],
+              "answer": "solvers"
+          },
+          {
+              "n": 20,
+              "text": "Designers explore ideas from different points of view and test simple models called ............ .",
+              "options": [
+                  "prototypes",
+                  "posters",
+                  "prices",
+                  "promises"
+              ],
+              "answer": "prototypes"
+          },
+          {
+              "n": 21,
+              "text": "Designers think about the ............ of things and how people interact with them.",
+              "options": [
+                  "flavour",
+                  "noise",
+                  "function",
+                  "smell"
+              ],
+              "answer": "function"
+          },
+          {
+              "n": 22,
+              "text": "Designing a school backpack is not just about style. It's about comfort, weight, space, and ............ .",
+              "options": [
+                  "weather",
+                  "noise",
+                  "traffic",
+                  "safety"
+              ],
+              "answer": "safety"
+          },
+          {
+              "n": 23,
+              "text": "Creativity, listening, and ............ are important skills in design.",
+              "options": [
+                  "silence",
+                  "traffic",
+                  "laziness",
+                  "curiosity"
+              ],
+              "answer": "curiosity"
+          },
+          {
+              "n": 24,
+              "text": "Omar had a few ideas, but his teacher stopped him. \"First, see through their ............ ,\" she said.",
+              "options": [
+                  "books",
+                  "hands",
+                  "eyes",
+                  "chairs"
+              ],
+              "answer": "eyes"
+          },
+          {
+              "n": 25,
+              "text": "You need to understand how they ............ .",
+              "options": [
+                  "sit",
+                  "sell",
+                  "read",
+                  "feel"
+              ],
+              "answer": "feel"
+          },
+          {
+              "n": 26,
+              "text": "Karim didn't know where to sit or what to do during the ............ .",
+              "options": [
+                  "lesson",
+                  "trip",
+                  "break",
+                  "exam"
+              ],
+              "answer": "break"
+          },
+          {
+              "n": 27,
+              "text": "Later, Omar and his group wrote down everything they ............ .",
+              "options": [
+                  "forgot",
+                  "hid",
+                  "noticed",
+                  "sold"
+              ],
+              "answer": "noticed"
+          },
+          {
+              "n": 28,
+              "text": "Then they ............ ideas.",
+              "options": [
+                  "hid",
+                  "forgot",
+                  "wasted",
+                  "brainstormed"
+              ],
+              "answer": "brainstormed"
+          },
+          {
+              "n": 29,
+              "text": "Good design starts with real people and real ............ .",
+              "options": [
+                  "screens",
+                  "prices",
+                  "rules",
+                  "feelings"
+              ],
+              "answer": "feelings"
+          },
+          {
+              "n": 30,
+              "text": "Amal, who had almost ............ , became one of the most dedicated gardeners.",
+              "options": [
+                  "arrived",
+                  "started",
+                  "won",
+                  "quit"
+              ],
+              "answer": "quit"
+          },
+          {
+              "n": 31,
+              "text": "Nancy discovered a love for growing food and wanted to study ............ .",
+              "options": [
+                  "medicine",
+                  "agriculture",
+                  "design",
+                  "art"
+              ],
+              "answer": "agriculture"
+          },
+          {
+              "n": 32,
+              "text": "Being honest with others and with ............ helps people trust you.",
+              "options": [
+                  "the garden",
+                  "yourself",
+                  "somebody else",
+                  "nobody"
+              ],
+              "answer": "yourself"
+          },
+          {
+              "n": 33,
+              "text": "Nothing felt as exciting as getting a ............ book.",
+              "options": [
+                  "brand-new",
+                  "second-hand",
+                  "cheap",
+                  "torn"
+              ],
+              "answer": "brand-new"
+          },
+          {
+              "n": 34,
+              "text": "My parents encouraged me to ............ library books.",
+              "options": [
+                  "sell",
+                  "hide",
+                  "borrow",
+                  "buy"
+              ],
+              "answer": "borrow"
+          },
+          {
+              "n": 35,
+              "text": "While reading a library book, I found two hundred pounds ............ inside.",
+              "options": [
+                  "printed",
+                  "drawn",
+                  "hidden",
+                  "cooked"
+              ],
+              "answer": "hidden"
+          },
+          {
+              "n": 36,
+              "text": "The librarian couldn't find the ............ of the money, so he decided to give it to me.",
+              "options": [
+                  "size",
+                  "price",
+                  "owner",
+                  "colour"
+              ],
+              "answer": "owner"
+          },
+          {
+              "n": 37,
+              "text": "A ............ is a simple model that designers test.",
+              "options": [
+                  "prototype",
+                  "price",
+                  "poster",
+                  "promise"
+              ],
+              "answer": "prototype"
+          },
+          {
+              "n": 38,
+              "text": "\"............\" is the stage of thinking of many ideas.",
+              "options": [
+                  "Decoration",
+                  "Attention",
+                  "Ideation",
+                  "Education"
+              ],
+              "answer": "Ideation"
+          },
+          {
+              "n": 39,
+              "text": "Stories introduce us to different points of view, cultures, and lifestyles. As we read, we begin to develop ............ .",
+              "options": [
+                  "empathy",
+                  "weather",
+                  "traffic",
+                  "silence"
+              ],
+              "answer": "empathy"
+          },
+          {
+              "n": 40,
+              "text": "We learn that problems can have more than one ............ .",
+              "options": [
+                  "garden",
+                  "screen",
+                  "solution",
+                  "price"
+              ],
+              "answer": "solution"
+          },
+          {
+              "n": 41,
+              "text": "Seeing how ............ solve conflicts or make decisions helps us think about our own lives.",
+              "options": [
+                  "characters",
+                  "screens",
+                  "machines",
+                  "prices"
+              ],
+              "answer": "characters"
+          },
+          {
+              "n": 42,
+              "text": "We think ............ about our choices.",
+              "options": [
+                  "loudly",
+                  "critically",
+                  "slowly",
+                  "sadly"
+              ],
+              "answer": "critically"
+          },
+          {
+              "n": 43,
+              "text": "At the beginning, many students feel ............ because they do not know many words or grammar rules.",
+              "options": [
+                  "confused",
+                  "proud",
+                  "famous",
+                  "late"
+              ],
+              "answer": "confused"
+          },
+          {
+              "n": 44,
+              "text": "With practice and patience, they start to ............ more and feel stronger in their skills.",
+              "options": [
+                  "sell",
+                  "hide",
+                  "understand",
+                  "forget"
+              ],
+              "answer": "understand"
+          },
+          {
+              "n": 45,
+              "text": "After some time, they become more ............ and are able to speak and write without fear.",
+              "options": [
+                  "late",
+                  "tired",
+                  "lazy",
+                  "confident"
+              ],
+              "answer": "confident"
+          },
+          {
+              "n": 46,
+              "text": "It is an ............ story with many exciting events.",
+              "options": [
+                  "empty",
+                  "adventure",
+                  "expensive",
+                  "boring"
+              ],
+              "answer": "adventure"
+          },
+          {
+              "n": 47,
+              "text": "Good stories can teach us lessons and also ............ us when we feel bored.",
+              "options": [
+                  "entertain",
+                  "waste",
+                  "blame",
+                  "hide"
+              ],
+              "answer": "entertain"
+          },
+          {
+              "n": 48,
+              "text": "Sometimes, reading a story can ............ new ideas into our minds and make us more creative.",
+              "options": [
+                  "lose",
+                  "sell",
+                  "spark",
+                  "block"
+              ],
+              "answer": "spark"
+          },
+          {
+              "n": 49,
+              "text": "She is ………… to her studies and does her homework on time.",
+              "options": [
+                  "late",
+                  "lazy",
+                  "angry",
+                  "dedicated"
+              ],
+              "answer": "dedicated"
+          },
+          {
+              "n": 50,
+              "text": "The mechanic gave me a very ………… solution to fix my car using simple tools.",
+              "options": [
+                  "weak",
+                  "careless",
+                  "practical",
+                  "lazy"
+              ],
+              "answer": "practical"
+          },
+          {
+              "n": 51,
+              "text": "Every scientist must clearly ………… important terms so that others can understand their research easily.",
+              "options": [
+                  "hide",
+                  "ignore",
+                  "explain",
+                  "destroy"
+              ],
+              "answer": "explain"
+          },
+          {
+              "n": 52,
+              "text": "The hotel offers a wonderful sea ………… from every balcony, which attracts many tourists.",
+              "options": [
+                  "rule",
+                  "mistake",
+                  "view",
+                  "problem"
+              ],
+              "answer": "view"
+          }
+      ],
+      "passages": {}
   },
 
   "english-u1-identity": {
