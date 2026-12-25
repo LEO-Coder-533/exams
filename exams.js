@@ -26,10 +26,10 @@ window.EXAM_DATA = {
   exams: [
 
     /* الوحدة الرابعة إنجليزي — مراجعة شاملة: ٦٤ سؤال اختياري (مفردات ومواقف وقراءة). */
-    { id: "english-u4-comprehensive", subject: "english", title: "مراجعة شاملة — الوحدة الرابعة (60 سؤال)", type: "اختياري", count: 60, url: "https://leo-coder-533.github.io/exams/exam.html" },
+    { id: "english-u4-comprehensive", subject: "english", title: "مراجعة شاملة — الوحدة الرابعة (50 سؤال)", type: "اختياري", count: 50, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     /* الوحدة الخامسة إنجليزي — مراجعة شاملة: ٦٣ سؤال اختياري (مفردات ومواقف وقراءة). */
-    { id: "english-u5-comprehensive", subject: "english", title: "مراجعة شاملة — الوحدة الخامسة (50 سؤال)", type: "اختياري", count: 50, url: "https://leo-coder-533.github.io/exams/exam.html" },
+    { id: "english-u5-comprehensive", subject: "english", title: "مراجعة شاملة — الوحدة الخامسة (38 سؤال)", type: "اختياري", count: 38, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     /* الوحدة الثانية رياضة — الدالة التربيعية والكسور الجبرية: 26 اختيار من متعدد. */
     { id: "math-u3-geometry", subject: "math", title: "الوحدة الثالثة: الهندسة", type: "اختياري", count: 26, url: "https://leo-coder-533.github.io/exams/exam.html" },
