@@ -2,9 +2,9 @@ window.EXAM_PAPERS = {
   "english-u4-comprehensive": {
       "id": "english-u4-comprehensive",
       "subject": "إنجليزي",
-      "title": "مراجعة شاملة — الوحدة الرابعة (51 سؤال)",
+      "title": "مراجعة شاملة — الوحدة الرابعة (62 سؤال)",
       "subtitle": "مفردات الوحدة — كتاب المدرسة وكتاب التقييمات والمعاصر، تالتة إعدادي، الترم الأول",
-      "count": 51,
+      "count": 62,
       "countWord": "سؤال",
       "passages": {},
       "questions": [
@@ -568,6 +568,127 @@ window.EXAM_PAPERS = {
                   "play"
               ],
               "correct": 2
+          },
+          {
+              "n": 52,
+              "text": "Sara wants to be a graphic ............ when she grows up.",
+              "options": [
+                  "lawyer",
+                  "dentist",
+                  "designer",
+                  "athlete"
+              ],
+              "correct": 2
+          },
+          {
+              "n": 53,
+              "text": "We had a/an ............ picnic near the river.",
+              "options": [
+                  "outdoor",
+                  "closed",
+                  "inside",
+                  "modern"
+              ],
+              "correct": 0
+          },
+          {
+              "n": 54,
+              "text": "Smartphones are ............ devices that help us communicate.",
+              "options": [
+                  "natural",
+                  "technological",
+                  "historical",
+                  "healthy"
+              ],
+              "correct": 1
+          },
+          {
+              "n": 55,
+              "text": "My ............ this week is to improve my writing skill.",
+              "options": [
+                  "timer",
+                  "goal",
+                  "tool",
+                  "history"
+              ],
+              "correct": 1
+          },
+          {
+              "n": 56,
+              "text": "............ means to make something smaller in amount or size.",
+              "options": [
+                  "reduce",
+                  "develop",
+                  "plan",
+                  "control"
+              ],
+              "correct": 0
+          },
+          {
+              "n": 57,
+              "text": "The loud noise outside is very annoying. The word \"annoying\" means \"............\" .",
+              "options": [
+                  "nice",
+                  "unpleasant",
+                  "relaxing",
+                  "enjoyable"
+              ],
+              "correct": 1
+          },
+          {
+              "n": 58,
+              "text": "You should ............ wasting your money on shopping.",
+              "options": [
+                  "prepare",
+                  "read",
+                  "avoid",
+                  "guess"
+              ],
+              "correct": 2
+          },
+          {
+              "n": 59,
+              "text": "The word \"stressed\" is the opposite of \"............\" .",
+              "options": [
+                  "shocked",
+                  "worried",
+                  "angry",
+                  "relaxed"
+              ],
+              "correct": 3
+          },
+          {
+              "n": 60,
+              "text": "............ can help to make screen time safer and better for everyone.",
+              "options": [
+                  "Giving parties",
+                  "Taking money",
+                  "Taking short breaks",
+                  "Useless contents"
+              ],
+              "correct": 2
+          },
+          {
+              "n": 61,
+              "text": "............ can guide children to use technology wisely.",
+              "options": [
+                  "activities",
+                  "screens",
+                  "parents",
+                  "students"
+              ],
+              "correct": 2
+          },
+          {
+              "n": 62,
+              "text": "The students used ............ methods, using only natural fertilizers.",
+              "options": [
+                  "hard",
+                  "harmful",
+                  "chemical",
+                  "eco-friendly"
+              ],
+              "correct": 3
           }
       ]
   },
@@ -575,9 +696,9 @@ window.EXAM_PAPERS = {
   "english-u5-comprehensive": {
       "id": "english-u5-comprehensive",
       "subject": "إنجليزي",
-      "title": "مراجعة شاملة — الوحدة الخامسة (52 سؤال)",
+      "title": "مراجعة شاملة — الوحدة الخامسة (59 سؤال)",
       "subtitle": "مفردات الوحدة — كتاب المدرسة وكتاب التقييمات والمعاصر، تالتة إعدادي، الترم الأول",
-      "count": 52,
+      "count": 59,
       "countWord": "سؤال",
       "passages": {},
       "questions": [
@@ -1152,6 +1273,83 @@ window.EXAM_PAPERS = {
                   "problem"
               ],
               "correct": 2
+          },
+          {
+              "n": 53,
+              "text": "Ali is my best ............ . We play football together every day.",
+              "options": [
+                  "tourist",
+                  "buddy",
+                  "visitor",
+                  "guide"
+              ],
+              "correct": 1
+          },
+          {
+              "n": 54,
+              "text": "The ring is ............ gold, not a copy.",
+              "options": [
+                  "false",
+                  "easy",
+                  "fake",
+                  "real"
+              ],
+              "correct": 3
+          },
+          {
+              "n": 55,
+              "text": "He watched Karim closely. The word \"closely\" here means ............ .",
+              "options": [
+                  "quickly",
+                  "slowly",
+                  "quietly",
+                  "carefully"
+              ],
+              "correct": 3
+          },
+          {
+              "n": 56,
+              "text": "He was ............ because he was waiting for the interview result.",
+              "options": [
+                  "nervous",
+                  "excited",
+                  "satisfied",
+                  "comfortable"
+              ],
+              "correct": 0
+          },
+          {
+              "n": 57,
+              "text": "The word \"practical\" is the opposite of ............ .",
+              "options": [
+                  "creative",
+                  "useful",
+                  "simple",
+                  "useless"
+              ],
+              "correct": 3
+          },
+          {
+              "n": 58,
+              "text": "The students learned to show more ............ for the environment.",
+              "options": [
+                  "art",
+                  "agriculture",
+                  "trash",
+                  "respect"
+              ],
+              "correct": 3
+          },
+          {
+              "n": 59,
+              "text": "The word \"greet\" has the same meaning as \"............\" .",
+              "options": [
+                  "welcome",
+                  "quit",
+                  "see off",
+                  "leave"
+              ],
+              "correct": 0
           }
       ]
   },

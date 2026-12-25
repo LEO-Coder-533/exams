@@ -563,6 +563,127 @@ window.EXAM_QUESTIONS = {
                   "play"
               ],
               "answer": "focus"
+          },
+          {
+              "n": 52,
+              "text": "Sara wants to be a graphic ............ when she grows up.",
+              "options": [
+                  "lawyer",
+                  "dentist",
+                  "designer",
+                  "athlete"
+              ],
+              "answer": "designer"
+          },
+          {
+              "n": 53,
+              "text": "We had a/an ............ picnic near the river.",
+              "options": [
+                  "outdoor",
+                  "closed",
+                  "inside",
+                  "modern"
+              ],
+              "answer": "outdoor"
+          },
+          {
+              "n": 54,
+              "text": "Smartphones are ............ devices that help us communicate.",
+              "options": [
+                  "natural",
+                  "technological",
+                  "historical",
+                  "healthy"
+              ],
+              "answer": "technological"
+          },
+          {
+              "n": 55,
+              "text": "My ............ this week is to improve my writing skill.",
+              "options": [
+                  "timer",
+                  "goal",
+                  "tool",
+                  "history"
+              ],
+              "answer": "goal"
+          },
+          {
+              "n": 56,
+              "text": "............ means to make something smaller in amount or size.",
+              "options": [
+                  "reduce",
+                  "develop",
+                  "plan",
+                  "control"
+              ],
+              "answer": "reduce"
+          },
+          {
+              "n": 57,
+              "text": "The loud noise outside is very annoying. The word \"annoying\" means \"............\" .",
+              "options": [
+                  "nice",
+                  "unpleasant",
+                  "relaxing",
+                  "enjoyable"
+              ],
+              "answer": "unpleasant"
+          },
+          {
+              "n": 58,
+              "text": "You should ............ wasting your money on shopping.",
+              "options": [
+                  "prepare",
+                  "read",
+                  "avoid",
+                  "guess"
+              ],
+              "answer": "avoid"
+          },
+          {
+              "n": 59,
+              "text": "The word \"stressed\" is the opposite of \"............\" .",
+              "options": [
+                  "shocked",
+                  "worried",
+                  "angry",
+                  "relaxed"
+              ],
+              "answer": "relaxed"
+          },
+          {
+              "n": 60,
+              "text": "............ can help to make screen time safer and better for everyone.",
+              "options": [
+                  "Giving parties",
+                  "Taking money",
+                  "Taking short breaks",
+                  "Useless contents"
+              ],
+              "answer": "Taking short breaks"
+          },
+          {
+              "n": 61,
+              "text": "............ can guide children to use technology wisely.",
+              "options": [
+                  "activities",
+                  "screens",
+                  "parents",
+                  "students"
+              ],
+              "answer": "parents"
+          },
+          {
+              "n": 62,
+              "text": "The students used ............ methods, using only natural fertilizers.",
+              "options": [
+                  "hard",
+                  "harmful",
+                  "chemical",
+                  "eco-friendly"
+              ],
+              "answer": "eco-friendly"
           }
       ],
       "passages": {}
@@ -1141,6 +1262,83 @@ window.EXAM_QUESTIONS = {
                   "problem"
               ],
               "answer": "view"
+          },
+          {
+              "n": 53,
+              "text": "Ali is my best ............ . We play football together every day.",
+              "options": [
+                  "tourist",
+                  "buddy",
+                  "visitor",
+                  "guide"
+              ],
+              "answer": "buddy"
+          },
+          {
+              "n": 54,
+              "text": "The ring is ............ gold, not a copy.",
+              "options": [
+                  "false",
+                  "easy",
+                  "fake",
+                  "real"
+              ],
+              "answer": "real"
+          },
+          {
+              "n": 55,
+              "text": "He watched Karim closely. The word \"closely\" here means ............ .",
+              "options": [
+                  "quickly",
+                  "slowly",
+                  "quietly",
+                  "carefully"
+              ],
+              "answer": "carefully"
+          },
+          {
+              "n": 56,
+              "text": "He was ............ because he was waiting for the interview result.",
+              "options": [
+                  "nervous",
+                  "excited",
+                  "satisfied",
+                  "comfortable"
+              ],
+              "answer": "nervous"
+          },
+          {
+              "n": 57,
+              "text": "The word \"practical\" is the opposite of ............ .",
+              "options": [
+                  "creative",
+                  "useful",
+                  "simple",
+                  "useless"
+              ],
+              "answer": "useless"
+          },
+          {
+              "n": 58,
+              "text": "The students learned to show more ............ for the environment.",
+              "options": [
+                  "art",
+                  "agriculture",
+                  "trash",
+                  "respect"
+              ],
+              "answer": "respect"
+          },
+          {
+              "n": 59,
+              "text": "The word \"greet\" has the same meaning as \"............\" .",
+              "options": [
+                  "welcome",
+                  "quit",
+                  "see off",
+                  "leave"
+              ],
+              "answer": "welcome"
           }
       ],
       "passages": {}
