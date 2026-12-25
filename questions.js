@@ -612,12 +612,12 @@ window.EXAM_QUESTIONS = {
               "n": 56,
               "text": "............ means to make something smaller in amount or size.",
               "options": [
-                  "reduce",
-                  "develop",
-                  "plan",
-                  "control"
+                  "Reduce",
+                  "Develop",
+                  "Plan",
+                  "Control"
               ],
-              "answer": "reduce"
+              "answer": "Reduce"
           },
           {
               "n": 57,
@@ -667,12 +667,12 @@ window.EXAM_QUESTIONS = {
               "n": 61,
               "text": "............ can guide children to use technology wisely.",
               "options": [
-                  "activities",
-                  "screens",
-                  "parents",
-                  "students"
+                  "Activities",
+                  "Screens",
+                  "Parents",
+                  "Students"
               ],
-              "answer": "parents"
+              "answer": "Parents"
           },
           {
               "n": 62,
@@ -1300,8 +1300,8 @@ window.EXAM_QUESTIONS = {
               "n": 56,
               "text": "He was ............ because he was waiting for the interview result.",
               "options": [
+                  "sleepy",
                   "nervous",
-                  "excited",
                   "satisfied",
                   "comfortable"
               ],

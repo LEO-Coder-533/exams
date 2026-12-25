@@ -617,10 +617,10 @@ window.EXAM_PAPERS = {
               "n": 56,
               "text": "............ means to make something smaller in amount or size.",
               "options": [
-                  "reduce",
-                  "develop",
-                  "plan",
-                  "control"
+                  "Reduce",
+                  "Develop",
+                  "Plan",
+                  "Control"
               ],
               "correct": 0
           },
@@ -672,10 +672,10 @@ window.EXAM_PAPERS = {
               "n": 61,
               "text": "............ can guide children to use technology wisely.",
               "options": [
-                  "activities",
-                  "screens",
-                  "parents",
-                  "students"
+                  "Activities",
+                  "Screens",
+                  "Parents",
+                  "Students"
               ],
               "correct": 2
           },
@@ -1311,12 +1311,12 @@ window.EXAM_PAPERS = {
               "n": 56,
               "text": "He was ............ because he was waiting for the interview result.",
               "options": [
+                  "sleepy",
                   "nervous",
-                  "excited",
                   "satisfied",
                   "comfortable"
               ],
-              "correct": 0
+              "correct": 1
           },
           {
               "n": 57,
