@@ -25,6 +25,9 @@ window.EXAM_DATA = {
 
   exams: [
 
+    /* الوحدة الرابعة إنجليزي — مراجعة شاملة: ٦٤ سؤال اختياري (مفردات ومواقف وقراءة). */
+    { id: "english-u4-comprehensive", subject: "english", title: "مراجعة شاملة — الوحدة الرابعة (64 سؤال)", type: "اختياري", count: 64, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
     /* الوحدة الخامسة إنجليزي — مراجعة شاملة: ٦٣ سؤال اختياري (مفردات ومواقف وقراءة). */
     { id: "english-u5-comprehensive", subject: "english", title: "مراجعة شاملة — الوحدة الخامسة (63 سؤال)", type: "اختياري", count: 63, url: "https://leo-coder-533.github.io/exams/exam.html" },
 

@@ -1,6 +1,747 @@
 /* بنك الأسئلة — نص كل سؤال واختياراته والإجابة الصح. */
 
 window.EXAM_QUESTIONS = {
+  "english-u4-comprehensive": {
+    "questions": [
+      {
+        "n": 1,
+        "text": "Screen time means the total time a person spends ............ .",
+        "options": [
+          "looking at screens",
+          "doing homework",
+          "sleeping at night",
+          "playing outside"
+        ],
+        "answer": "looking at screens"
+      },
+      {
+        "n": 2,
+        "text": "Students use laptops for homework, and teenagers ............ through social media.",
+        "options": [
+          "scroll",
+          "blame",
+          "protect",
+          "reduce"
+        ],
+        "answer": "scroll"
+      },
+      {
+        "n": 3,
+        "text": "Some screen time is ............ , like doing schoolwork or learning a new skill online.",
+        "options": [
+          "harmful",
+          "useful",
+          "wasteful",
+          "boring"
+        ],
+        "answer": "useful"
+      },
+      {
+        "n": 4,
+        "text": "............ say young people should not spend more than two hours a day on entertainment screen time.",
+        "options": [
+          "Experts",
+          "Tourists",
+          "Farmers",
+          "Players"
+        ],
+        "answer": "Experts"
+      },
+      {
+        "n": 5,
+        "text": "Watching videos or playing games for hours is ............ screen time.",
+        "options": [
+          "physical",
+          "useful",
+          "entertainment",
+          "school"
+        ],
+        "answer": "entertainment"
+      },
+      {
+        "n": 6,
+        "text": "It's important to ............ screen use with physical activity, face-to-face time with friends, and rest.",
+        "options": [
+          "balance",
+          "waste",
+          "spend",
+          "close"
+        ],
+        "answer": "balance"
+      },
+      {
+        "n": 7,
+        "text": "Spending too much time on screens affects your health physically and ............ .",
+        "options": [
+          "mentally",
+          "politely",
+          "slowly",
+          "quietly"
+        ],
+        "answer": "mentally"
+      },
+      {
+        "n": 8,
+        "text": "Tired eyes, headaches, and trouble sleeping are ............ of too much screen time.",
+        "options": [
+          "advantages",
+          "side effects",
+          "solutions",
+          "rewards"
+        ],
+        "answer": "side effects"
+      },
+      {
+        "n": 9,
+        "text": "Things that are related to the body are called ............ .",
+        "options": [
+          "mental",
+          "social",
+          "physical",
+          "emotional"
+        ],
+        "answer": "physical"
+      },
+      {
+        "n": 10,
+        "text": "A ............ is something that stops you from paying attention.",
+        "options": [
+          "distraction",
+          "balance",
+          "journal",
+          "review"
+        ],
+        "answer": "distraction"
+      },
+      {
+        "n": 11,
+        "text": "The word \"focused\" is the opposite of \"............\".",
+        "options": [
+          "advanced",
+          "distracted",
+          "modern",
+          "useful"
+        ],
+        "answer": "distracted"
+      },
+      {
+        "n": 12,
+        "text": "I turned off social media notifications before studying. The phrasal verb \"turn off\" means ............ .",
+        "options": [
+          "stop",
+          "improve",
+          "believe",
+          "plan"
+        ],
+        "answer": "stop"
+      },
+      {
+        "n": 13,
+        "text": "............ are alerts or messages from social media or digital apps.",
+        "options": [
+          "Plans",
+          "Journals",
+          "Reports",
+          "Notifications"
+        ],
+        "answer": "Notifications"
+      },
+      {
+        "n": 14,
+        "text": "He didn't ............ how often he picked up his phone until he saw the report.",
+        "options": [
+          "realize",
+          "blame",
+          "protect",
+          "reduce"
+        ],
+        "answer": "realize"
+      },
+      {
+        "n": 15,
+        "text": "When the writer saw his screen time report, he was ............ because he used his phone six hours a day.",
+        "options": [
+          "relaxed",
+          "shocked",
+          "proud",
+          "bored"
+        ],
+        "answer": "shocked"
+      },
+      {
+        "n": 16,
+        "text": "The opposite of the word \"stressed\" is ............ .",
+        "options": [
+          "angry",
+          "tired",
+          "relaxed",
+          "nervous"
+        ],
+        "answer": "relaxed"
+      },
+      {
+        "n": 17,
+        "text": "The writer wants to feel more ............ of his time.",
+        "options": [
+          "in control",
+          "in danger",
+          "in public",
+          "in person"
+        ],
+        "answer": "in control"
+      },
+      {
+        "n": 18,
+        "text": "A ............ is a person who guides or is in charge of a group.",
+        "options": [
+          "visitor",
+          "leader",
+          "gardener",
+          "tourist"
+        ],
+        "answer": "leader"
+      },
+      {
+        "n": 19,
+        "text": "When some plants didn't grow well, Zeina didn't ............ anyone. Instead, she worked with the team.",
+        "options": [
+          "thank",
+          "blame",
+          "invite",
+          "teach"
+        ],
+        "answer": "blame"
+      },
+      {
+        "n": 20,
+        "text": "\"............\" means caring for the Earth and future generations.",
+        "options": [
+          "Global responsibility",
+          "Entertainment",
+          "Screen time",
+          "Physical activity"
+        ],
+        "answer": "Global responsibility"
+      },
+      {
+        "n": 21,
+        "text": "The students used ............ methods: no harmful chemicals, only natural fertilizers.",
+        "options": [
+          "eco-friendly",
+          "expensive",
+          "careless",
+          "modern"
+        ],
+        "answer": "eco-friendly"
+      },
+      {
+        "n": 22,
+        "text": "The students used only natural ............ to help the plants grow.",
+        "options": [
+          "chemicals",
+          "fertilizers",
+          "machines",
+          "medicines"
+        ],
+        "answer": "fertilizers"
+      },
+      {
+        "n": 23,
+        "text": "Scientists work hard to ............ new medicines that can cure dangerous diseases.",
+        "options": [
+          "damage",
+          "develop",
+          "refuse",
+          "forget"
+        ],
+        "answer": "develop"
+      },
+      {
+        "n": 24,
+        "text": "We must not ............ valuable resources like water, food, or electricity.",
+        "options": [
+          "waste",
+          "save",
+          "protect",
+          "respect"
+        ],
+        "answer": "waste"
+      },
+      {
+        "n": 25,
+        "text": "The new plan will ............ the amount of time I spend on screens.",
+        "options": [
+          "increase",
+          "reduce",
+          "forget",
+          "repeat"
+        ],
+        "answer": "reduce"
+      },
+      {
+        "n": 26,
+        "text": "If young people know their history, they can help ............ it.",
+        "options": [
+          "waste",
+          "protect",
+          "sell",
+          "lose"
+        ],
+        "answer": "protect"
+      },
+      {
+        "n": 27,
+        "text": "Learning about our past can help us feel more ............ to our country.",
+        "options": [
+          "connected",
+          "bored",
+          "angry",
+          "late"
+        ],
+        "answer": "connected"
+      },
+      {
+        "n": 28,
+        "text": "My new ............ is to use my phone less and read more books.",
+        "options": [
+          "goal",
+          "mistake",
+          "problem",
+          "noise"
+        ],
+        "answer": "goal"
+      },
+      {
+        "n": 29,
+        "text": "We live in a ............ world where technology develops quickly and changes our daily lives.",
+        "options": [
+          "lazy",
+          "modern",
+          "weak",
+          "old"
+        ],
+        "answer": "modern"
+      },
+      {
+        "n": 30,
+        "text": "The opposite of the word \"interesting\" is ............ .",
+        "options": [
+          "enjoyable",
+          "exciting",
+          "boring",
+          "wonderful"
+        ],
+        "answer": "boring"
+      },
+      {
+        "n": 31,
+        "text": "Adham: Would you like to visit the museum tomorrow? Maher: ............ .",
+        "options": [
+          "No, I didn't.",
+          "Yes, it's a good idea.",
+          "It opens at 8:00.",
+          "By metro."
+        ],
+        "answer": "Yes, it's a good idea."
+      },
+      {
+        "n": 32,
+        "text": "Maher: ............ ? Adham: It opens at 8:00.",
+        "options": [
+          "How far is the museum",
+          "What time does the museum open",
+          "Where is the museum",
+          "How did you go there"
+        ],
+        "answer": "What time does the museum open"
+      },
+      {
+        "n": 33,
+        "text": "Adham: How long does it take to get to the station? Maher: ............ .",
+        "options": [
+          "About ten minutes.",
+          "At eight o'clock.",
+          "By bus.",
+          "Yes, it is."
+        ],
+        "answer": "About ten minutes."
+      },
+      {
+        "n": 34,
+        "text": "Salesman: Hello, can I help you? Omar: ............ .",
+        "options": [
+          "Yes, I bought it yesterday.",
+          "It is 150 pounds.",
+          "I'd like to buy a blue T-shirt.",
+          "No, I don't like blue."
+        ],
+        "answer": "I'd like to buy a blue T-shirt."
+      },
+      {
+        "n": 35,
+        "text": "Omar: ............ ? Salesman: It's 150 pounds, anything else?",
+        "options": [
+          "How much is it",
+          "Where can I try it on",
+          "What colour is it",
+          "How many T-shirts have you got"
+        ],
+        "answer": "How much is it"
+      },
+      {
+        "n": 36,
+        "text": "Maya: ............ ? Aseel: There are five people in my family.",
+        "options": [
+          "How old are you",
+          "Where do you live",
+          "How many people are there in your family",
+          "What is your favourite subject"
+        ],
+        "answer": "How many people are there in your family"
+      },
+      {
+        "n": 37,
+        "text": "Hala: I just finished reading the story \"The Brave Fox\". Azza: Really? ............ ? Hala: It's about a clever fox who solves problems in smart ways.",
+        "options": [
+          "Who wrote it",
+          "What is it about",
+          "How much is it",
+          "When did you read it"
+        ],
+        "answer": "What is it about"
+      },
+      {
+        "n": 38,
+        "text": "Son: So, how can I make my screen time more useful? Mother: ............ .",
+        "options": [
+          "Screens are always a waste of time.",
+          "You could set specific times for studying and breaks.",
+          "I don't like your phone.",
+          "You mustn't use a phone at all."
+        ],
+        "answer": "You could set specific times for studying and breaks."
+      },
+      {
+        "n": 39,
+        "text": "What is screen time?",
+        "options": [
+          "The time a person spends sleeping.",
+          "The total time a person spends looking at screens.",
+          "The time a person spends at school.",
+          "The time a person spends playing sports."
+        ],
+        "answer": "The total time a person spends looking at screens.",
+        "passage": "A"
+      },
+      {
+        "n": 40,
+        "text": "According to the text, which of these is an example of useful screen time?",
+        "options": [
+          "Watching videos for hours.",
+          "Playing games all day.",
+          "Doing schoolwork or learning a new skill online.",
+          "Scrolling through social media all evening."
+        ],
+        "answer": "Doing schoolwork or learning a new skill online.",
+        "passage": "A"
+      },
+      {
+        "n": 41,
+        "text": "How much entertainment screen time do experts say young people should not exceed a day?",
+        "options": [
+          "Two hours",
+          "Four hours",
+          "Six hours",
+          "One hour"
+        ],
+        "answer": "Two hours",
+        "passage": "A"
+      },
+      {
+        "n": 42,
+        "text": "Too much screen time causes ............ .",
+        "options": [
+          "strong eyes and good sleep",
+          "tired eyes, headaches, and trouble sleeping",
+          "more physical activity",
+          "better concentration"
+        ],
+        "answer": "tired eyes, headaches, and trouble sleeping",
+        "passage": "A"
+      },
+      {
+        "n": 43,
+        "text": "To avoid the side effects of screens, you should ............ .",
+        "options": [
+          "use your phone during meals",
+          "study until bedtime",
+          "take short breaks during meals and before bedtime",
+          "stop doing your homework"
+        ],
+        "answer": "take short breaks during meals and before bedtime",
+        "passage": "A"
+      },
+      {
+        "n": 44,
+        "text": "The text advises you to balance screen use with ............ .",
+        "options": [
+          "more games and videos",
+          "physical activity, face-to-face time with friends, and rest",
+          "more homework",
+          "longer screen hours"
+        ],
+        "answer": "physical activity, face-to-face time with friends, and rest",
+        "passage": "A"
+      },
+      {
+        "n": 45,
+        "text": "The text says spending too much time on screens can make it harder to ............ .",
+        "options": [
+          "eat",
+          "sleep well only",
+          "focus",
+          "walk"
+        ],
+        "answer": "focus",
+        "passage": "A"
+      },
+      {
+        "n": 46,
+        "text": "What made the writer decide to make a change?",
+        "options": [
+          "Reading a book about phones.",
+          "Checking his screen time report and seeing he used his phone for almost six hours a day.",
+          "His teacher's advice.",
+          "Watching a film about screen time."
+        ],
+        "answer": "Checking his screen time report and seeing he used his phone for almost six hours a day.",
+        "passage": "B"
+      },
+      {
+        "n": 47,
+        "text": "How long will the writer use his phone after school this week?",
+        "options": [
+          "One hour",
+          "Two hours",
+          "Six hours",
+          "Half an hour"
+        ],
+        "answer": "One hour",
+        "passage": "B"
+      },
+      {
+        "n": 48,
+        "text": "What will the writer do before bedtime?",
+        "options": [
+          "Play games on his phone.",
+          "Read a book or write in his journal.",
+          "Watch videos.",
+          "Call his friends."
+        ],
+        "answer": "Read a book or write in his journal.",
+        "passage": "B"
+      },
+      {
+        "n": 49,
+        "text": "What does the writer hope his new plan will help him do?",
+        "options": [
+          "Earn more money.",
+          "Sleep better and feel less stressed.",
+          "Buy a new phone.",
+          "Study less."
+        ],
+        "answer": "Sleep better and feel less stressed.",
+        "passage": "B"
+      },
+      {
+        "n": 50,
+        "text": "The writer says his plan won't be easy, but he wants to ............ .",
+        "options": [
+          "use his phone more",
+          "feel more in control of his time",
+          "stop seeing his friends",
+          "stop reading books"
+        ],
+        "answer": "feel more in control of his time",
+        "passage": "B"
+      },
+      {
+        "n": 51,
+        "text": "Why will the writer turn off social media notifications?",
+        "options": [
+          "To save money.",
+          "Because they might distract him.",
+          "Because his phone is old.",
+          "To sleep more in the morning."
+        ],
+        "answer": "Because they might distract him.",
+        "passage": "B"
+      },
+      {
+        "n": 52,
+        "text": "After three months of hard work, the garden ............ .",
+        "options": [
+          "was closed",
+          "looked amazing",
+          "was full of trash",
+          "was sold"
+        ],
+        "answer": "looked amazing",
+        "passage": "C"
+      },
+      {
+        "n": 53,
+        "text": "What did the cafeteria begin to do?",
+        "options": [
+          "Sell the garden flowers.",
+          "Use some of the garden vegetables.",
+          "Close the garden.",
+          "Plant new trees."
+        ],
+        "answer": "Use some of the garden vegetables.",
+        "passage": "C"
+      },
+      {
+        "n": 54,
+        "text": "According to the text, being a leader meant ............ .",
+        "options": [
+          "always having the answers",
+          "giving orders to the team",
+          "being responsible for both the successes and the mistakes",
+          "working alone"
+        ],
+        "answer": "being responsible for both the successes and the mistakes",
+        "passage": "C"
+      },
+      {
+        "n": 55,
+        "text": "What did Zeina do when some plants didn't grow well?",
+        "options": [
+          "She blamed the team.",
+          "She stopped the project.",
+          "She left the garden.",
+          "She worked with the team to find solutions."
+        ],
+        "answer": "She worked with the team to find solutions.",
+        "passage": "C"
+      },
+      {
+        "n": 56,
+        "text": "The students used only ............ in the garden.",
+        "options": [
+          "harmful chemicals",
+          "natural fertilizers",
+          "new machines",
+          "plastic bags"
+        ],
+        "answer": "natural fertilizers",
+        "passage": "C"
+      },
+      {
+        "n": 57,
+        "text": "How did the garden affect students from other classes?",
+        "options": [
+          "They started visiting the garden and some asked how they could help.",
+          "They stopped eating lunch.",
+          "They asked the school to close it.",
+          "They didn't notice it."
+        ],
+        "answer": "They started visiting the garden and some asked how they could help.",
+        "passage": "C"
+      },
+      {
+        "n": 58,
+        "text": "At the end, the students were no longer just classmates; they were ............ .",
+        "options": [
+          "a team with a shared purpose",
+          "only friends",
+          "a class of visitors",
+          "just gardeners"
+        ],
+        "answer": "a team with a shared purpose",
+        "passage": "C"
+      },
+      {
+        "n": 59,
+        "text": "Online shopping allows customers to ............ .",
+        "options": [
+          "sell goods to shops only",
+          "buy goods or services directly from a seller over the internet",
+          "pay only in shops",
+          "visit the seller's house"
+        ],
+        "answer": "buy goods or services directly from a seller over the internet",
+        "passage": "D"
+      },
+      {
+        "n": 60,
+        "text": "A shopping search engine displays ............ .",
+        "options": [
+          "only the cheapest product",
+          "the same product's availability and pricing at different e-sellers",
+          "the seller's address",
+          "the customer's reviews"
+        ],
+        "answer": "the same product's availability and pricing at different e-sellers",
+        "passage": "D"
+      },
+      {
+        "n": 61,
+        "text": "Which of these is NOT mentioned in the passage as a device used for online shopping?",
+        "options": [
+          "Desktop computers",
+          "Smart phones",
+          "Smart watches",
+          "Tablet computers"
+        ],
+        "answer": "Smart watches",
+        "passage": "D"
+      },
+      {
+        "n": 62,
+        "text": "To pay online, customers need ............ .",
+        "options": [
+          "only cash",
+          "a credit card, a debit card, or a service such as PayPal",
+          "a shopping search engine",
+          "a web browser only"
+        ],
+        "answer": "a credit card, a debit card, or a service such as PayPal",
+        "passage": "D"
+      },
+      {
+        "n": 63,
+        "text": "What does the writer advise customers to do?",
+        "options": [
+          "Shop from any website.",
+          "Buy the first product they see.",
+          "Buy from trusted sources and read the user reviews.",
+          "Never shop online."
+        ],
+        "answer": "Buy from trusted sources and read the user reviews.",
+        "passage": "D"
+      },
+      {
+        "n": 64,
+        "text": "The best title for the passage is ............ .",
+        "options": [
+          "Ways of payment",
+          "Online shopping",
+          "Buying and selling in shops",
+          "Computer applications"
+        ],
+        "answer": "Online shopping",
+        "passage": "D"
+      }
+    ],
+    "passages": {
+      "A": "Screen time means the total time a person spends looking at screens. These screens can include phones, computers, tablets, or TVs. Today, almost everyone uses screens for many activities. Students use laptops for homework, teenagers scroll through social media, and families watch movies on the weekend.\n\nBut not all screen time is the same. Some of it is useful, like doing schoolwork or learning a new skill online. Other screen time, such as watching videos or playing games for hours, may not be helpful. Experts say young people should not spend more than two hours a day on entertainment screen time. It's important to balance screen use with physical activity, face-to-face time with friends, and rest. Spending too much time on screens can also affect your health physically and mentally. It causes tired eyes, headaches, and trouble sleeping.\n\nMoreover, it can also make it harder to focus and may make you stressed. So, to avoid these side effects, you should take short breaks during meals, before bedtime, and while doing your homework. You should also do other activities away from screens.",
+      "B": "Last weekend, I checked my screen time report. I was shocked - I used my phone for almost six hours each day! I didn't realize how often I picked it up. I want to make a change.\n\nThis week, I made a new plan. I will only use my phone for one hour after school. I will turn off social media notifications and keep my phone away when I study. Before bedtime, I will read a book or write in my journal. I also plan to spend more time outside and meet my friends in person.\n\nI hope this plan helps me sleep better, feel less stressed, and have more time for fun activities. I know it won't be easy, but I want to feel more in control of my time. Little by little, I believe I can improve.",
+      "C": "After three months of hard work, the garden finally looked amazing. Students started eating lunch outside, surrounded by fresh tomatoes, lettuce, and colorful flowers. The cafeteria began using some of the garden vegetables, which made everyone feel proud.\n\nZeina learned something new about being a leader. It didn't mean she always had the answers. It meant being responsible for both the successes and the mistakes. When some plants didn't grow well, Zeina didn't blame anyone. Instead, she worked with the team to find solutions.\n\nThe students also learned about global responsibility. They used eco-friendly methods: no harmful chemicals, only natural fertilizers. This also helped the soil and reduced trash.\n\nStudents from other classes started visiting the garden. Some asked how they could help. Others just wanted to enjoy the beautiful garden.\n\nThe garden had changed the school - and it had changed the students. They were no longer just classmates. They were a team with a shared purpose.",
+      "D": "Online shopping is a form of electronic commerce which allows customers to directly buy goods or services from a seller over the internet using a web browser or a mobile app. Customers find a product of interest by visiting the website of the sellers directly or by searching among many of them using a shopping search engine, which displays the same product's availability and pricing at different e-sellers.\n\nCustomers can shop online using a range of different computers and devices, including desktop computers, laptops, tablet computers and smart phones. Online stores usually enable shoppers to use \"search\" features to find specific models, brands or items. Online customers must have access to the Internet and a valid method of payment in order to pay, such as a credit card, debit card or service such as PayPal. Online shopping can be done anytime, but you need to be careful where you shop from! Buy from trusted sources and make sure you read the user reviews of both the seller and the product."
+    }
+  },
+
   "english-u5-comprehensive": {
     "questions": [
       {
