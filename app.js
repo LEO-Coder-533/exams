@@ -905,9 +905,24 @@
   /* بيلف كل جزء لاتيني (معادلة أو كود) في bdi عشان يترسم شمال-يمين جوه سطر عربي. */
   var ARABIC_RUN = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/;
 
+/* علامات الترقيم (’ ' " , . ; : ? !) مش بتفصل كلمة عن اللي جنبها:
+     بنحط Word Joiner (U+2060) عشان المتصفح ميعملش كسر سطر عندها. */
+  function noBreak(text) {
+    return String(text == null ? "" : text)
+      .replace(/([^\s])([\u2019'",.;:!?)\]])(?=\s|$)/g, "$1\u2060$2")
+      .replace(/([\u2019'",.;:!?(\[])(?=[^\s])/g, "$1\u2060");
+  }
+
   function bidiText(text) {
     var frag = document.createDocumentFragment();
-    var rest = String(text == null ? "" : text);
+    var rest = noBreak(text);
+    if (!/[\u0600-\u06FF]/.test(rest)) {
+      var only = document.createElement("bdi");
+      only.setAttribute("dir", "ltr");
+      only.textContent = rest;
+      frag.appendChild(only);
+      return frag;
+    }
     while (rest.length) {
       var match = ARABIC_RUN.exec(rest);
       if (!match) {

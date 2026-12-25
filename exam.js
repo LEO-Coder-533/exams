@@ -60,8 +60,19 @@
     ومعزول عن النص العربي. */
  var LATIN_RUN = /[A-Za-z0-9\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u02b0-\u02ff\u1d00-\u1dbf\u0370-\u03ff\u2032-\u2033\u2200-\u22ff+\-=\u2212\u00d7\u00f7\u221a\u2260\u2264\u2265\u2208\u222a\u2192\u2190\u2191\u2193()\[\]\/.,:;%\u00b0 {}]*[A-Za-z0-9A-Za-z0-9\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u02b0-\u02ff\u1d00-\u1dbf\u0370-\u03ff\u2032-\u2033\u2200-\u22ff\u2192\u2190\u2191\u2193][A-Za-z0-9\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u02b0-\u02ff\u1d00-\u1dbf\u0370-\u03ff\u2032-\u2033\u2200-\u22ff+\-=\u2212\u00d7\u00f7\u221a\u2260\u2264\u2265\u2208\u222a\u2192\u2190\u2191\u2193()\[\]\/.,:;%\u00b0 {}]*/g;
 
- function richText(node, value) {
- var text = value == null ? "" : String(value);
+ /* علامات الترقيم (’ ' " , . ; : ? !) مش بتفصل كلمة عن اللي جنبها:
+   بنحط Word Joiner (U+2060) عشان المتصفح ميعملش كسر سطر عندها. */
+function noBreak(text) {
+  return String(text == null ? "" : text)
+    .replace(/([^\s])([\u2019'",.;:!?)\]])(?=\s|$)/g, "$1\u2060$2")
+    .replace(/([\u2019'",.;:!?(\[])(?=[^\s])/g, "$1\u2060");
+}
+
+function richText(node, value) {
+ var text = noBreak(value);
+ /* نص إنجليزي بالكامل: من غير أي تقسيم، الحاوية نفسها dir=ltr فعلامات
+    الترقيم تفضل في مكانها ومبتنزلش سطر لوحدها. */
+ if (!/[\u0600-\u06FF]/.test(text)) { node.textContent = text; return node; }
  var last = 0;
  var m;
  LATIN_RUN.lastIndex = 0;
@@ -330,7 +341,7 @@
  var text = richText(el("p", "q-text"), q.text);
  text.id = "q-text";
  text.setAttribute("tabindex", "-1");
- text.setAttribute("dir", "auto");
+ text.setAttribute("dir", "ltr");
  card.appendChild(text);
 
  var group = el("div", "opts");
@@ -358,7 +369,7 @@
  label.appendChild(input);
  label.appendChild(el("span", "mark", MARKS[i] || String(i + 1)));
  var txt = richText(el("span", "opt-txt"), option);
- txt.setAttribute("dir", "auto");
+ txt.setAttribute("dir", "ltr");
  label.appendChild(txt);
  group.appendChild(label);
  });

@@ -29,7 +29,7 @@ window.EXAM_DATA = {
     { id: "english-u4-comprehensive", subject: "english", title: "مراجعة شاملة — الوحدة الرابعة (70 سؤال)", type: "اختياري", count: 70, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     /* الوحدة الخامسة إنجليزي — مراجعة شاملة: ٦٣ سؤال اختياري (مفردات ومواقف وقراءة). */
-    { id: "english-u5-comprehensive", subject: "english", title: "مراجعة شاملة — الوحدة الخامسة (80 سؤال)", type: "اختياري", count: 80, url: "https://leo-coder-533.github.io/exams/exam.html" },
+    { id: "english-u5-comprehensive", subject: "english", title: "مراجعة شاملة — الوحدة الخامسة (73 سؤال)", type: "اختياري", count: 73, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     /* الوحدة الثانية رياضة — الدالة التربيعية والكسور الجبرية: 26 اختيار من متعدد. */
     { id: "math-u3-geometry", subject: "math", title: "الوحدة الثالثة: الهندسة", type: "اختياري", count: 26, url: "https://leo-coder-533.github.io/exams/exam.html" },
