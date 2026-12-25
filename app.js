@@ -121,7 +121,9 @@
         type: type,
         count: Math.round(count),
         countWord: String(exam.countWord || "سؤال").trim(),
-        url: url
+        url: url,
+        /* امتحان فيه أسئلة مقالية بيتصحح بعدين؛ اللي كله اختياري نتيجته فورية. */
+        written: exam.written === true || exam.written === "true"
       });
     });
 
@@ -503,8 +505,13 @@
     sheetBody.appendChild(head);
 
     var note = el("div", "sheet-note");
-    note.appendChild(el("p", "sheet-line", GRADING_TEXT));
-    note.appendChild(el("p", "sheet-hint", "نتيجتك هتظهر هنا في صندوقك بعد التصحيح."));
+    if (exam.written) {
+      note.appendChild(el("p", "sheet-line", GRADING_TEXT));
+      note.appendChild(el("p", "sheet-hint", "نتيجتك هتظهر هنا في صندوقك بعد التصحيح."));
+    } else {
+      /* كله اختياري: مفيش أي كلام عن موعد تصحيح، الدرجة بتظهر على طول. */
+      note.appendChild(el("p", "sheet-line", "درجتك هتظهر على طول بعد ما تسلّم."));
+    }
     sheetBody.appendChild(note);
 
     var start = el("button", "sheet-start", "ابدأ الامتحان");
@@ -821,6 +828,9 @@
         status.textContent = attempt.score != null
           ? "درجتك " + ar(attempt.score) + " من " + ar(attempt.total || attempt.count)
           : "تصحيحك جاهز";
+      } else if (!(examsById[attempt.examId] && examsById[attempt.examId].written)) {
+        /* امتحان اختياري ولسه من غير درجة: يعني ماسلّمش، مش «قيد التصحيح». */
+        status.textContent = "لسه مسلّمتش";
       } else if (isOverdue(attempt)) {
         status.textContent = "التصحيح لسه مخلصش";
       } else {
