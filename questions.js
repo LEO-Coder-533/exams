@@ -5,14 +5,14 @@ window.EXAM_QUESTIONS = {
     "questions": [
       {
         "n": 1,
-        "text": "Screen time means the total time a person spends ............ .",
+        "text": "Good habits make our minds and bodies ............ .",
         "options": [
-          "looking at screens",
-          "doing homework",
-          "sleeping at night",
-          "playing outside"
+          "healthy",
+          "weak",
+          "tired",
+          "angry"
         ],
-        "answer": "looking at screens"
+        "answer": "healthy"
       },
       {
         "n": 2,
@@ -335,411 +335,336 @@ window.EXAM_QUESTIONS = {
       },
       {
         "n": 31,
-        "text": "Adham: Would you like to visit the museum tomorrow? Maher: ............ .",
+        "text": "Egypt is working on smart ............ like the Monorail.",
         "options": [
-          "No, I didn't.",
-          "Yes, it's a good idea.",
-          "It opens at 8:00.",
-          "By metro."
+          "projects",
+          "screens",
+          "gardens",
+          "museums"
         ],
-        "answer": "Yes, it's a good idea."
+        "answer": "projects"
       },
       {
         "n": 32,
-        "text": "Maher: ............ ? Adham: It opens at 8:00.",
+        "text": "Too much ............ time makes you lose energy and focus.",
         "options": [
-          "How far is the museum",
-          "What time does the museum open",
-          "Where is the museum",
-          "How did you go there"
+          "study",
+          "screen",
+          "break",
+          "free"
         ],
-        "answer": "What time does the museum open"
+        "answer": "screen"
       },
       {
         "n": 33,
-        "text": "Adham: How long does it take to get to the station? Maher: ............ .",
+        "text": "Young people are the ............ of Egypt.",
         "options": [
-          "About ten minutes.",
-          "At eight o'clock.",
-          "By bus.",
-          "Yes, it is."
+          "past",
+          "problem",
+          "future",
+          "noise"
         ],
-        "answer": "About ten minutes."
+        "answer": "future"
       },
       {
         "n": 34,
-        "text": "Salesman: Hello, can I help you? Omar: ............ .",
+        "text": "This habit can prepare us to be better ............ of Egypt.",
         "options": [
-          "Yes, I bought it yesterday.",
-          "It is 150 pounds.",
-          "I'd like to buy a blue T-shirt.",
-          "No, I don't like blue."
+          "visitors",
+          "citizens",
+          "tourists",
+          "farmers"
         ],
-        "answer": "I'd like to buy a blue T-shirt."
+        "answer": "citizens"
       },
       {
         "n": 35,
-        "text": "Omar: ............ ? Salesman: It's 150 pounds, anything else?",
+        "text": "Many young people spend a lot of time online but they rarely use it to learn about Egypt's ............ .",
         "options": [
-          "How much is it",
-          "Where can I try it on",
-          "What colour is it",
-          "How many T-shirts have you got"
+          "culture",
+          "weather",
+          "traffic",
+          "sports"
         ],
-        "answer": "How much is it"
+        "answer": "culture"
       },
       {
         "n": 36,
-        "text": "Maya: ............ ? Aseel: There are five people in my family.",
+        "text": "Amazing projects are built with cutting-edge technology. This means with ............ technology.",
         "options": [
-          "How old are you",
-          "Where do you live",
-          "How many people are there in your family",
-          "What is your favourite subject"
+          "old",
+          "ancient",
+          "bad",
+          "advanced"
         ],
-        "answer": "How many people are there in your family"
+        "answer": "advanced"
       },
       {
         "n": 37,
-        "text": "Hala: I just finished reading the story \"The Brave Fox\". Azza: Really? ............ ? Hala: It's about a clever fox who solves problems in smart ways.",
+        "text": "Zeina was always ............ and liked to notice everything around her.",
         "options": [
-          "Who wrote it",
-          "What is it about",
-          "How much is it",
-          "When did you read it"
+          "busy",
+          "curious",
+          "sad",
+          "lazy"
         ],
-        "answer": "What is it about"
+        "answer": "curious"
       },
       {
         "n": 38,
-        "text": "Son: So, how can I make my screen time more useful? Mother: ............ .",
+        "text": "Zeina wanted to create a ............ to make the playground beautiful.",
         "options": [
-          "Screens are always a waste of time.",
-          "You could set specific times for studying and breaks.",
-          "I don't like your phone.",
-          "You mustn't use a phone at all."
+          "club",
+          "library",
+          "theater",
+          "garden"
         ],
-        "answer": "You could set specific times for studying and breaks."
+        "answer": "garden"
       },
       {
         "n": 39,
-        "text": "What is screen time?",
+        "text": "At the old playground, the ground was all ............ .",
         "options": [
-          "The time a person spends sleeping.",
-          "The total time a person spends looking at screens.",
-          "The time a person spends at school.",
-          "The time a person spends playing sports."
+          "grass",
+          "sand",
+          "dust",
+          "concrete"
         ],
-        "answer": "The total time a person spends looking at screens.",
-        "passage": "A"
+        "answer": "concrete"
       },
       {
         "n": 40,
-        "text": "According to the text, which of these is an example of useful screen time?",
+        "text": "There was an ............ silence when nobody knew what to say.",
         "options": [
-          "Watching videos for hours.",
-          "Playing games all day.",
-          "Doing schoolwork or learning a new skill online.",
-          "Scrolling through social media all evening."
+          "comfortable and relaxing",
+          "noisy and cheerful",
+          "uncomfortable and strange",
+          "funny and exciting"
         ],
-        "answer": "Doing schoolwork or learning a new skill online.",
-        "passage": "A"
+        "answer": "uncomfortable and strange"
       },
       {
         "n": 41,
-        "text": "How much entertainment screen time do experts say young people should not exceed a day?",
+        "text": "Modern ............ improves our daily lives greatly.",
         "options": [
-          "Two hours",
-          "Four hours",
-          "Six hours",
-          "One hour"
+          "emotion",
+          "invitations",
+          "reactions",
+          "technology"
         ],
-        "answer": "Two hours",
-        "passage": "A"
+        "answer": "technology"
       },
       {
         "n": 42,
-        "text": "Too much screen time causes ............ .",
+        "text": "Do you think it is good to ............ a lot of time on screens?",
         "options": [
-          "strong eyes and good sleep",
-          "tired eyes, headaches, and trouble sleeping",
-          "more physical activity",
-          "better concentration"
+          "do",
+          "go",
+          "make",
+          "spend"
         ],
-        "answer": "tired eyes, headaches, and trouble sleeping",
-        "passage": "A"
+        "answer": "spend"
       },
       {
         "n": 43,
-        "text": "To avoid the side effects of screens, you should ............ .",
+        "text": "He is very ............ . He can't lift the heavy weight.",
         "options": [
-          "use your phone during meals",
-          "study until bedtime",
-          "take short breaks during meals and before bedtime",
-          "stop doing your homework"
+          "smart",
+          "lazy",
+          "slow",
+          "weak"
         ],
-        "answer": "take short breaks during meals and before bedtime",
-        "passage": "A"
+        "answer": "weak"
       },
       {
         "n": 44,
-        "text": "The text advises you to balance screen use with ............ .",
+        "text": "A truly ............ student always thinks carefully before answering and uses knowledge to solve problems.",
         "options": [
-          "more games and videos",
-          "physical activity, face-to-face time with friends, and rest",
-          "more homework",
-          "longer screen hours"
+          "noisy",
+          "tired",
+          "careless",
+          "clever"
         ],
-        "answer": "physical activity, face-to-face time with friends, and rest",
-        "passage": "A"
+        "answer": "clever"
       },
       {
         "n": 45,
-        "text": "The text says spending too much time on screens can make it harder to ............ .",
+        "text": "You should ............ a break to rest your body.",
         "options": [
-          "eat",
-          "sleep well only",
-          "focus",
-          "walk"
+          "do",
+          "balance",
+          "feed",
+          "take"
         ],
-        "answer": "focus",
-        "passage": "A"
+        "answer": "take"
       },
       {
         "n": 46,
-        "text": "What made the writer decide to make a change?",
+        "text": "The synonym of \"useful\" is ............ .",
         "options": [
-          "Reading a book about phones.",
-          "Checking his screen time report and seeing he used his phone for almost six hours a day.",
-          "His teacher's advice.",
-          "Watching a film about screen time."
+          "helpful",
+          "boring",
+          "wasteful",
+          "harmful"
         ],
-        "answer": "Checking his screen time report and seeing he used his phone for almost six hours a day.",
-        "passage": "B"
+        "answer": "helpful"
       },
       {
         "n": 47,
-        "text": "How long will the writer use his phone after school this week?",
+        "text": "Eco-friendly methods use no ............ chemicals.",
         "options": [
-          "One hour",
-          "Two hours",
-          "Six hours",
-          "Half an hour"
+          "natural",
+          "useful",
+          "harmful",
+          "cheap"
         ],
-        "answer": "One hour",
-        "passage": "B"
+        "answer": "harmful"
       },
       {
         "n": 48,
-        "text": "What will the writer do before bedtime?",
+        "text": "The students used eco-friendly methods: no harmful ............ , only natural fertilizers.",
         "options": [
-          "Play games on his phone.",
-          "Read a book or write in his journal.",
-          "Watch videos.",
-          "Call his friends."
+          "chemicals",
+          "vegetables",
+          "machines",
+          "tools"
         ],
-        "answer": "Read a book or write in his journal.",
-        "passage": "B"
+        "answer": "chemicals"
       },
       {
         "n": 49,
-        "text": "What does the writer hope his new plan will help him do?",
+        "text": "Eco-friendly methods also helped the ............ and reduced trash.",
         "options": [
-          "Earn more money.",
-          "Sleep better and feel less stressed.",
-          "Buy a new phone.",
-          "Study less."
+          "air",
+          "soil",
+          "water",
+          "noise"
         ],
-        "answer": "Sleep better and feel less stressed.",
-        "passage": "B"
+        "answer": "soil"
       },
       {
         "n": 50,
-        "text": "The writer says his plan won't be easy, but he wants to ............ .",
+        "text": "The students' eco-friendly methods reduced ............ in the school.",
         "options": [
-          "use his phone more",
-          "feel more in control of his time",
-          "stop seeing his friends",
-          "stop reading books"
+          "homework",
+          "trash",
+          "flowers",
+          "vegetables"
         ],
-        "answer": "feel more in control of his time",
-        "passage": "B"
+        "answer": "trash"
       },
       {
         "n": 51,
-        "text": "Why will the writer turn off social media notifications?",
+        "text": "When some plants didn't grow well, Zeina worked with the ............ to find solutions.",
         "options": [
-          "To save money.",
-          "Because they might distract him.",
-          "Because his phone is old.",
-          "To sleep more in the morning."
+          "visitors",
+          "tourists",
+          "team",
+          "farmers"
         ],
-        "answer": "Because they might distract him.",
-        "passage": "B"
+        "answer": "team"
       },
       {
         "n": 52,
-        "text": "After three months of hard work, the garden ............ .",
+        "text": "At the end, the students were a team with a shared ............ .",
         "options": [
-          "was closed",
-          "looked amazing",
-          "was full of trash",
-          "was sold"
+          "purpose",
+          "problem",
+          "holiday",
+          "mistake"
         ],
-        "answer": "looked amazing",
-        "passage": "C"
+        "answer": "purpose"
       },
       {
         "n": 53,
-        "text": "What did the cafeteria begin to do?",
+        "text": "A leader is ............ for both the successes and the mistakes.",
         "options": [
-          "Sell the garden flowers.",
-          "Use some of the garden vegetables.",
-          "Close the garden.",
-          "Plant new trees."
+          "famous",
+          "late",
+          "responsible",
+          "afraid"
         ],
-        "answer": "Use some of the garden vegetables.",
-        "passage": "C"
+        "answer": "responsible"
       },
       {
         "n": 54,
-        "text": "According to the text, being a leader meant ............ .",
+        "text": "Because of the garden project, the students showed more respect for the ............ .",
         "options": [
-          "always having the answers",
-          "giving orders to the team",
-          "being responsible for both the successes and the mistakes",
-          "working alone"
+          "environment",
+          "traffic",
+          "weather",
+          "money"
         ],
-        "answer": "being responsible for both the successes and the mistakes",
-        "passage": "C"
+        "answer": "environment"
       },
       {
         "n": 55,
-        "text": "What did Zeina do when some plants didn't grow well?",
+        "text": "Buying a new book every week became an ............ habit for the writer.",
         "options": [
-          "She blamed the team.",
-          "She stopped the project.",
-          "She left the garden.",
-          "She worked with the team to find solutions."
+          "cheap",
+          "easy",
+          "expensive",
+          "quiet"
         ],
-        "answer": "She worked with the team to find solutions.",
-        "passage": "C"
+        "answer": "expensive"
       },
       {
         "n": 56,
-        "text": "The students used only ............ in the garden.",
+        "text": "Reading before bed is a good ............ .",
         "options": [
-          "harmful chemicals",
-          "natural fertilizers",
-          "new machines",
-          "plastic bags"
+          "habit",
+          "mistake",
+          "noise",
+          "price"
         ],
-        "answer": "natural fertilizers",
-        "passage": "C"
+        "answer": "habit"
       },
       {
         "n": 57,
-        "text": "How did the garden affect students from other classes?",
+        "text": "He found two hundred pounds ............ inside the library book.",
         "options": [
-          "They started visiting the garden and some asked how they could help.",
-          "They stopped eating lunch.",
-          "They asked the school to close it.",
-          "They didn't notice it."
+          "printed",
+          "hidden",
+          "drawn",
+          "cooked"
         ],
-        "answer": "They started visiting the garden and some asked how they could help.",
-        "passage": "C"
+        "answer": "hidden"
       },
       {
         "n": 58,
-        "text": "At the end, the students were no longer just classmates; they were ............ .",
+        "text": "Little by little, I believe I can ............ my screen habits.",
         "options": [
-          "a team with a shared purpose",
-          "only friends",
-          "a class of visitors",
-          "just gardeners"
+          "improve",
+          "waste",
+          "forget",
+          "hide"
         ],
-        "answer": "a team with a shared purpose",
-        "passage": "C"
+        "answer": "improve"
       },
       {
         "n": 59,
-        "text": "Online shopping allows customers to ............ .",
+        "text": "Nancy thought that the playground was a little ............ .",
         "options": [
-          "sell goods to shops only",
-          "buy goods or services directly from a seller over the internet",
-          "pay only in shops",
-          "visit the seller's house"
+          "exciting",
+          "amazing",
+          "funny",
+          "depressing"
         ],
-        "answer": "buy goods or services directly from a seller over the internet",
-        "passage": "D"
+        "answer": "depressing"
       },
       {
         "n": 60,
-        "text": "A shopping search engine displays ............ .",
+        "text": "Screen time includes phones, computers, tablets, and ............ .",
         "options": [
-          "only the cheapest product",
-          "the same product's availability and pricing at different e-sellers",
-          "the seller's address",
-          "the customer's reviews"
+          "TVs",
+          "books",
+          "chairs",
+          "bags"
         ],
-        "answer": "the same product's availability and pricing at different e-sellers",
-        "passage": "D"
-      },
-      {
-        "n": 61,
-        "text": "Which of these is NOT mentioned in the passage as a device used for online shopping?",
-        "options": [
-          "Desktop computers",
-          "Smart phones",
-          "Smart watches",
-          "Tablet computers"
-        ],
-        "answer": "Smart watches",
-        "passage": "D"
-      },
-      {
-        "n": 62,
-        "text": "To pay online, customers need ............ .",
-        "options": [
-          "only cash",
-          "a credit card, a debit card, or a service such as PayPal",
-          "a shopping search engine",
-          "a web browser only"
-        ],
-        "answer": "a credit card, a debit card, or a service such as PayPal",
-        "passage": "D"
-      },
-      {
-        "n": 63,
-        "text": "What does the writer advise customers to do?",
-        "options": [
-          "Shop from any website.",
-          "Buy the first product they see.",
-          "Buy from trusted sources and read the user reviews.",
-          "Never shop online."
-        ],
-        "answer": "Buy from trusted sources and read the user reviews.",
-        "passage": "D"
-      },
-      {
-        "n": 64,
-        "text": "The best title for the passage is ............ .",
-        "options": [
-          "Ways of payment",
-          "Online shopping",
-          "Buying and selling in shops",
-          "Computer applications"
-        ],
-        "answer": "Online shopping",
-        "passage": "D"
+        "answer": "TVs"
       }
     ],
-    "passages": {
-      "A": "Screen time means the total time a person spends looking at screens. These screens can include phones, computers, tablets, or TVs. Today, almost everyone uses screens for many activities. Students use laptops for homework, teenagers scroll through social media, and families watch movies on the weekend.\n\nBut not all screen time is the same. Some of it is useful, like doing schoolwork or learning a new skill online. Other screen time, such as watching videos or playing games for hours, may not be helpful. Experts say young people should not spend more than two hours a day on entertainment screen time. It's important to balance screen use with physical activity, face-to-face time with friends, and rest. Spending too much time on screens can also affect your health physically and mentally. It causes tired eyes, headaches, and trouble sleeping.\n\nMoreover, it can also make it harder to focus and may make you stressed. So, to avoid these side effects, you should take short breaks during meals, before bedtime, and while doing your homework. You should also do other activities away from screens.",
-      "B": "Last weekend, I checked my screen time report. I was shocked - I used my phone for almost six hours each day! I didn't realize how often I picked it up. I want to make a change.\n\nThis week, I made a new plan. I will only use my phone for one hour after school. I will turn off social media notifications and keep my phone away when I study. Before bedtime, I will read a book or write in my journal. I also plan to spend more time outside and meet my friends in person.\n\nI hope this plan helps me sleep better, feel less stressed, and have more time for fun activities. I know it won't be easy, but I want to feel more in control of my time. Little by little, I believe I can improve.",
-      "C": "After three months of hard work, the garden finally looked amazing. Students started eating lunch outside, surrounded by fresh tomatoes, lettuce, and colorful flowers. The cafeteria began using some of the garden vegetables, which made everyone feel proud.\n\nZeina learned something new about being a leader. It didn't mean she always had the answers. It meant being responsible for both the successes and the mistakes. When some plants didn't grow well, Zeina didn't blame anyone. Instead, she worked with the team to find solutions.\n\nThe students also learned about global responsibility. They used eco-friendly methods: no harmful chemicals, only natural fertilizers. This also helped the soil and reduced trash.\n\nStudents from other classes started visiting the garden. Some asked how they could help. Others just wanted to enjoy the beautiful garden.\n\nThe garden had changed the school - and it had changed the students. They were no longer just classmates. They were a team with a shared purpose.",
-      "D": "Online shopping is a form of electronic commerce which allows customers to directly buy goods or services from a seller over the internet using a web browser or a mobile app. Customers find a product of interest by visiting the website of the sellers directly or by searching among many of them using a shopping search engine, which displays the same product's availability and pricing at different e-sellers.\n\nCustomers can shop online using a range of different computers and devices, including desktop computers, laptops, tablet computers and smart phones. Online stores usually enable shoppers to use \"search\" features to find specific models, brands or items. Online customers must have access to the Internet and a valid method of payment in order to pay, such as a credit card, debit card or service such as PayPal. Online shopping can be done anytime, but you need to be careful where you shop from! Buy from trusted sources and make sure you read the user reviews of both the seller and the product."
-    }
+    "passages": {}
   },
 
   "english-u5-comprehensive": {
@@ -1076,399 +1001,226 @@ window.EXAM_QUESTIONS = {
       },
       {
         "n": 31,
-        "text": "Nora: Where did you go in the mid-year holiday? Dina: ............ .",
+        "text": "\"............\" is a process of solving complex problems in a short time.",
         "options": [
-          "Yes, I did.",
-          "I go to Aswan every year.",
-          "I went to Aswan.",
-          "It's in the south of Egypt."
+          "Prototype",
+          "Sprint",
+          "Ideation",
+          "Thinking"
         ],
-        "answer": "I went to Aswan."
+        "answer": "Sprint"
       },
       {
         "n": 32,
-        "text": "Nora: ............ ? Dina: It's in the south of Egypt.",
+        "text": "The teacher gave the class a ............ to design a useful new product.",
         "options": [
-          "How did you go there",
-          "When did you go",
-          "Where is Aswan",
-          "Did you enjoy there"
+          "feeling",
+          "break",
+          "challenge",
+          "problem"
         ],
-        "answer": "Where is Aswan"
+        "answer": "challenge"
       },
       {
         "n": 33,
-        "text": "Nora: How did you go there? Dina: ............ .",
+        "text": "Make a prototype and keep improving it. This means to make it ............ .",
         "options": [
-          "By train.",
-          "Yes, I did.",
-          "For two weeks.",
-          "With my uncle."
+          "badly",
+          "worse",
+          "better",
+          "deadly"
         ],
-        "answer": "By train."
+        "answer": "better"
       },
       {
         "n": 34,
-        "text": "Nora: ............ ? Dina: I saw the High Dam and the Nubian Museum.",
+        "text": "Every person has a ............ personality; no two people are the same.",
         "options": [
-          "Did you enjoy there",
-          "Where did you go",
-          "How did you go there",
-          "What did you see there"
+          "unique",
+          "boring",
+          "weak",
+          "late"
         ],
-        "answer": "What did you see there"
+        "answer": "unique"
       },
       {
         "n": 35,
-        "text": "Salesman: Can I help you? Nahed: ............ .",
+        "text": "She felt ............ enough to speak in front of the whole class.",
         "options": [
-          "No, thanks. I'm just looking for a window.",
-          "It is 24000 pounds.",
-          "Yes, I bought it yesterday.",
-          "Yes, please. I'd like a computer for my brother."
+          "afraid",
+          "confident",
+          "tired",
+          "late"
         ],
-        "answer": "Yes, please. I'd like a computer for my brother."
+        "answer": "confident"
       },
       {
         "n": 36,
-        "text": "Nahed: Yes, it is nice. ............ ? Salesman: It is 24000 pounds.",
+        "text": "My friends are very ............ ; they always help me.",
         "options": [
-          "Who is it for",
-          "Where is it made",
-          "How many computers have you got",
-          "How much is it"
+          "supportive",
+          "careless",
+          "angry",
+          "quiet"
         ],
-        "answer": "How much is it"
+        "answer": "supportive"
       },
       {
         "n": 37,
-        "text": "Judy: Really? ............ ? Nour: Twenty-five.",
+        "text": "It took him a few days to ............ to his new school.",
         "options": [
-          "Where is the party",
-          "What time is the party",
-          "How old are you",
-          "How many friends will come"
+          "refuse",
+          "forget",
+          "adjust",
+          "hide"
         ],
-        "answer": "How old are you"
+        "answer": "adjust"
       },
       {
         "n": 38,
-        "text": "Ali: ............ ? Samir: Because I like playing football.",
+        "text": "Hard work helps students ............ difficulties.",
         "options": [
-          "Who is your favourite player",
-          "Why do you like it",
-          "What's your favourite sport",
-          "Do you watch his matches"
+          "create",
+          "overcome",
+          "invite",
+          "repeat"
         ],
-        "answer": "Why do you like it"
+        "answer": "overcome"
       },
       {
         "n": 39,
-        "text": "What was Omar's challenge?",
+        "text": "Students ............ a lot of knowledge from reading.",
         "options": [
-          "To ask new students questions",
-          "To make the break time longer",
-          "To help new students feel welcome",
-          "To draw a school map"
+          "lose",
+          "gain",
+          "waste",
+          "hide"
         ],
-        "answer": "To help new students feel welcome",
-        "passage": "A"
+        "answer": "gain"
       },
       {
         "n": 40,
-        "text": "What did Omar do first?",
+        "text": "A ............ is a simple model that designers test.",
         "options": [
-          "He spent time with a new student",
-          "He started talking to his friends",
-          "He started designing solutions",
-          "He asked the teacher"
+          "prototype",
+          "price",
+          "poster",
+          "promise"
         ],
-        "answer": "He spent time with a new student",
-        "passage": "A"
+        "answer": "prototype"
       },
       {
         "n": 41,
-        "text": "How did Karim feel?",
+        "text": "\"............\" is the stage of thinking of many ideas.",
         "options": [
-          "Confident",
-          "Angry and curious",
-          "Excited",
-          "Nervous and confused"
+          "Ideation",
+          "Attention",
+          "Decoration",
+          "Education"
         ],
-        "answer": "Nervous and confused",
-        "passage": "A"
+        "answer": "Ideation"
       },
       {
         "n": 42,
-        "text": "What did Omar learn at the end?",
+        "text": "A ............ is a plan that shows how something will look and work.",
         "options": [
-          "Good design starts with real people",
-          "Design is hard for some people",
-          "We can't design solutions",
-          "People don't want help"
+          "dream",
+          "design",
+          "noise",
+          "price"
         ],
-        "answer": "Good design starts with real people",
-        "passage": "A"
+        "answer": "design"
       },
       {
         "n": 43,
-        "text": "What did Omar and his group create?",
+        "text": "A ............ is a person who plans how something will look and work.",
         "options": [
-          "A school map and a break-time corner",
-          "A new classroom and a garden",
-          "A library and a playground",
-          "A website and a phone app"
+          "driver",
+          "designer",
+          "visitor",
+          "farmer"
         ],
-        "answer": "A school map and a break-time corner",
-        "passage": "A"
+        "answer": "designer"
       },
       {
         "n": 44,
-        "text": "Omar and his group wrote down everything they noticed ............ .",
+        "text": "Designers think about the ............ of things, not only their style.",
         "options": [
-          "instead of talking to Karim",
-          "after Omar had spent a day with Karim",
-          "because the teacher asked for a map",
-          "before Omar met Karim"
+          "price",
+          "function",
+          "colour",
+          "size"
         ],
-        "answer": "after Omar had spent a day with Karim",
-        "passage": "A"
+        "answer": "function"
       },
       {
         "n": 45,
-        "text": "Omar's teacher told him to ............ first.",
+        "text": "When designing a school backpack, we think about comfort, weight, space and ............ .",
         "options": [
-          "see through the eyes of new students",
-          "talk to his friends",
-          "draw a school map",
-          "write down his ideas"
+          "safety",
+          "noise",
+          "weather",
+          "traffic"
         ],
-        "answer": "see through the eyes of new students",
-        "passage": "A"
+        "answer": "safety"
       },
       {
         "n": 46,
-        "text": "What did Omar's group do after they wrote down everything they noticed?",
+        "text": "\"............\" is the wish to know or learn about something.",
         "options": [
-          "They tested the idea",
-          "They drew a map",
-          "They asked the teacher",
-          "They brainstormed ideas"
+          "Curiosity",
+          "Anger",
+          "Silence",
+          "Traffic"
         ],
-        "answer": "They brainstormed ideas",
-        "passage": "A"
+        "answer": "Curiosity"
       },
       {
         "n": 47,
-        "text": "At the end of the school year, the biggest change was ............ .",
+        "text": "\"............\" is the ability to think of new ideas.",
         "options": [
-          "in the teachers",
-          "in the school building",
-          "in the garden",
-          "in the students"
+          "Creativity",
+          "Weight",
+          "Safety",
+          "Price"
         ],
-        "answer": "in the students",
-        "passage": "B"
+        "answer": "Creativity"
       },
       {
         "n": 48,
-        "text": "Amal, who had almost quit, became one of the most dedicated gardeners. This shows that ............ .",
+        "text": "Designers ............ their models to see if they work.",
         "options": [
-          "the project changed her",
-          "she hated the garden",
-          "she left the school",
-          "she was lazy"
+          "hide",
+          "waste",
+          "test",
+          "sell"
         ],
-        "answer": "the project changed her",
-        "passage": "B"
+        "answer": "test"
       },
       {
         "n": 49,
-        "text": "According to the text, what helped Zeina become a better leader?",
+        "text": "A ............ is a person who studies science.",
         "options": [
-          "Talking about other people's limits",
-          "Working alone in the garden",
-          "Pretending to be perfect",
-          "Being honest with others and with herself"
+          "scientist",
+          "tourist",
+          "farmer",
+          "driver"
         ],
-        "answer": "Being honest with others and with herself",
-        "passage": "B"
+        "answer": "scientist"
       },
       {
         "n": 50,
-        "text": "Why was the chapter called \"The Impact of Growth\"?",
+        "text": "A ............ is a place where you can see old and important objects.",
         "options": [
-          "Because the project changed the way people treated their school and each other",
-          "Because the plants in the garden grew very fast",
-          "Because the school became bigger",
-          "Because Zeina grew taller"
+          "museum",
+          "bakery",
+          "stadium",
+          "factory"
         ],
-        "answer": "Because the project changed the way people treated their school and each other",
-        "passage": "B"
-      },
-      {
-        "n": 51,
-        "text": "Nancy discovered a love for growing food and wanted to study ............ .",
-        "options": [
-          "art",
-          "agriculture",
-          "medicine",
-          "design"
-        ],
-        "answer": "agriculture",
-        "passage": "B"
-      },
-      {
-        "n": 52,
-        "text": "Because of the garden project, the students showed more respect for ............ .",
-        "options": [
-          "the environment",
-          "their teachers",
-          "their parents",
-          "their books"
-        ],
-        "answer": "the environment",
-        "passage": "B"
-      },
-      {
-        "n": 53,
-        "text": "The writer found ............ in a library book.",
-        "options": [
-          "flour",
-          "mails",
-          "pens",
-          "money"
-        ],
-        "answer": "money",
-        "passage": "C"
-      },
-      {
-        "n": 54,
-        "text": "............ is the writer's favourite hobby.",
-        "options": [
-          "Diving",
-          "Reading",
-          "Hiking",
-          "Swimming"
-        ],
-        "answer": "Reading",
-        "passage": "C"
-      },
-      {
-        "n": 55,
-        "text": "The writer didn't start reading a new book at once because ............ .",
-        "options": [
-          "he liked to take his time looking at the cover and pictures",
-          "he preferred library books",
-          "he had no time to read",
-          "his parents told him not to"
-        ],
-        "answer": "he liked to take his time looking at the cover and pictures",
-        "passage": "C"
-      },
-      {
-        "n": 56,
-        "text": "The librarian gave the money to the writer because ............ .",
-        "options": [
-          "the writer asked for it",
-          "the writer needed it",
-          "it was a gift for his birthday",
-          "he couldn't find the owner of the money"
-        ],
-        "answer": "he couldn't find the owner of the money",
-        "passage": "C"
-      },
-      {
-        "n": 57,
-        "text": "The writer says that his love for books became ............ .",
-        "options": [
-          "a boring habit",
-          "a secret",
-          "a job",
-          "an expensive habit"
-        ],
-        "answer": "an expensive habit",
-        "passage": "C"
-      },
-      {
-        "n": 58,
-        "text": "What did the writer do without a second thought?",
-        "options": [
-          "He bought a new book with the money",
-          "He kept the money",
-          "He returned the book and the money to the librarian",
-          "He told his parents about the money"
-        ],
-        "answer": "He returned the book and the money to the librarian",
-        "passage": "C"
-      },
-      {
-        "n": 59,
-        "text": "According to the text, designers are ............ .",
-        "options": [
-          "people who sell products",
-          "teachers of design",
-          "artists who only draw pictures",
-          "everyday problem-solvers"
-        ],
-        "answer": "everyday problem-solvers",
-        "passage": "D"
-      },
-      {
-        "n": 60,
-        "text": "Besides drawing pictures, great designers ............ .",
-        "options": [
-          "avoid testing models",
-          "copy other designers",
-          "work alone all the time",
-          "explore ideas from different points of view"
-        ],
-        "answer": "explore ideas from different points of view",
-        "passage": "D"
-      },
-      {
-        "n": 61,
-        "text": "Designing a school backpack is about ............ .",
-        "options": [
-          "price and colour",
-          "comfort, weight, space, and safety",
-          "the size of the school",
-          "style only"
-        ],
-        "answer": "comfort, weight, space, and safety",
-        "passage": "D"
-      },
-      {
-        "n": 62,
-        "text": "The word \"prototypes\" in the text means ............ .",
-        "options": [
-          "drawings of buildings",
-          "final products for sale",
-          "questions designers ask",
-          "simple models that are tested"
-        ],
-        "answer": "simple models that are tested",
-        "passage": "D"
-      },
-      {
-        "n": 63,
-        "text": "According to the text, anyone can be a designer if they have ............ .",
-        "options": [
-          "a university degree",
-          "a lot of money",
-          "a creative mind and a need to improve the world",
-          "a big workshop"
-        ],
-        "answer": "a creative mind and a need to improve the world",
-        "passage": "D"
+        "answer": "museum"
       }
     ],
-    "passages": {
-      "A": "Omar loved designing things. One day, his teacher gave the class a challenge: \"How can we make life easier for new students at school?\" Omar had a few ideas, but his teacher stopped him. \"First, see through their eyes,\" she said. \"You need to understand how they feel.\" So Omar spent a day with a new student named Karim. He watched Karim closely. Karim didn't talk much. He looked confused and nervous. He didn't know where to sit or what to do during the break. Omar felt sorry. He remembered how hard it was when he was new.\n\nLater, Omar and his group wrote down everything they noticed. Then they brainstormed ideas. They created a \"Welcome Buddy\" plan, a school map for new students, and a break-time corner for newcomers.\n\nWhen they tested the idea, the new students smiled and felt more relaxed. Omar learned something important: Good design starts with real people and real feelings.",
-      "B": "At the end of the school year, Zeina looked around the garden and smiled. It started with just an idea. Now it was a real space, full of green plants, colors, and life. But the biggest change wasn't in the garden. It was in the students.\n\nStudents were now more careful with the school. They threw less trash on the ground and showed more respect for the environment. Nancy discovered a love for growing food and wanted to study agriculture. Noha's signs and drawings made the garden beautiful and inspired others to add art around the school.\n\nAmal, who had almost quit, became one of the most dedicated gardeners. She even came early to water the plants.\n\nZeina realized something important: being honest with others and with yourself helps people trust you. She had always talked about her limits and didn't pretend to be perfect. That made her a better leader.\n\nThe garden project had changed the way people treated their school and each other. It had helped students grow, not just as learners, but as people.",
-      "C": "When I was a child, I loved spending hours reading books. I borrowed them from the library or received them as gifts, but nothing felt as exciting as getting a brand-new book. There was something special about being the first person to get through its pages. However, I didn't start reading it at once. Instead, I liked to take my time, looking at the cover and pictures.\n\nOnce I started reading, I couldn't stop. My love for books grew so much that it became an expensive habit and so, my parents encouraged me to borrow library books. One day, while reading a library book, I found two hundred pounds hidden inside. Without a second thought, I returned the book and the money to the librarian and forgot about it.\n\nA month later, the librarian called me with news. He couldn't find the owner of the money, so he decided to give it to me. I'm sure you know how I spent this unexpected gift.",
-      "D": "Designers are everyday problem-solvers. They create things that are useful, easy to understand, and fun to use. Whether it's a building, a phone app, or a daily schedule, a designer asks important questions like: \"Who will use it?\" \"What do they need?\" \"How can I make it better?\"\n\nGreat designers don't just draw pictures or make stylish objects, they explore ideas from different points of view and test simple models called prototypes. Creativity, listening, and curiosity are important skills in design. Designers think about the function of things and how people interact with them.\n\nFor example, designing a school backpack is not just about style. It's about comfort, weight, space, and safety. In the same way, a designer for life might help people organize their time or solve their problems.\n\nDesign thinking means caring about people and imagining better solutions. Anyone can be a designer - all you need is a creative mind and a need to improve the world around you."
-    }
+    "passages": {}
   },
 
   "english-u1-identity": {
