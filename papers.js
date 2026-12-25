@@ -1,4 +1,739 @@
 window.EXAM_PAPERS = {
+  "english-u5-comprehensive": {
+    "id": "english-u5-comprehensive",
+    "subject": "إنجليزي",
+    "title": "مراجعة شاملة — الوحدة الخامسة (63 سؤال)",
+    "subtitle": "كتاب المدرسة وكتاب التقييمات والمعاصر — تالتة إعدادي، الترم الأول",
+    "count": 63,
+    "countWord": "سؤال",
+    "passages": {
+      "A": "Omar loved designing things. One day, his teacher gave the class a challenge: \"How can we make life easier for new students at school?\" Omar had a few ideas, but his teacher stopped him. \"First, see through their eyes,\" she said. \"You need to understand how they feel.\" So Omar spent a day with a new student named Karim. He watched Karim closely. Karim didn't talk much. He looked confused and nervous. He didn't know where to sit or what to do during the break. Omar felt sorry. He remembered how hard it was when he was new.\n\nLater, Omar and his group wrote down everything they noticed. Then they brainstormed ideas. They created a \"Welcome Buddy\" plan, a school map for new students, and a break-time corner for newcomers.\n\nWhen they tested the idea, the new students smiled and felt more relaxed. Omar learned something important: Good design starts with real people and real feelings.",
+      "B": "At the end of the school year, Zeina looked around the garden and smiled. It started with just an idea. Now it was a real space, full of green plants, colors, and life. But the biggest change wasn't in the garden. It was in the students.\n\nStudents were now more careful with the school. They threw less trash on the ground and showed more respect for the environment. Nancy discovered a love for growing food and wanted to study agriculture. Noha's signs and drawings made the garden beautiful and inspired others to add art around the school.\n\nAmal, who had almost quit, became one of the most dedicated gardeners. She even came early to water the plants.\n\nZeina realized something important: being honest with others and with yourself helps people trust you. She had always talked about her limits and didn't pretend to be perfect. That made her a better leader.\n\nThe garden project had changed the way people treated their school and each other. It had helped students grow, not just as learners, but as people.",
+      "C": "When I was a child, I loved spending hours reading books. I borrowed them from the library or received them as gifts, but nothing felt as exciting as getting a brand-new book. There was something special about being the first person to get through its pages. However, I didn't start reading it at once. Instead, I liked to take my time, looking at the cover and pictures.\n\nOnce I started reading, I couldn't stop. My love for books grew so much that it became an expensive habit and so, my parents encouraged me to borrow library books. One day, while reading a library book, I found two hundred pounds hidden inside. Without a second thought, I returned the book and the money to the librarian and forgot about it.\n\nA month later, the librarian called me with news. He couldn't find the owner of the money, so he decided to give it to me. I'm sure you know how I spent this unexpected gift.",
+      "D": "Designers are everyday problem-solvers. They create things that are useful, easy to understand, and fun to use. Whether it's a building, a phone app, or a daily schedule, a designer asks important questions like: \"Who will use it?\" \"What do they need?\" \"How can I make it better?\"\n\nGreat designers don't just draw pictures or make stylish objects, they explore ideas from different points of view and test simple models called prototypes. Creativity, listening, and curiosity are important skills in design. Designers think about the function of things and how people interact with them.\n\nFor example, designing a school backpack is not just about style. It's about comfort, weight, space, and safety. In the same way, a designer for life might help people organize their time or solve their problems.\n\nDesign thinking means caring about people and imagining better solutions. Anyone can be a designer - all you need is a creative mind and a need to improve the world around you."
+    },
+    "questions": [
+      {
+        "n": 1,
+        "text": "Scientists will ............ the space in the future to discover new planets and stars.",
+        "options": [
+          "forget",
+          "close",
+          "explore",
+          "ignore"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 2,
+        "text": "I always carry my books, laptop, and water bottle inside a big ............ .",
+        "options": [
+          "shelf",
+          "backpack",
+          "basket",
+          "pocket"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 3,
+        "text": "The hotel looks very ............ with its modern design, large garden, and bright colors.",
+        "options": [
+          "dirty",
+          "ugly",
+          "attractive",
+          "boring"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 4,
+        "text": "Every student has the ............ to learn new skills if they work hard enough.",
+        "options": [
+          "ability",
+          "mistake",
+          "failure",
+          "problem"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 5,
+        "text": "The teacher ............ a special trip for the class to visit the science museum.",
+        "options": [
+          "forgot",
+          "lost",
+          "missed",
+          "planned"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 6,
+        "text": "The suffix (ity) turns the word (creative) into ............ .",
+        "options": [
+          "an adjective",
+          "a noun",
+          "an adverb",
+          "a verb"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 7,
+        "text": "To solve a problem, we should think of better ............ .",
+        "options": [
+          "cars",
+          "screens",
+          "solutions",
+          "food"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 8,
+        "text": "There are attractive buildings and lots of gardens. The word \"attractive\" means ............ .",
+        "options": [
+          "ugly",
+          "noisy",
+          "dirty",
+          "beautiful"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 9,
+        "text": "Farmers work in the field of ............ to grow food.",
+        "options": [
+          "agriculture",
+          "design",
+          "trade",
+          "industry"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 10,
+        "text": "After a long day's work, he decided to ............ the job and find another one.",
+        "options": [
+          "enjoy",
+          "join",
+          "build",
+          "quit"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 11,
+        "text": "She is ............ to her studies and does her homework on time.",
+        "options": [
+          "angry",
+          "late",
+          "lazy",
+          "dedicated"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 12,
+        "text": "A truly ............ student can think of new ideas and solve problems in unique ways.",
+        "options": [
+          "lazy",
+          "creative",
+          "boring",
+          "weak"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 13,
+        "text": "I ............ my friends. I always ask them for advice.",
+        "options": [
+          "trust",
+          "blame",
+          "copy",
+          "teach"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 14,
+        "text": "The mechanic gave me a very ............ solution to fix my car using simple tools.",
+        "options": [
+          "careless",
+          "lazy",
+          "practical",
+          "weak"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 15,
+        "text": "Every scientist must clearly ............ important terms so that others can understand their research easily.",
+        "options": [
+          "ignore",
+          "destroy",
+          "explain",
+          "hide"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 16,
+        "text": "The hotel offers a wonderful sea ............ from every balcony, which attracts many tourists.",
+        "options": [
+          "rule",
+          "view",
+          "mistake",
+          "problem"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 17,
+        "text": "One of the most ............ ways to save money is to plan your shopping carefully.",
+        "options": [
+          "noisy",
+          "strange",
+          "useful",
+          "careless"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 18,
+        "text": "Every ............ should enter their name and password to log in.",
+        "options": [
+          "idea",
+          "user",
+          "website",
+          "process"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 19,
+        "text": "\"Welcome\" and \"greet\" are ............ .",
+        "options": [
+          "synonyms",
+          "adjectives",
+          "antonyms",
+          "opposites"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 20,
+        "text": "To form the adjective from the verb \"confuse\", we add the suffix ............ .",
+        "options": [
+          "-ment",
+          "-ness",
+          "-ed",
+          "-er"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 21,
+        "text": "\"............\" means as good as possible; ideal.",
+        "options": [
+          "Lazy",
+          "Negative",
+          "Perfect",
+          "Wrong"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 22,
+        "text": "\"............\" means to invent or think of an idea or plan.",
+        "options": [
+          "Decide on",
+          "Come up with",
+          "Make sense",
+          "Log in"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 23,
+        "text": "A/An ............ is a series of steps or actions taken to achieve something.",
+        "options": [
+          "drone",
+          "flight",
+          "advertisement",
+          "process"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 24,
+        "text": "\"............\" means logically correct; easy to understand.",
+        "options": [
+          "Negative",
+          "Make sense",
+          "Ancient",
+          "Advanced"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 25,
+        "text": "The suffix \"-er\" forms the ............ from the word \"design\".",
+        "options": [
+          "adverb",
+          "adjective",
+          "noun",
+          "verb"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 26,
+        "text": "\"Practical\" and \"............\" are synonyms.",
+        "options": [
+          "effective",
+          "complex",
+          "attractive",
+          "useless"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 27,
+        "text": "Our group will think of some ideas for the project tomorrow. \"Think of\" means \"............\".",
+        "options": [
+          "welcome",
+          "brainstorm",
+          "feel",
+          "relax"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 28,
+        "text": "Follow these ............ to create a model.",
+        "options": [
+          "spices",
+          "steps",
+          "feelings",
+          "stairs"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 29,
+        "text": "Reading can help students to ............ their language and communication skills quickly.",
+        "options": [
+          "lose",
+          "improve",
+          "put",
+          "damage"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 30,
+        "text": "The suffix \"-ly\" in \"naturally\" makes it a/an ............ .",
+        "options": [
+          "adverb",
+          "noun",
+          "adjective",
+          "preposition"
+        ],
+        "correct": 0
+      },
+      {
+        "n": 31,
+        "text": "Nora: Where did you go in the mid-year holiday? Dina: ............ .",
+        "options": [
+          "Yes, I did.",
+          "I go to Aswan every year.",
+          "I went to Aswan.",
+          "It's in the south of Egypt."
+        ],
+        "correct": 2
+      },
+      {
+        "n": 32,
+        "text": "Nora: ............ ? Dina: It's in the south of Egypt.",
+        "options": [
+          "How did you go there",
+          "When did you go",
+          "Where is Aswan",
+          "Did you enjoy there"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 33,
+        "text": "Nora: How did you go there? Dina: ............ .",
+        "options": [
+          "By train.",
+          "Yes, I did.",
+          "For two weeks.",
+          "With my uncle."
+        ],
+        "correct": 0
+      },
+      {
+        "n": 34,
+        "text": "Nora: ............ ? Dina: I saw the High Dam and the Nubian Museum.",
+        "options": [
+          "Did you enjoy there",
+          "Where did you go",
+          "How did you go there",
+          "What did you see there"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 35,
+        "text": "Salesman: Can I help you? Nahed: ............ .",
+        "options": [
+          "No, thanks. I'm just looking for a window.",
+          "It is 24000 pounds.",
+          "Yes, I bought it yesterday.",
+          "Yes, please. I'd like a computer for my brother."
+        ],
+        "correct": 3
+      },
+      {
+        "n": 36,
+        "text": "Nahed: Yes, it is nice. ............ ? Salesman: It is 24000 pounds.",
+        "options": [
+          "Who is it for",
+          "Where is it made",
+          "How many computers have you got",
+          "How much is it"
+        ],
+        "correct": 3
+      },
+      {
+        "n": 37,
+        "text": "Judy: Really? ............ ? Nour: Twenty-five.",
+        "options": [
+          "Where is the party",
+          "What time is the party",
+          "How old are you",
+          "How many friends will come"
+        ],
+        "correct": 2
+      },
+      {
+        "n": 38,
+        "text": "Ali: ............ ? Samir: Because I like playing football.",
+        "options": [
+          "Who is your favourite player",
+          "Why do you like it",
+          "What's your favourite sport",
+          "Do you watch his matches"
+        ],
+        "correct": 1
+      },
+      {
+        "n": 39,
+        "text": "What was Omar's challenge?",
+        "options": [
+          "To ask new students questions",
+          "To make the break time longer",
+          "To help new students feel welcome",
+          "To draw a school map"
+        ],
+        "correct": 2,
+        "passage": "A"
+      },
+      {
+        "n": 40,
+        "text": "What did Omar do first?",
+        "options": [
+          "He spent time with a new student",
+          "He started talking to his friends",
+          "He started designing solutions",
+          "He asked the teacher"
+        ],
+        "correct": 0,
+        "passage": "A"
+      },
+      {
+        "n": 41,
+        "text": "How did Karim feel?",
+        "options": [
+          "Confident",
+          "Angry and curious",
+          "Excited",
+          "Nervous and confused"
+        ],
+        "correct": 3,
+        "passage": "A"
+      },
+      {
+        "n": 42,
+        "text": "What did Omar learn at the end?",
+        "options": [
+          "Good design starts with real people",
+          "Design is hard for some people",
+          "We can't design solutions",
+          "People don't want help"
+        ],
+        "correct": 0,
+        "passage": "A"
+      },
+      {
+        "n": 43,
+        "text": "What did Omar and his group create?",
+        "options": [
+          "A school map and a break-time corner",
+          "A new classroom and a garden",
+          "A library and a playground",
+          "A website and a phone app"
+        ],
+        "correct": 0,
+        "passage": "A"
+      },
+      {
+        "n": 44,
+        "text": "Omar and his group wrote down everything they noticed ............ .",
+        "options": [
+          "instead of talking to Karim",
+          "after Omar had spent a day with Karim",
+          "because the teacher asked for a map",
+          "before Omar met Karim"
+        ],
+        "correct": 1,
+        "passage": "A"
+      },
+      {
+        "n": 45,
+        "text": "Omar's teacher told him to ............ first.",
+        "options": [
+          "see through the eyes of new students",
+          "talk to his friends",
+          "draw a school map",
+          "write down his ideas"
+        ],
+        "correct": 0,
+        "passage": "A"
+      },
+      {
+        "n": 46,
+        "text": "What did Omar's group do after they wrote down everything they noticed?",
+        "options": [
+          "They tested the idea",
+          "They drew a map",
+          "They asked the teacher",
+          "They brainstormed ideas"
+        ],
+        "correct": 3,
+        "passage": "A"
+      },
+      {
+        "n": 47,
+        "text": "At the end of the school year, the biggest change was ............ .",
+        "options": [
+          "in the teachers",
+          "in the school building",
+          "in the garden",
+          "in the students"
+        ],
+        "correct": 3,
+        "passage": "B"
+      },
+      {
+        "n": 48,
+        "text": "Amal, who had almost quit, became one of the most dedicated gardeners. This shows that ............ .",
+        "options": [
+          "the project changed her",
+          "she hated the garden",
+          "she left the school",
+          "she was lazy"
+        ],
+        "correct": 0,
+        "passage": "B"
+      },
+      {
+        "n": 49,
+        "text": "According to the text, what helped Zeina become a better leader?",
+        "options": [
+          "Talking about other people's limits",
+          "Working alone in the garden",
+          "Pretending to be perfect",
+          "Being honest with others and with herself"
+        ],
+        "correct": 3,
+        "passage": "B"
+      },
+      {
+        "n": 50,
+        "text": "Why was the chapter called \"The Impact of Growth\"?",
+        "options": [
+          "Because the project changed the way people treated their school and each other",
+          "Because the plants in the garden grew very fast",
+          "Because the school became bigger",
+          "Because Zeina grew taller"
+        ],
+        "correct": 0,
+        "passage": "B"
+      },
+      {
+        "n": 51,
+        "text": "Nancy discovered a love for growing food and wanted to study ............ .",
+        "options": [
+          "art",
+          "agriculture",
+          "medicine",
+          "design"
+        ],
+        "correct": 1,
+        "passage": "B"
+      },
+      {
+        "n": 52,
+        "text": "Because of the garden project, the students showed more respect for ............ .",
+        "options": [
+          "the environment",
+          "their teachers",
+          "their parents",
+          "their books"
+        ],
+        "correct": 0,
+        "passage": "B"
+      },
+      {
+        "n": 53,
+        "text": "The writer found ............ in a library book.",
+        "options": [
+          "flour",
+          "mails",
+          "pens",
+          "money"
+        ],
+        "correct": 3,
+        "passage": "C"
+      },
+      {
+        "n": 54,
+        "text": "............ is the writer's favourite hobby.",
+        "options": [
+          "Diving",
+          "Reading",
+          "Hiking",
+          "Swimming"
+        ],
+        "correct": 1,
+        "passage": "C"
+      },
+      {
+        "n": 55,
+        "text": "The writer didn't start reading a new book at once because ............ .",
+        "options": [
+          "he liked to take his time looking at the cover and pictures",
+          "he preferred library books",
+          "he had no time to read",
+          "his parents told him not to"
+        ],
+        "correct": 0,
+        "passage": "C"
+      },
+      {
+        "n": 56,
+        "text": "The librarian gave the money to the writer because ............ .",
+        "options": [
+          "the writer asked for it",
+          "the writer needed it",
+          "it was a gift for his birthday",
+          "he couldn't find the owner of the money"
+        ],
+        "correct": 3,
+        "passage": "C"
+      },
+      {
+        "n": 57,
+        "text": "The writer says that his love for books became ............ .",
+        "options": [
+          "a boring habit",
+          "a secret",
+          "a job",
+          "an expensive habit"
+        ],
+        "correct": 3,
+        "passage": "C"
+      },
+      {
+        "n": 58,
+        "text": "What did the writer do without a second thought?",
+        "options": [
+          "He bought a new book with the money",
+          "He kept the money",
+          "He returned the book and the money to the librarian",
+          "He told his parents about the money"
+        ],
+        "correct": 2,
+        "passage": "C"
+      },
+      {
+        "n": 59,
+        "text": "According to the text, designers are ............ .",
+        "options": [
+          "people who sell products",
+          "teachers of design",
+          "artists who only draw pictures",
+          "everyday problem-solvers"
+        ],
+        "correct": 3,
+        "passage": "D"
+      },
+      {
+        "n": 60,
+        "text": "Besides drawing pictures, great designers ............ .",
+        "options": [
+          "avoid testing models",
+          "copy other designers",
+          "work alone all the time",
+          "explore ideas from different points of view"
+        ],
+        "correct": 3,
+        "passage": "D"
+      },
+      {
+        "n": 61,
+        "text": "Designing a school backpack is about ............ .",
+        "options": [
+          "price and colour",
+          "comfort, weight, space, and safety",
+          "the size of the school",
+          "style only"
+        ],
+        "correct": 1,
+        "passage": "D"
+      },
+      {
+        "n": 62,
+        "text": "The word \"prototypes\" in the text means ............ .",
+        "options": [
+          "drawings of buildings",
+          "final products for sale",
+          "questions designers ask",
+          "simple models that are tested"
+        ],
+        "correct": 3,
+        "passage": "D"
+      },
+      {
+        "n": 63,
+        "text": "According to the text, anyone can be a designer if they have ............ .",
+        "options": [
+          "a university degree",
+          "a lot of money",
+          "a creative mind and a need to improve the world",
+          "a big workshop"
+        ],
+        "correct": 2,
+        "passage": "D"
+      }
+    ]
+  },
+
   "english-u1-identity": {
     "id": "english-u1-identity",
     "subject": "إنجليزي",

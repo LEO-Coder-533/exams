@@ -41,6 +41,8 @@
  var studentId = resolveStudentId();
  var answers = {}; /* رقم السؤال -> ترتيب الاختيار */
  var current = 0;
+ var passageOpen = true;
+ var shownPassage = "";
  var isSubmitting = false;
  var lastFocus = null;
 
@@ -131,7 +133,7 @@
  });
  if (empty) return;
  seen[n] = true;
- out.push({ n: n, text: q.text, options: options, correct: q.correct });
+ out.push({ n: n, text: q.text, options: options, correct: q.correct, passage: typeof q.passage === "string" ? q.passage.trim() : "" });
  });
  var expected = Number(source.count);
  if (isFinite(expected) && expected > 0 && out.length !== expected) {
@@ -295,6 +297,35 @@
 
  screenEl.innerHTML = "";
  var card = el("div", "q-card");
+
+ /* أسئلة القراءة بتيجي معاها القطعة: صندوق بيتفتح ويتقفل فوق السؤال،
+    ويفضل بنفس حالته طول ما إحنا في نفس القطعة. */
+ var passKey = q.passage || "";
+ var passText = passKey && paper && paper.passages ? paper.passages[passKey] : "";
+ if (passText) {
+ if (passKey !== shownPassage) { shownPassage = passKey; passageOpen = true; }
+ card.classList.add("has-passage");
+ var pbox = el("div", "passage");
+ var phead = el("button", "passage-head", "");
+ phead.type = "button";
+ phead.setAttribute("aria-expanded", passageOpen ? "true" : "false");
+ phead.appendChild(el("span", "passage-label", "قطعة القراءة " + passKey));
+ var cue = el("span", "passage-cue", passageOpen ? "إخفاء" : "إظهار");
+ phead.appendChild(cue);
+ var pbody = el("div", "passage-body");
+ pbody.hidden = !passageOpen;
+ pbody.setAttribute("dir", "ltr");
+ pbody.appendChild(el("p", "passage-text", String(passText)));
+ phead.addEventListener("click", function () {
+ passageOpen = !passageOpen;
+ pbody.hidden = !passageOpen;
+ phead.setAttribute("aria-expanded", passageOpen ? "true" : "false");
+ cue.textContent = passageOpen ? "إخفاء" : "إظهار";
+ });
+ pbox.appendChild(phead);
+ pbox.appendChild(pbody);
+ card.appendChild(pbox);
+ }
 
  var text = richText(el("p", "q-text"), q.text);
  text.id = "q-text";

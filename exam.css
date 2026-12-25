@@ -454,3 +454,52 @@ main {
   margin: 3px 0;
   font-weight: 600;
 }
+
+/* ---------- قطعة القراءة ---------- */
+
+.q-card.has-passage { margin: 0 0 10px; }
+
+.passage {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fbfbfa;
+  margin: 0 0 14px;
+  overflow: hidden;
+}
+
+.passage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  background: var(--c-soft);
+  color: var(--c);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  text-align: right;
+}
+
+.passage-head:focus-visible { outline: 2px solid var(--c); outline-offset: -2px; }
+
+.passage-cue { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+.passage-body {
+  padding: 12px 14px;
+  max-height: 32vh;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.passage-text {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.85;
+  color: var(--ink);
+  text-align: left;
+  white-space: pre-line;
+}

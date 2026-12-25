@@ -1079,3 +1079,36 @@ body.locked { overflow: hidden; }
 
 .reset-yes { border: 1px solid #b42318; background: #fff; color: #b42318; }
 .reset-no { border: 1px solid var(--line); background: #fff; color: var(--ink); }
+
+/* ---------- قطعة القراءة في ورقة الغلط ---------- */
+
+.wrong-passage {
+  margin: 6px 0 8px;
+  border: 1px solid var(--line, #e7e7e5);
+  border-radius: 12px;
+  background: #fbfbfa;
+  overflow: hidden;
+}
+
+.wrong-passage summary {
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted, #626871);
+  cursor: pointer;
+  list-style: none;
+}
+
+.wrong-passage summary::-webkit-details-marker { display: none; }
+
+.wrong-passage-text {
+  margin: 0;
+  padding: 0 12px 12px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink, #14161a);
+  text-align: left;
+  white-space: pre-line;
+  max-height: 40vh;
+  overflow: auto;
+}

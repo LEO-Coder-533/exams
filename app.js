@@ -1024,6 +1024,14 @@
         }
         var item = el("div", "wrong-item");
         item.appendChild(el("p", "wrong-n", "السؤال " + ar(num)));
+        if (question && question.passage && bank && bank.passages && bank.passages[question.passage]) {
+          var pd = el("details", "wrong-passage");
+          pd.appendChild(el("summary", null, "قطعة القراءة " + question.passage));
+          var ptxt = el("p", "wrong-passage-text", String(bank.passages[question.passage]));
+          ptxt.setAttribute("dir", "ltr");
+          pd.appendChild(ptxt);
+          item.appendChild(pd);
+        }
         item.appendChild(lineWith("wrong-q", "", question && question.text ? question.text : "سؤال " + ar(num)));
         var mine = attempt.answers && attempt.answers[num] != null ? String(attempt.answers[num]) : "";
         item.appendChild(lineWith("wrong-mine", "إجابتك: ", mine ? optionText(question, mine) : "ماسبتش إجابة"));
