@@ -1474,39 +1474,28 @@ window.EXAM_QUESTIONS = {
           },
           {
               "n": 64,
-              "text": "Farida's outfit was very amazing. The word \"amazing\" here means \"............\" .",
-              "options": [
-                  "stylish",
-                  "ancient",
-                  "ordinary",
-                  "ugly"
-              ],
-              "answer": "stylish"
-          },
-          {
-              "n": 65,
               "text": "Students should learn ............ values such as respect and kindness.",
               "options": [
+                  "digital",
                   "moral",
                   "problem",
-                  "digital",
                   "medical"
               ],
               "answer": "moral"
           },
           {
-              "n": 66,
+              "n": 65,
               "text": "Good communication can help solve ............ between friends.",
               "options": [
-                  "stories",
-                  "hobbies",
                   "benefits",
-                  "conflicts"
+                  "conflicts",
+                  "stories",
+                  "hobbies"
               ],
               "answer": "conflicts"
           },
           {
-              "n": 67,
+              "n": 66,
               "text": "His teacher gave him some ............ on how to be a better speaker.",
               "options": [
                   "recommendations",
@@ -1517,156 +1506,156 @@ window.EXAM_QUESTIONS = {
               "answer": "recommendations"
           },
           {
-              "n": 68,
+              "n": 67,
               "text": "............ means knowing or noticing something.",
               "options": [
-                  "Aware",
-                  "Asleep",
+                  "Silly",
                   "Unaware",
-                  "Silly"
+                  "Aware",
+                  "Asleep"
               ],
               "answer": "Aware"
           },
           {
-              "n": 69,
+              "n": 68,
               "text": "The children have ............ types of toys. They have many types of them.",
               "options": [
-                  "various",
-                  "empty",
+                  "awful",
                   "new",
-                  "awful"
+                  "various",
+                  "empty"
               ],
               "answer": "various"
           },
           {
-              "n": 70,
+              "n": 69,
               "text": "In a story, characters can ............ conflicts or make decisions.",
               "options": [
+                  "draw",
                   "mix",
                   "dry",
-                  "solve",
-                  "draw"
+                  "solve"
               ],
               "answer": "solve"
           },
           {
-              "n": 71,
+              "n": 70,
               "text": "The opposite of fair is ............ .",
               "options": [
-                  "determined",
-                  "confident",
                   "practical",
-                  "unfair"
+                  "confident",
+                  "unfair",
+                  "determined"
               ],
               "answer": "unfair"
           },
           {
-              "n": 72,
+              "n": 71,
               "text": "We can make a noun from the word \"imagine\" by adding the suffix ............ .",
               "options": [
-                  "-ion",
                   "-ed",
                   "-ation",
-                  "-est"
+                  "-est",
+                  "-ion"
               ],
               "answer": "-ation"
           },
           {
-              "n": 73,
+              "n": 72,
               "text": "She didn't lie about her mistakes. This means that she spoke ............ .",
               "options": [
-                  "lazily",
                   "unkindly",
                   "negatively",
-                  "honestly"
+                  "honestly",
+                  "lazily"
               ],
               "answer": "honestly"
           },
           {
-              "n": 74,
+              "n": 73,
               "text": "The word \"conflict\" has the opposite meaning of ............ .",
               "options": [
-                  "struggle",
                   "peace",
+                  "struggle",
                   "fight",
                   "disagreement"
               ],
               "answer": "peace"
           },
           {
-              "n": 75,
+              "n": 74,
               "text": "During the class ............ , Youssef tried to prove that he is right.",
               "options": [
                   "match",
-                  "race",
                   "debate",
-                  "team"
+                  "team",
+                  "race"
               ],
               "answer": "debate"
           },
           {
-              "n": 76,
+              "n": 75,
               "text": "Listening is a key ............ of good communication.",
               "options": [
-                  "song",
                   "element",
+                  "song",
                   "book",
                   "color"
               ],
               "answer": "element"
           },
           {
-              "n": 77,
+              "n": 76,
               "text": "The fox caught the cheese and ran away. \"Ran away\" means ............ .",
               "options": [
-                  "escaped",
-                  "stopped",
                   "smiled",
+                  "stopped",
+                  "escaped",
                   "laughed"
               ],
               "answer": "escaped"
           },
           {
-              "n": 78,
+              "n": 77,
               "text": "His story about losing the money wasn't true. He ............ it up.",
               "options": [
-                  "fell",
-                  "ran",
+                  "made",
                   "looked",
-                  "made"
+                  "fell",
+                  "ran"
               ],
               "answer": "made"
           },
           {
-              "n": 79,
+              "n": 78,
               "text": "A ............ is a black bird that often has a loud call.",
               "options": [
-                  "parrot",
+                  "fox",
                   "rabbit",
-                  "crow",
-                  "fox"
+                  "parrot",
+                  "crow"
               ],
               "answer": "crow"
           },
           {
-              "n": 80,
+              "n": 79,
               "text": "Birds use their ............ to eat and carry small seeds.",
               "options": [
                   "tails",
                   "beaks",
-                  "feathers",
-                  "wings"
+                  "wings",
+                  "feathers"
               ],
               "answer": "beaks"
           },
           {
-              "n": 81,
+              "n": 80,
               "text": "Please, raise your ............ , I can't hear you.",
               "options": [
-                  "voice",
-                  "tongue",
                   "head",
-                  "hand"
+                  "tongue",
+                  "hand",
+                  "voice"
               ],
               "answer": "voice"
           }

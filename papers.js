@@ -784,9 +784,9 @@ window.EXAM_PAPERS = {
   "english-u5-comprehensive": {
       "id": "english-u5-comprehensive",
       "subject": "إنجليزي",
-      "title": "مراجعة شاملة — الوحدة الخامسة (81 سؤال)",
+      "title": "مراجعة شاملة — الوحدة الخامسة (80 سؤال)",
       "subtitle": "مفردات الوحدة — كتاب المدرسة وكتاب التقييمات والمعاصر، تالتة إعدادي، الترم الأول",
-      "count": 81,
+      "count": 80,
       "countWord": "سؤال",
       "passages": {},
       "questions": [
@@ -1485,39 +1485,28 @@ window.EXAM_PAPERS = {
           },
           {
               "n": 64,
-              "text": "Farida's outfit was very amazing. The word \"amazing\" here means \"............\" .",
+              "text": "Students should learn ............ values such as respect and kindness.",
               "options": [
-                  "stylish",
-                  "ancient",
-                  "ordinary",
-                  "ugly"
+                  "digital",
+                  "moral",
+                  "problem",
+                  "medical"
               ],
-              "correct": 0
+              "correct": 1
           },
           {
               "n": 65,
-              "text": "Students should learn ............ values such as respect and kindness.",
+              "text": "Good communication can help solve ............ between friends.",
               "options": [
-                  "moral",
-                  "problem",
-                  "digital",
-                  "medical"
+                  "benefits",
+                  "conflicts",
+                  "stories",
+                  "hobbies"
               ],
-              "correct": 0
+              "correct": 1
           },
           {
               "n": 66,
-              "text": "Good communication can help solve ............ between friends.",
-              "options": [
-                  "stories",
-                  "hobbies",
-                  "benefits",
-                  "conflicts"
-              ],
-              "correct": 3
-          },
-          {
-              "n": 67,
               "text": "His teacher gave him some ............ on how to be a better speaker.",
               "options": [
                   "recommendations",
@@ -1528,158 +1517,158 @@ window.EXAM_PAPERS = {
               "correct": 0
           },
           {
-              "n": 68,
+              "n": 67,
               "text": "............ means knowing or noticing something.",
               "options": [
-                  "Aware",
-                  "Asleep",
+                  "Silly",
                   "Unaware",
-                  "Silly"
+                  "Aware",
+                  "Asleep"
               ],
-              "correct": 0
+              "correct": 2
+          },
+          {
+              "n": 68,
+              "text": "The children have ............ types of toys. They have many types of them.",
+              "options": [
+                  "awful",
+                  "new",
+                  "various",
+                  "empty"
+              ],
+              "correct": 2
           },
           {
               "n": 69,
-              "text": "The children have ............ types of toys. They have many types of them.",
+              "text": "In a story, characters can ............ conflicts or make decisions.",
               "options": [
-                  "various",
-                  "empty",
-                  "new",
-                  "awful"
+                  "draw",
+                  "mix",
+                  "dry",
+                  "solve"
               ],
-              "correct": 0
+              "correct": 3
           },
           {
               "n": 70,
-              "text": "In a story, characters can ............ conflicts or make decisions.",
+              "text": "The opposite of fair is ............ .",
               "options": [
-                  "mix",
-                  "dry",
-                  "solve",
-                  "draw"
+                  "practical",
+                  "confident",
+                  "unfair",
+                  "determined"
               ],
               "correct": 2
           },
           {
               "n": 71,
-              "text": "The opposite of fair is ............ .",
+              "text": "We can make a noun from the word \"imagine\" by adding the suffix ............ .",
               "options": [
-                  "determined",
-                  "confident",
-                  "practical",
-                  "unfair"
+                  "-ed",
+                  "-ation",
+                  "-est",
+                  "-ion"
               ],
-              "correct": 3
+              "correct": 1
           },
           {
               "n": 72,
-              "text": "We can make a noun from the word \"imagine\" by adding the suffix ............ .",
+              "text": "She didn't lie about her mistakes. This means that she spoke ............ .",
               "options": [
-                  "-ion",
-                  "-ed",
-                  "-ation",
-                  "-est"
+                  "unkindly",
+                  "negatively",
+                  "honestly",
+                  "lazily"
               ],
               "correct": 2
           },
           {
               "n": 73,
-              "text": "She didn't lie about her mistakes. This means that she spoke ............ .",
+              "text": "The word \"conflict\" has the opposite meaning of ............ .",
               "options": [
-                  "lazily",
-                  "unkindly",
-                  "negatively",
-                  "honestly"
+                  "peace",
+                  "struggle",
+                  "fight",
+                  "disagreement"
               ],
-              "correct": 3
+              "correct": 0
           },
           {
               "n": 74,
-              "text": "The word \"conflict\" has the opposite meaning of ............ .",
+              "text": "During the class ............ , Youssef tried to prove that he is right.",
               "options": [
-                  "struggle",
-                  "peace",
-                  "fight",
-                  "disagreement"
+                  "match",
+                  "debate",
+                  "team",
+                  "race"
               ],
               "correct": 1
           },
           {
               "n": 75,
-              "text": "During the class ............ , Youssef tried to prove that he is right.",
+              "text": "Listening is a key ............ of good communication.",
               "options": [
-                  "match",
-                  "race",
-                  "debate",
-                  "team"
+                  "element",
+                  "song",
+                  "book",
+                  "color"
+              ],
+              "correct": 0
+          },
+          {
+              "n": 76,
+              "text": "The fox caught the cheese and ran away. \"Ran away\" means ............ .",
+              "options": [
+                  "smiled",
+                  "stopped",
+                  "escaped",
+                  "laughed"
               ],
               "correct": 2
           },
           {
-              "n": 76,
-              "text": "Listening is a key ............ of good communication.",
-              "options": [
-                  "song",
-                  "element",
-                  "book",
-                  "color"
-              ],
-              "correct": 1
-          },
-          {
               "n": 77,
-              "text": "The fox caught the cheese and ran away. \"Ran away\" means ............ .",
+              "text": "His story about losing the money wasn't true. He ............ it up.",
               "options": [
-                  "escaped",
-                  "stopped",
-                  "smiled",
-                  "laughed"
+                  "made",
+                  "looked",
+                  "fell",
+                  "ran"
               ],
               "correct": 0
           },
           {
               "n": 78,
-              "text": "His story about losing the money wasn't true. He ............ it up.",
+              "text": "A ............ is a black bird that often has a loud call.",
               "options": [
-                  "fell",
-                  "ran",
-                  "looked",
-                  "made"
+                  "fox",
+                  "rabbit",
+                  "parrot",
+                  "crow"
               ],
               "correct": 3
           },
           {
               "n": 79,
-              "text": "A ............ is a black bird that often has a loud call.",
-              "options": [
-                  "parrot",
-                  "rabbit",
-                  "crow",
-                  "fox"
-              ],
-              "correct": 2
-          },
-          {
-              "n": 80,
               "text": "Birds use their ............ to eat and carry small seeds.",
               "options": [
                   "tails",
                   "beaks",
-                  "feathers",
-                  "wings"
+                  "wings",
+                  "feathers"
               ],
               "correct": 1
           },
           {
-              "n": 81,
+              "n": 80,
               "text": "Please, raise your ............ , I can't hear you.",
               "options": [
-                  "voice",
-                  "tongue",
                   "head",
-                  "hand"
+                  "tongue",
+                  "hand",
+                  "voice"
               ],
-              "correct": 0
+              "correct": 3
           }
       ]
   },
