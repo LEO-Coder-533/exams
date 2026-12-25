@@ -2,9 +2,9 @@ window.EXAM_PAPERS = {
   "english-u4-comprehensive": {
       "id": "english-u4-comprehensive",
       "subject": "إنجليزي",
-      "title": "مراجعة شاملة — الوحدة الرابعة (62 سؤال)",
+      "title": "مراجعة شاملة — الوحدة الرابعة (70 سؤال)",
       "subtitle": "مفردات الوحدة — كتاب المدرسة وكتاب التقييمات والمعاصر، تالتة إعدادي، الترم الأول",
-      "count": 62,
+      "count": 70,
       "countWord": "سؤال",
       "passages": {},
       "questions": [
@@ -689,6 +689,94 @@ window.EXAM_PAPERS = {
                   "eco-friendly"
               ],
               "correct": 3
+          },
+          {
+              "n": 63,
+              "text": "Stress affects your mental health badly. The word \"mental\" is related to your ............ .",
+              "options": [
+                  "heart",
+                  "mind",
+                  "emotions",
+                  "body"
+              ],
+              "correct": 1
+          },
+          {
+              "n": 64,
+              "text": "You should be careful about the ............ effects of the medicine to stay safe.",
+              "options": [
+                  "side",
+                  "good",
+                  "useful",
+                  "smart"
+              ],
+              "correct": 0
+          },
+          {
+              "n": 65,
+              "text": "You should ............ a break to make your body fresh.",
+              "options": [
+                  "do",
+                  "take",
+                  "balance",
+                  "feed"
+              ],
+              "correct": 1
+          },
+          {
+              "n": 66,
+              "text": "Reading helps students ............ useful habits.",
+              "options": [
+                  "build",
+                  "lose",
+                  "miss",
+                  "go"
+              ],
+              "correct": 0
+          },
+          {
+              "n": 67,
+              "text": "The suffix \"............\" turns the word \"mental\" into an adverb.",
+              "options": [
+                  "-ness",
+                  "-ment",
+                  "-y",
+                  "-ly"
+              ],
+              "correct": 3
+          },
+          {
+              "n": 68,
+              "text": "The synonym of \"reduce\" is \"............\" .",
+              "options": [
+                  "increase",
+                  "delete",
+                  "decrease",
+                  "pack"
+              ],
+              "correct": 2
+          },
+          {
+              "n": 69,
+              "text": "Students should prepare for exams. The word \"prepare\" means \"............\" .",
+              "options": [
+                  "distract",
+                  "get ready",
+                  "lose",
+                  "forget"
+              ],
+              "correct": 1
+          },
+          {
+              "n": 70,
+              "text": "The word \"............\" has the same meaning as \"specific\".",
+              "options": [
+                  "wrong",
+                  "exact",
+                  "helpful",
+                  "smooth"
+              ],
+              "correct": 1
           }
       ]
   },
@@ -696,9 +784,9 @@ window.EXAM_PAPERS = {
   "english-u5-comprehensive": {
       "id": "english-u5-comprehensive",
       "subject": "إنجليزي",
-      "title": "مراجعة شاملة — الوحدة الخامسة (59 سؤال)",
+      "title": "مراجعة شاملة — الوحدة الخامسة (81 سؤال)",
       "subtitle": "مفردات الوحدة — كتاب المدرسة وكتاب التقييمات والمعاصر، تالتة إعدادي، الترم الأول",
-      "count": 59,
+      "count": 81,
       "countWord": "سؤال",
       "passages": {},
       "questions": [
@@ -1348,6 +1436,248 @@ window.EXAM_PAPERS = {
                   "quit",
                   "see off",
                   "leave"
+              ],
+              "correct": 0
+          },
+          {
+              "n": 60,
+              "text": "Drawing, writing, and designing can improve your ............ .",
+              "options": [
+                  "silence",
+                  "comfort",
+                  "creativity",
+                  "function"
+              ],
+              "correct": 2
+          },
+          {
+              "n": 61,
+              "text": "We brainstormed over 50 ideas. This means we ............ 50 ideas.",
+              "options": [
+                  "flew up",
+                  "missed",
+                  "deleted",
+                  "thought of"
+              ],
+              "correct": 3
+          },
+          {
+              "n": 62,
+              "text": "On Tuesday and Wednesday, we ............ prototypes.",
+              "options": [
+                  "won",
+                  "felt",
+                  "built",
+                  "sailed"
+              ],
+              "correct": 2
+          },
+          {
+              "n": 63,
+              "text": "The synonym of \"safety\" is \"............\" .",
+              "options": [
+                  "pain",
+                  "danger",
+                  "harm",
+                  "security"
+              ],
+              "correct": 3
+          },
+          {
+              "n": 64,
+              "text": "Farida's outfit was very amazing. The word \"amazing\" here means \"............\" .",
+              "options": [
+                  "stylish",
+                  "ancient",
+                  "ordinary",
+                  "ugly"
+              ],
+              "correct": 0
+          },
+          {
+              "n": 65,
+              "text": "Students should learn ............ values such as respect and kindness.",
+              "options": [
+                  "moral",
+                  "problem",
+                  "digital",
+                  "medical"
+              ],
+              "correct": 0
+          },
+          {
+              "n": 66,
+              "text": "Good communication can help solve ............ between friends.",
+              "options": [
+                  "stories",
+                  "hobbies",
+                  "benefits",
+                  "conflicts"
+              ],
+              "correct": 3
+          },
+          {
+              "n": 67,
+              "text": "His teacher gave him some ............ on how to be a better speaker.",
+              "options": [
+                  "recommendations",
+                  "predictions",
+                  "arguments",
+                  "invitations"
+              ],
+              "correct": 0
+          },
+          {
+              "n": 68,
+              "text": "............ means knowing or noticing something.",
+              "options": [
+                  "Aware",
+                  "Asleep",
+                  "Unaware",
+                  "Silly"
+              ],
+              "correct": 0
+          },
+          {
+              "n": 69,
+              "text": "The children have ............ types of toys. They have many types of them.",
+              "options": [
+                  "various",
+                  "empty",
+                  "new",
+                  "awful"
+              ],
+              "correct": 0
+          },
+          {
+              "n": 70,
+              "text": "In a story, characters can ............ conflicts or make decisions.",
+              "options": [
+                  "mix",
+                  "dry",
+                  "solve",
+                  "draw"
+              ],
+              "correct": 2
+          },
+          {
+              "n": 71,
+              "text": "The opposite of fair is ............ .",
+              "options": [
+                  "determined",
+                  "confident",
+                  "practical",
+                  "unfair"
+              ],
+              "correct": 3
+          },
+          {
+              "n": 72,
+              "text": "We can make a noun from the word \"imagine\" by adding the suffix ............ .",
+              "options": [
+                  "-ion",
+                  "-ed",
+                  "-ation",
+                  "-est"
+              ],
+              "correct": 2
+          },
+          {
+              "n": 73,
+              "text": "She didn't lie about her mistakes. This means that she spoke ............ .",
+              "options": [
+                  "lazily",
+                  "unkindly",
+                  "negatively",
+                  "honestly"
+              ],
+              "correct": 3
+          },
+          {
+              "n": 74,
+              "text": "The word \"conflict\" has the opposite meaning of ............ .",
+              "options": [
+                  "struggle",
+                  "peace",
+                  "fight",
+                  "disagreement"
+              ],
+              "correct": 1
+          },
+          {
+              "n": 75,
+              "text": "During the class ............ , Youssef tried to prove that he is right.",
+              "options": [
+                  "match",
+                  "race",
+                  "debate",
+                  "team"
+              ],
+              "correct": 2
+          },
+          {
+              "n": 76,
+              "text": "Listening is a key ............ of good communication.",
+              "options": [
+                  "song",
+                  "element",
+                  "book",
+                  "color"
+              ],
+              "correct": 1
+          },
+          {
+              "n": 77,
+              "text": "The fox caught the cheese and ran away. \"Ran away\" means ............ .",
+              "options": [
+                  "escaped",
+                  "stopped",
+                  "smiled",
+                  "laughed"
+              ],
+              "correct": 0
+          },
+          {
+              "n": 78,
+              "text": "His story about losing the money wasn't true. He ............ it up.",
+              "options": [
+                  "fell",
+                  "ran",
+                  "looked",
+                  "made"
+              ],
+              "correct": 3
+          },
+          {
+              "n": 79,
+              "text": "A ............ is a black bird that often has a loud call.",
+              "options": [
+                  "parrot",
+                  "rabbit",
+                  "crow",
+                  "fox"
+              ],
+              "correct": 2
+          },
+          {
+              "n": 80,
+              "text": "Birds use their ............ to eat and carry small seeds.",
+              "options": [
+                  "tails",
+                  "beaks",
+                  "feathers",
+                  "wings"
+              ],
+              "correct": 1
+          },
+          {
+              "n": 81,
+              "text": "Please, raise your ............ , I can't hear you.",
+              "options": [
+                  "voice",
+                  "tongue",
+                  "head",
+                  "hand"
               ],
               "correct": 0
           }

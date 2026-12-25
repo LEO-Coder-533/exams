@@ -684,6 +684,94 @@ window.EXAM_QUESTIONS = {
                   "eco-friendly"
               ],
               "answer": "eco-friendly"
+          },
+          {
+              "n": 63,
+              "text": "Stress affects your mental health badly. The word \"mental\" is related to your ............ .",
+              "options": [
+                  "heart",
+                  "mind",
+                  "emotions",
+                  "body"
+              ],
+              "answer": "mind"
+          },
+          {
+              "n": 64,
+              "text": "You should be careful about the ............ effects of the medicine to stay safe.",
+              "options": [
+                  "side",
+                  "good",
+                  "useful",
+                  "smart"
+              ],
+              "answer": "side"
+          },
+          {
+              "n": 65,
+              "text": "You should ............ a break to make your body fresh.",
+              "options": [
+                  "do",
+                  "take",
+                  "balance",
+                  "feed"
+              ],
+              "answer": "take"
+          },
+          {
+              "n": 66,
+              "text": "Reading helps students ............ useful habits.",
+              "options": [
+                  "build",
+                  "lose",
+                  "miss",
+                  "go"
+              ],
+              "answer": "build"
+          },
+          {
+              "n": 67,
+              "text": "The suffix \"............\" turns the word \"mental\" into an adverb.",
+              "options": [
+                  "-ness",
+                  "-ment",
+                  "-y",
+                  "-ly"
+              ],
+              "answer": "-ly"
+          },
+          {
+              "n": 68,
+              "text": "The synonym of \"reduce\" is \"............\" .",
+              "options": [
+                  "increase",
+                  "delete",
+                  "decrease",
+                  "pack"
+              ],
+              "answer": "decrease"
+          },
+          {
+              "n": 69,
+              "text": "Students should prepare for exams. The word \"prepare\" means \"............\" .",
+              "options": [
+                  "distract",
+                  "get ready",
+                  "lose",
+                  "forget"
+              ],
+              "answer": "get ready"
+          },
+          {
+              "n": 70,
+              "text": "The word \"............\" has the same meaning as \"specific\".",
+              "options": [
+                  "wrong",
+                  "exact",
+                  "helpful",
+                  "smooth"
+              ],
+              "answer": "exact"
           }
       ],
       "passages": {}
@@ -1339,6 +1427,248 @@ window.EXAM_QUESTIONS = {
                   "leave"
               ],
               "answer": "welcome"
+          },
+          {
+              "n": 60,
+              "text": "Drawing, writing, and designing can improve your ............ .",
+              "options": [
+                  "silence",
+                  "comfort",
+                  "creativity",
+                  "function"
+              ],
+              "answer": "creativity"
+          },
+          {
+              "n": 61,
+              "text": "We brainstormed over 50 ideas. This means we ............ 50 ideas.",
+              "options": [
+                  "flew up",
+                  "missed",
+                  "deleted",
+                  "thought of"
+              ],
+              "answer": "thought of"
+          },
+          {
+              "n": 62,
+              "text": "On Tuesday and Wednesday, we ............ prototypes.",
+              "options": [
+                  "won",
+                  "felt",
+                  "built",
+                  "sailed"
+              ],
+              "answer": "built"
+          },
+          {
+              "n": 63,
+              "text": "The synonym of \"safety\" is \"............\" .",
+              "options": [
+                  "pain",
+                  "danger",
+                  "harm",
+                  "security"
+              ],
+              "answer": "security"
+          },
+          {
+              "n": 64,
+              "text": "Farida's outfit was very amazing. The word \"amazing\" here means \"............\" .",
+              "options": [
+                  "stylish",
+                  "ancient",
+                  "ordinary",
+                  "ugly"
+              ],
+              "answer": "stylish"
+          },
+          {
+              "n": 65,
+              "text": "Students should learn ............ values such as respect and kindness.",
+              "options": [
+                  "moral",
+                  "problem",
+                  "digital",
+                  "medical"
+              ],
+              "answer": "moral"
+          },
+          {
+              "n": 66,
+              "text": "Good communication can help solve ............ between friends.",
+              "options": [
+                  "stories",
+                  "hobbies",
+                  "benefits",
+                  "conflicts"
+              ],
+              "answer": "conflicts"
+          },
+          {
+              "n": 67,
+              "text": "His teacher gave him some ............ on how to be a better speaker.",
+              "options": [
+                  "recommendations",
+                  "predictions",
+                  "arguments",
+                  "invitations"
+              ],
+              "answer": "recommendations"
+          },
+          {
+              "n": 68,
+              "text": "............ means knowing or noticing something.",
+              "options": [
+                  "Aware",
+                  "Asleep",
+                  "Unaware",
+                  "Silly"
+              ],
+              "answer": "Aware"
+          },
+          {
+              "n": 69,
+              "text": "The children have ............ types of toys. They have many types of them.",
+              "options": [
+                  "various",
+                  "empty",
+                  "new",
+                  "awful"
+              ],
+              "answer": "various"
+          },
+          {
+              "n": 70,
+              "text": "In a story, characters can ............ conflicts or make decisions.",
+              "options": [
+                  "mix",
+                  "dry",
+                  "solve",
+                  "draw"
+              ],
+              "answer": "solve"
+          },
+          {
+              "n": 71,
+              "text": "The opposite of fair is ............ .",
+              "options": [
+                  "determined",
+                  "confident",
+                  "practical",
+                  "unfair"
+              ],
+              "answer": "unfair"
+          },
+          {
+              "n": 72,
+              "text": "We can make a noun from the word \"imagine\" by adding the suffix ............ .",
+              "options": [
+                  "-ion",
+                  "-ed",
+                  "-ation",
+                  "-est"
+              ],
+              "answer": "-ation"
+          },
+          {
+              "n": 73,
+              "text": "She didn't lie about her mistakes. This means that she spoke ............ .",
+              "options": [
+                  "lazily",
+                  "unkindly",
+                  "negatively",
+                  "honestly"
+              ],
+              "answer": "honestly"
+          },
+          {
+              "n": 74,
+              "text": "The word \"conflict\" has the opposite meaning of ............ .",
+              "options": [
+                  "struggle",
+                  "peace",
+                  "fight",
+                  "disagreement"
+              ],
+              "answer": "peace"
+          },
+          {
+              "n": 75,
+              "text": "During the class ............ , Youssef tried to prove that he is right.",
+              "options": [
+                  "match",
+                  "race",
+                  "debate",
+                  "team"
+              ],
+              "answer": "debate"
+          },
+          {
+              "n": 76,
+              "text": "Listening is a key ............ of good communication.",
+              "options": [
+                  "song",
+                  "element",
+                  "book",
+                  "color"
+              ],
+              "answer": "element"
+          },
+          {
+              "n": 77,
+              "text": "The fox caught the cheese and ran away. \"Ran away\" means ............ .",
+              "options": [
+                  "escaped",
+                  "stopped",
+                  "smiled",
+                  "laughed"
+              ],
+              "answer": "escaped"
+          },
+          {
+              "n": 78,
+              "text": "His story about losing the money wasn't true. He ............ it up.",
+              "options": [
+                  "fell",
+                  "ran",
+                  "looked",
+                  "made"
+              ],
+              "answer": "made"
+          },
+          {
+              "n": 79,
+              "text": "A ............ is a black bird that often has a loud call.",
+              "options": [
+                  "parrot",
+                  "rabbit",
+                  "crow",
+                  "fox"
+              ],
+              "answer": "crow"
+          },
+          {
+              "n": 80,
+              "text": "Birds use their ............ to eat and carry small seeds.",
+              "options": [
+                  "tails",
+                  "beaks",
+                  "feathers",
+                  "wings"
+              ],
+              "answer": "beaks"
+          },
+          {
+              "n": 81,
+              "text": "Please, raise your ............ , I can't hear you.",
+              "options": [
+                  "voice",
+                  "tongue",
+                  "head",
+                  "hand"
+              ],
+              "answer": "voice"
           }
       ],
       "passages": {}
