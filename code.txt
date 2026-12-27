@@ -23,7 +23,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = '9';
+var SCRIPT_VERSION = '10';
 
 var SHEET_ID = '1TwKpeHLiFHqWFx8I87SyiT6xDLJ6KNnfz1UwQMjTj4U';
 var TAB = 'النتائج';
@@ -800,6 +800,27 @@ function mine_(data) {
   if (last < 2) return json({ ok: true, results: [] });
 
   var rows = sheet.getRange(2, 1, last - 1, HEADER.length).getValues();
+
+  /* درجات الأسئلة الكتابية مجمّعة بمعرّف المحاولة، عشان الصندوق يورّي الطالب نقص فين. */
+  var wByAttempt = {};
+  var wSheet = writtenSheet_();
+  var wLast = wSheet.getLastRow();
+  if (wLast > 1) {
+    var wRows = wSheet.getRange(2, 1, wLast - 1, WRITTEN_HEADER.length).getValues();
+    for (var k = 0; k < wRows.length; k++) {
+      var aid = String(wRows[k][9] || '').trim();
+      if (!aid) continue;
+      if (!wByAttempt[aid]) wByAttempt[aid] = [];
+      wByAttempt[aid].push({
+        n: Number(wRows[k][3]) || 0,
+        q: String(wRows[k][4] || ''),
+        a: String(wRows[k][5] || ''),
+        state: String(wRows[k][6] || ''),
+        grade: wRows[k][7] === '' || wRows[k][7] == null ? null : Number(wRows[k][7])
+      });
+    }
+  }
+
   var out = [];
   for (var i = 0; i < rows.length; i++) {
     if (String(rows[i][7]) !== studentId) continue;   /* عمود معرّف الطالب */
@@ -816,7 +837,8 @@ function mine_(data) {
       wrong: String(rows[i][10] || '')
         .split(',')
         .map(function (s) { return s.trim(); })
-        .filter(function (s) { return s !== ''; })
+        .filter(function (s) { return s !== ''; }),
+      written: wByAttempt[String(rows[i][8] || '').trim()] || []
     });
   }
   return json({ ok: true, results: out });

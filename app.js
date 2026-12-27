@@ -397,14 +397,17 @@
             var expected = (score != null && total != null && Number(total) > Number(score))
               ? Number(total) - Number(score) : 0;
             if (wrong && wrong.length !== expected) wrong = list[i].wrong || null;
+            var wrev = Array.isArray(row.written) ? row.written : [];
             if (
               list[i].score !== score ||
               list[i].total !== total ||
-              String(list[i].wrong || "") !== String(wrong || "")
+              String(list[i].wrong || "") !== String(wrong || "") ||
+              JSON.stringify(list[i].writtenReview || []) !== JSON.stringify(wrev)
             ) {
               list[i].score = score;
               list[i].total = total;
               list[i].wrong = wrong;
+              list[i].writtenReview = wrev;
               changed = true;
             }
             break;
@@ -993,7 +996,19 @@
        قبل ما نعرضها، عشان ما تتقريش حرف حرف وتطلع «السؤال ليس رقمًا». */
     var wrongNums = normalizeWrong(attempt.wrong);
 
+    /* بنك الأسئلة: questions.js للأمتحانات القديمة، وإلا ورقة papers.js
+       (امتحانات القطع والإعراب أسئلتها في papers.js مش في questions.js). */
     var bank = (window.EXAM_QUESTIONS || {})[attempt.examId];
+    if (!bank) {
+      var paperBank = (window.EXAM_PAPERS || {})[attempt.examId];
+      if (paperBank && paperBank.questions) {
+        bank = { questions: paperBank.questions.map(function (q) {
+          var copy = { n: q.n, text: q.text, options: q.options || [] };
+          if (typeof q.correct === "number" && q.options) copy.answer = q.options[q.correct];
+          return copy;
+        }), passages: paperBank.passages || {} };
+      }
+    }
     /* المراجعة بتيجي من السيرفر مع التصحيح (attempt.review): نص السؤال والإجابة الصح.
        دي الأولوية؛ البنك المحلي بقى احتياطي للمحاولات القديمة بس. */
     var review = Array.isArray(attempt.review) ? attempt.review : [];
@@ -1011,9 +1026,11 @@
     if (bank && bank.questions && attempt.answers && (!wrongNums || wrongNums.length !== expectedWrong)) {
       var derived = [];
       bank.questions.forEach(function (q) {
+        /* الأسئلة الكتابية مالهاش اختيارات، فمكانها مش هنا. */
+        if (!q.options || !q.options.length) return;
         var mine = attempt.answers[q.n];
         var idx = mine == null ? -1 : MARKS.indexOf(String(mine));
-        var rightIdx = q.options ? q.options.indexOf(q.answer) : -1;
+        var rightIdx = q.options.indexOf(q.answer);
         if (idx < 0 || rightIdx < 0 || idx !== rightIdx) derived.push(String(q.n));
       });
       if (derived.length === expectedWrong) wrongNums = derived;
@@ -1038,7 +1055,10 @@
     }
     sheetBody.appendChild(head);
 
-    if (!wrongNums || !wrongNums.length) {
+    var hasWrittenGraded = Array.isArray(attempt.writtenReview) && attempt.writtenReview.some(function (w) {
+      return w && w.grade != null && Number(w.grade) < 1;
+    });
+    if ((!wrongNums || !wrongNums.length) && !hasWrittenGraded) {
       sheetBody.appendChild(el("p", "empty", "محلتش ولا سؤال غلط. تمام كده."));
     } else {
       var wrap = el("div", "wrong-box");
@@ -1074,6 +1094,35 @@
         }
         wrap.appendChild(item);
       });
+      /* الأسئلة الكتابية: بعد التصحيح بنورّي الطالب نقص فين ودرجته في كل سؤال. */
+      var wrev = Array.isArray(attempt.writtenReview) ? attempt.writtenReview : [];
+      var wGraded = wrev.filter(function (w) { return w && w.grade != null && Number(w.grade) < 1; });
+      var wWaiting = wrev.filter(function (w) { return w && w.grade == null && w.state !== "غير مجابة"; });
+      if (wGraded.length) {
+        wrap.appendChild(el("p", "wrong-sec", "الأسئلة الكتابية"));
+        wGraded.forEach(function (w) {
+          var bankQ = null;
+          if (bank && bank.questions) {
+            for (var bi = 0; bi < bank.questions.length; bi++) {
+              if (String(bank.questions[bi].n) === String(w.n)) { bankQ = bank.questions[bi]; break; }
+            }
+          }
+          var it = el("div", "wrong-item");
+          it.appendChild(el("p", "wrong-n", "سؤال " + ar(w.n) + " (كتابي)"));
+          var wq = (bankQ && bankQ.text) || w.q || ("سؤال " + ar(w.n));
+          var wline = lineWith("wrong-q", "", wq);
+          wline.setAttribute("dir", dirOf(wq));
+          it.appendChild(wline);
+          it.appendChild(lineWith("wrong-mine", "إجابتك: ", w.a || "ماسبتش إجابة"));
+          var right = (bankQ && bankQ.answer) || "";
+          if (right) it.appendChild(lineWith("wrong-right", "الصح: ", right));
+          it.appendChild(lineWith("wrong-grade", "درجتك: ", ar(w.grade) + " من ١"));
+          wrap.appendChild(it);
+        });
+      }
+      if (wWaiting.length) {
+        wrap.appendChild(el("p", "wrong-sec", "فيه " + ar(wWaiting.length) + " سؤال كتابي لسه بيتصحح."));
+      }
       var scroller = el("div", "sheet-scroll");
       scroller.appendChild(wrap);
       sheetBody.appendChild(scroller);
