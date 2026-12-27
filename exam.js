@@ -156,6 +156,14 @@ function richText(node, value) {
  return newStudentId();
  }
 
+ /* لو اللينك جاي بمعرّف طالب غير اللي محفوظ على الجهاز، الاسم المحفوظ مش
+    اسم صاحب المحاولة: بنسأل تاني بدل ما ننسب المحاولة لطالب تاني. */
+ function needsName() {
+ if (!identity || !identity.name) return true;
+ if (studentIdParam && identity.studentId && identity.studentId !== studentIdParam) return true;
+ return false;
+ }
+
  function cleanQuestions(source, id) {
  if (!source || !Array.isArray(source.questions)) return [];
  var out = [];
@@ -170,6 +178,7 @@ function richText(node, value) {
  var options = [];
  var empty = false;
  q.options.forEach(function (o) {
+ if (typeof o !== "string" && typeof o !== "number") empty = true;
  var text = String(o == null ? "" : o).trim();
  if (!text) empty = true;
  options.push(text);
@@ -251,6 +260,8 @@ function richText(node, value) {
  var list = readAttempts();
  for (var i = list.length - 1; i >= 0; i--) {
  if (!list[i] || list[i].id !== attemptId) continue;
+ if (list[i].examId && list[i].examId !== examId) continue;
+ if (list[i].studentId && list[i].studentId !== studentId) continue;
  for (var key in patch) {
  if (Object.prototype.hasOwnProperty.call(patch, key)) list[i][key] = patch[key];
  }
@@ -260,6 +271,12 @@ function richText(node, value) {
  }
 
  /* ---------- مسودة الإجابات ---------- */
+
+ /* المسودة والمؤقت مربوطين بالمحاولة كاملة (attemptId + examId + studentId)
+    عشان مسودة ماتتنقلش لامتحان أو طالب تاني بالغلط. */
+ function attemptKey() {
+ return [attemptId || "", examId, studentId].join("|");
+ }
 
  function readDrafts() {
  try {
@@ -274,7 +291,7 @@ function richText(node, value) {
  if (!attemptId) return;
  try {
  var all = readDrafts();
- all[attemptId] = { answers: answers, savedAt: new Date().toISOString() };
+ all[attemptKey()] = { examId: examId, studentId: studentId, answers: answers, savedAt: new Date().toISOString() };
  localStorage.setItem(DRAFTS_KEY, JSON.stringify(all));
  } catch (e) {}
  }
@@ -282,8 +299,9 @@ function richText(node, value) {
  function loadDraft() {
  if (!attemptId) return;
  var all = readDrafts();
- var draft = all[attemptId];
+ var draft = all[attemptKey()];
  if (!draft || !draft.answers || typeof draft.answers !== "object") return;
+ if (draft.examId !== examId || draft.studentId !== studentId) return;
  questions.forEach(function (q) {
  var pick = draft.answers[q.n];
  if (typeof pick === "number" && pick >= 0 && pick < q.options.length) answers[q.n] = pick;
@@ -294,7 +312,7 @@ function richText(node, value) {
  if (!attemptId) return;
  try {
  var all = readDrafts();
- delete all[attemptId];
+ delete all[attemptKey()];
  localStorage.setItem(DRAFTS_KEY, JSON.stringify(all));
  } catch (e) {}
  }
@@ -317,7 +335,7 @@ function richText(node, value) {
  /* مفتاح المؤقت مربوط بالمحاولة عشان إعادة تحميل الصفحة ماترجّعش الوقت
     من الأول؛ ولو اللينك مش جايب معرّف محاولة بنستخدم الامتحان والطالب. */
  function timerKey() {
- return attemptId ? "at:" + attemptId : "ex:" + examId + "|" + studentId;
+ return "at:" + attemptKey();
  }
 
  function readDeadlines() {
@@ -945,6 +963,7 @@ function richText(node, value) {
 
  function openGate() {
  gateEl.hidden = false;
+ if (identity && identity.name && !gateName.value) gateName.value = identity.name;
  var main = document.getElementById("exam");
  if (main) main.inert = true;
  setTimeout(function () { gateName.focus(); }, 60);
@@ -1023,7 +1042,7 @@ function richText(node, value) {
  var done = findAttempt();
  if (done && done.score != null) { resumeIfScored(done); return; }
 
- if (!identity) { openGate(); return; }
+ if (needsName()) { openGate(); return; }
 
  loadDraft();
  buildMap();
