@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>كود السكربت — امتحاناتي</title>
+<style>
+  :root { --ink:#14161a; --muted:#5b6470; --line:#e4e6ea; --bg:#f7f7f6; --surface:#fff; --c:#0369a1; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 14px 40px; }
+  .bar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 12px; }
+  h1 { margin:0; font-size:17px; font-weight:800; }
+  .copy { border:0; border-radius:12px; padding:11px 18px; background:var(--c); color:#fff; font:inherit; font-size:15px; font-weight:700; cursor:pointer; flex:none; }
+  .copy:active { transform: translateY(1px); }
+  .copy.ok { background:#047857; }
+  pre {
+    margin:0; padding:16px; background:var(--surface); border:1px solid var(--line); border-radius:14px;
+    direction: ltr; text-align: left; unicode-bidi: isolate;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Courier New", monospace;
+    font-size: 13px; line-height: 1.55; white-space: pre; overflow:auto; tab-size: 2;
+  }
+  .note { margin:10px 0 0; font-size:12.5px; color:var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <h1>كود السكربت (Apps Script)</h1>
+    <button class="copy" id="copy" type="button">انسخ الكود</button>
+  </div>
+  <pre id="code">/**
+ * امتحاناتي — سكريبت النتايج والتصحيح والإجابات الكتابة
+ * نسخة ٧: التحقق من كلمة سر المعلّم على السيرفر + عمود النسبة + ورقة «إجابات كتابة».
+ *
+ *   save      — بيستلم نتيجة محاولة (اختياري أو فيه كتابة)، بيمنع التكرار بنفس
+ *               معرّف المحاولة، بيكتب صف في ورقة «النتائج»، وبيكتب إجابات الطالب
+ *               المقالية في ورقة «إجابات كتابة» (صف لكل سؤال) لو اتبعتت معاه.
+ *   submit    — تصحيح على السيرفر (اختياري بس) — متوافق مع أي صفحة قديمة.
+ *   paper     — بيرجّع ورقة الامتحان (الأسئلة والاختيارات بس، من غير أي إجابة صح).
+ *   mine      — نتيجة طالب واحد بس بمعرّف جهازه.
+ *   adminLogin— كلمة سر لوحة المعلّم؛ التحقق هنا وبس، مش في ملفات الموقع.
+ *   recalc    — بيعيد حساب عمود النسبة من الدرجة والمنهج، وبيقفل حالة الإجابات
+ *               اللي اتكتبت درجتها في ورقة «إجابات كتابة».
+ *   pending   — بيرجّع عدد الإجابات الكتابة اللي لسه من غير درجة (رقم وبس).
+ *
+ * اللي لازم 3ly يعمله: يحط كلمة السر في سطر TEACHER_PASSWORD تحت، وبعدين
+ * Deploy -&gt; Manage deployments -&gt; Edit -&gt; Version: New version -&gt; Deploy
+ * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
+ */
+/* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
+var SCRIPT_VERSION = &#x27;7&#x27;;
+
+var SHEET_ID = &#x27;1TwKpeHLiFHqWFx8I87SyiT6xDLJ6KNnfz1UwQMjTj4U&#x27;;
+var TAB = &#x27;النتائج&#x27;;
+
+/* ورقة الإجابات المقالية: صف لكل سؤال، عشان تتصحح وتتقرا سؤال سؤال. */
+var WRITTEN_TAB = &#x27;إجابات كتابة&#x27;;
+var WRITTEN_HEADER = [
+  &#x27;التاريخ والوقت&#x27;,
+  &#x27;الاسم&#x27;,
+  &#x27;الامتحان&#x27;,
+  &#x27;رقم السؤال&#x27;,
+  &#x27;السؤال&#x27;,
+  &#x27;إجابة الطالب&#x27;,
+  &#x27;الحالة&#x27;,
+  &#x27;الدرجة&#x27;,
+  &#x27;معرّف الطالب&#x27;,
+  &#x27;معرّف المحاولة&#x27;
+];
+var WRITTEN_PENDING = &#x27;مستنية تصحيح&#x27;;
+var WRITTEN_DONE = &#x27;اتصححت&#x27;;
+
+/* الأعمدة التسعة الأولى ثابتة زي ما هي. الجديد بيتضاف في الآخر بس. */
+var HEADER = [
+  &#x27;التاريخ والوقت&#x27;,
+  &#x27;الاسم&#x27;,
+  &#x27;الامتحان&#x27;,
+  &#x27;الدرجة&#x27;,
+  &#x27;من إجمالي&#x27;,
+  &#x27;النسبة&#x27;,
+  &#x27;أول محاولة أو مكررة&#x27;,
+  &#x27;معرّف الطالب&#x27;,
+  &#x27;معرّف المحاولة&#x27;,
+  &#x27;عدد الغلط&#x27;,
+  &#x27;أرقام الأسئلة الغلط&#x27;
+];
+
+/* ============================================================
+   كلمة سر لوحة المعلّم.
+   مكانها هنا في السكريبت وبس - مش في أي ملف من ملفات الموقع.
+   اكتب الكلمة بنفسك بين علامتي التنصيص، احفظ، وبعدين:
+   Deploy -&gt; Manage deployments -&gt; Edit -&gt; Version: New version -&gt; Deploy.
+   ============================================================ */
+var TEACHER_PASSWORD = &#x27;حط كلمة السر هنا&#x27;;
+
+/* عدد محاولات الدخول الغلط المسموحة قبل ما نقفل الباب شوية. */
+var LOGIN_TRIES = 8;
+var LOGIN_WINDOW_SECONDS = 600;
+
+var MIN_ID = 16;      /* أقل طول لمعرّف الطالب اللي نقبله كتوكن */
+var MAX_NAME = 40;
+var MAX_EXAM = 120;
+var MAX_WRONG = 60;
+
+/* الإجابات المقالية: قد إيه نقبل لكل محاولة، وطول النص المسموح. */
+var MAX_WRITTEN = 40;
+var MAX_ANSWER = 1500;
+var MAX_QUESTION = 400;
+
+/* ============================================================
+   الأوراق — الأسئلة والإجابة الصح بتعيش هنا بس.
+   الصفحة بتاخد نسخة من غير correct، فمفيش مفتاح إجابات في المتصفح.
+   ============================================================ */
+
+var PAPERS = {
+  &#x27;science-u4-geo&#x27;: {
+    id: &#x27;science-u4-geo&#x27;,
+    subject: &#x27;علوم&#x27;,
+    title: &#x27;الوحدة الرابعة: تاريخ كوكب الأرض&#x27;,
+    subtitle: &#x27;السجل الحفري والأزمنة الجيولوجية&#x27;,
+    count: 19,
+    countWord: &#x27;سؤال&#x27;,
+    questions: [
+      { n: 1,
+        text: &#x27;ماذا يُقصد بالحفرية؟&#x27;,
+        options: [&#x27;بقايا كائن حي عاش حديثًا&#x27;, &#x27;بقايا محفوظة لكائنات عاشت في الماضي السحيق&#x27;, &#x27;طبقات الصخور الرسوبية&#x27;, &#x27;معادن توجد في باطن الأرض&#x27;],
+        correct: 1 },
+      { n: 2,
+        text: &#x27;يمثل ......... التفاصيل الداخلية لهيكل كائن حي قديم.&#x27;,
+        options: [&#x27;الطابع&#x27;, &#x27;القالب&#x27;, &#x27;الحفرية المرشدة&#x27;, &#x27;حفرية الأثر&#x27;],
+        correct: 1 },
+      { n: 3,
+        text: &#x27;ماذا يُقصد بمقياس الزمن الجيولوجي؟&#x27;,
+        options: [&#x27;جهاز لقياس الزمن قديمًا&#x27;, &#x27;تقسيم تاريخ الأرض إلى فترات زمنية&#x27;, &#x27;طريقة لتحديد كثافة الصخور&#x27;, &#x27;جدول يوضح ترتيب طبقات الأرض&#x27;],
+        correct: 1 },
+      { n: 4,
+        text: &#x27;من أمثلة حفريات كائن كامل حفرية ......... المحفوظة في الجليد.&#x27;,
+        options: [&#x27;الأركيوبتركس&#x27;, &#x27;الأمونيت&#x27;, &#x27;الماموث&#x27;, &#x27;ثلاثيات الفصوص&#x27;],
+        correct: 2 },
+      { n: 5,
+        text: &#x27;إذا وجدت في تتابع طبقي صخري لم يتعرض للتشوه حفرية ديناصور في طبقة سفلية (X)، وحفرية حيوان ثديي في طبقة تعلوها (Y)، فماذا تستنتج؟&#x27;,
+        options: [&#x27;الثدييات سبقت الديناصورات في الظهور على كوكب الأرض&#x27;, &#x27;طبقة الصخور (X) أقدم من طبقة الصخور (Y)&#x27;, &#x27;طبقة الصخور (Y) أقدم من طبقة الصخور (X)&#x27;, &#x27;الديناصورات أثقل وزنًا من الثدييات&#x27;],
+        correct: 1 },
+      { n: 6,
+        text: &#x27;من المعادن التي تحل محل المواد العضوية في الحفريات المتحجرة مادة .........&#x27;,
+        options: [&#x27;البازلت&#x27;, &#x27;الجرانيت&#x27;, &#x27;السيليكا&#x27;, &#x27;الحجر الجيري&#x27;],
+        correct: 2 },
+      { n: 7,
+        text: &#x27;أي مما يلي يُعد مثالًا على التراكيب المتماثلة؟&#x27;,
+        options: [&#x27;جناح الفراشة وجناح الطائر&#x27;, &#x27;زعنفة الحوت وذراع الإنسان&#x27;, &#x27;جناح الخفاش وجناح الحشرة&#x27;, &#x27;زعنفة السمكة وجناح الخفاش&#x27;],
+        correct: 1 },
+      { n: 8,
+        text: &#x27;ما المقصود بقانون التعاقب الطبقي؟&#x27;,
+        options: [&#x27;في أي تتابع صخري رسوبي لم يتعرض للتشوه تكون الطبقات الأقدم في الأسفل والأحدث في الأعلى&#x27;, &#x27;تحديد العمر الفعلي للصخور بواسطة النشاط الإشعاعي&#x27;, &#x27;انتشار الحفريات في طبقات تنتمي لأزمنة جيولوجية متعددة&#x27;, &#x27;ترتيب الكائنات الحية حسب درجة تعقيدها&#x27;],
+        correct: 0 },
+      { n: 9,
+        text: &#x27;أي نوع من الحفريات التالية يُعد اختيارًا أفضل للحصول على عينة سليمة من أنسجة رخوة لكائن منقرض؟&#x27;,
+        options: [&#x27;حفرية الطابع للكائن في الحجر الجيري&#x27;, &#x27;حفرية أثر أقدام الكائن في طين متصلب&#x27;, &#x27;حفرية متحجرة للكائن&#x27;, &#x27;حفرية جسم الكائن كاملًا محفوظة في الجليد&#x27;],
+        correct: 3 },
+      { n: 10,
+        text: &#x27;تسمى الكوارث التي تؤدي إلى اختفاء أكثر من ٧٥٪ من الأنواع الحية في فترة قصيرة بـ .........&#x27;,
+        options: [&#x27;الانقراض الجماعي&#x27;, &#x27;الانتخاب الطبيعي&#x27;, &#x27;السعة التحملية&#x27;, &#x27;الانتخاب الصناعي&#x27;],
+        correct: 0 },
+      { n: 11,
+        text: &#x27;أي مما يلي يُعد من مميزات الحفريات المرشدة؟&#x27;,
+        options: [&#x27;انتشارها المحدود في منطقة معينة&#x27;, &#x27;وجودها في طبقات تنتمي لأزمنة جيولوجية متعددة&#x27;, &#x27;انتشارها الواسع، واستمرار وجودها لفترة قصيرة&#x27;, &#x27;وجودها في الصخور النارية والمتحولة&#x27;],
+        correct: 2 },
+      { n: 12,
+        text: &#x27;يجمع الأركيوبتركس بين صفات ......... وصفات الطيور ويُعد حلقة وصل بينهما.&#x27;,
+        options: [&#x27;الأسماك&#x27;, &#x27;البرمائيات&#x27;, &#x27;الثدييات&#x27;, &#x27;الزواحف&#x27;],
+        correct: 3 },
+      { n: 13,
+        text: &#x27;ماذا نستنتج من تشريح الجناحين لنوعين من الكائنات الطائرة، أحدهما مدعوم بعظام، والآخر يمثل امتدادًا للهيكل الخارجي للكائن؟&#x27;,
+        options: [&#x27;وجود روابط تطورية بينهما&#x27;, &#x27;لا يوجد أصل مشترك قريب بينهما&#x27;, &#x27;أيهما تطورا من نوع واحد نتيجة انعزال جغرافي&#x27;, &#x27;أيهما تطورا من نوع واحد نتيجة طفرات جينية&#x27;],
+        correct: 1 },
+      { n: 14,
+        text: &#x27;ما المقصود بالسجل الصخري؟&#x27;,
+        options: [&#x27;جميع طبقات الصخور وتكوينها في القشرة الأرضية&#x27;, &#x27;العناصر المشعة غير المستقرة في القشرة الأرضية&#x27;, &#x27;تصنيف الكائنات الحية حسب أزمنة ظهورها&#x27;, &#x27;نوع من الحفريات يدل على عمر الطبقة&#x27;],
+        correct: 0 },
+      { n: 15,
+        text: &#x27;أي العوامل التالية قد يؤدي إلى الانقراض الجماعي لبعض الكائنات؟&#x27;,
+        options: [&#x27;الانعزال الجغرافي&#x27;, &#x27;وفرة الغذاء&#x27;, &#x27;التغيرات البيئية الحادة&#x27;, &#x27;زيادة التنوع الحيوي&#x27;],
+        correct: 2 },
+      { n: 16,
+        text: &#x27;ما المقصود بالعناصر المشعة غير المستقرة؟&#x27;,
+        options: [&#x27;عناصر تبقى في القشرة الأرضية دون تحلل&#x27;, &#x27;عناصر تتحلل تلقائيًا بمعدل ثابت وتُستخدم في تحديد العمر المطلق للصخور، مثل اليورانيوم ٢٣٨ والكربون ١٤&#x27;, &#x27;معادن تحل محل المواد العضوية في الحفريات المتحجرة&#x27;, &#x27;عناصر تُستخدم في تحديد العمر النسبي بترتيب الطبقات&#x27;],
+        correct: 1 },
+      { n: 17,
+        text: &#x27;إذا احتوت عينة صخرية على ٥٠٪ فقط من الكمية الأصلية لعنصر مشع، كم عدد فترات «عمر النصف» التي مرت على هذا الصخر؟&#x27;,
+        options: [&#x27;فترة واحدة&#x27;, &#x27;فترتان&#x27;, &#x27;ثلاث فترات&#x27;, &#x27;أربع فترات&#x27;],
+        correct: 0 },
+      { n: 18,
+        text: &#x27;يُستدل من وجود حفريات لكائنات بحرية في منطقة صحراوية حالية على ................&#x27;,
+        options: [&#x27;حدوث زلازل مدمرة في المنطقة&#x27;, &#x27;أن المنطقة كانت مغطاة بالماء قديمًا&#x27;, &#x27;عدم تغير سطح الأرض منذ تكونها&#x27;, &#x27;انتقال هذه الكائنات للعيش في الصحراء&#x27;],
+        correct: 1 },
+      { n: 19,
+        text: &#x27;أي مما يلي يُعتبر طريقة دقيقة لتحديد عُمر عينة من الصخور بالسنوات؟&#x27;,
+        options: [&#x27;قانون التعاقب الطبقي&#x27;, &#x27;الحفريات المرشدة&#x27;, &#x27;التحلل الإشعاعي&#x27;, &#x27;التشريح المقارن&#x27;],
+        correct: 2 }
+    ]
+  }
+};
+
+/* ============================================================
+   لوحة المعلّم: التحقق من كلمة السر بيحصل هنا على السيرفر.
+   الصفحة بتبعت الكلمة، وإحنا بنرد {ok:true} ولينك الشيت بس لو الكلمة صح.
+   مفيش أي كلمة سر في ملفات الموقع المنشورة.
+   ============================================================ */
+function adminLogin_(data) {
+  var pass = String(data &amp;&amp; data.password != null ? data.password : &#x27;&#x27;);
+
+  /* لسه محدش حط كلمة سر في السطر اللي فوق. */
+  if (!TEACHER_PASSWORD || TEACHER_PASSWORD.indexOf(&#x27;حط كلمة السر&#x27;) === 0) {
+    return json({ ok: false, error: &#x27;no_password_set&#x27; });
+  }
+
+  var cache = CacheService.getScriptCache();
+  var tries = Number(cache.get(&#x27;adminTries&#x27;) || 0);
+  if (tries &gt;= LOGIN_TRIES) return json({ ok: false, error: &#x27;too_many&#x27; });
+
+  if (pass !== TEACHER_PASSWORD) {
+    cache.put(&#x27;adminTries&#x27;, String(tries + 1), LOGIN_WINDOW_SECONDS);
+    return json({ ok: false, error: &#x27;wrong_password&#x27;, triesLeft: LOGIN_TRIES - tries - 1 });
+  }
+
+  cache.remove(&#x27;adminTries&#x27;);
+  return json({
+    ok: true,
+    sheetUrl: &#x27;https://docs.google.com/spreadsheets/d/&#x27; + SHEET_ID + &#x27;/edit&#x27;
+  });
+}
+
+function json(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var p = (e &amp;&amp; e.parameter) || {};
+  if (String(p.action || &#x27;&#x27;) === &#x27;mine&#x27;) return mine_(p);
+  if (String(p.action || &#x27;&#x27;) === &#x27;paper&#x27;) return paper_(p);
+  if (String(p.action || &#x27;&#x27;) === &#x27;pending&#x27;) return pending_(p);
+  if (String(p.action || &#x27;&#x27;) === &#x27;recalc&#x27;) return recalc_();
+  return json({ ok: true, alive: true, version: SCRIPT_VERSION });
+}
+
+function doPost(e) {
+  var data = {};
+  try {
+    data = JSON.parse((e &amp;&amp; e.postData &amp;&amp; e.postData.contents) || &#x27;{}&#x27;);
+  } catch (err) {
+    return json({ ok: false, error: &#x27;bad_json&#x27; });
+  }
+  var action = String(data.action || &#x27;&#x27;);
+  if (action === &#x27;paper&#x27;) return paper_(data);
+  if (action === &#x27;submit&#x27;) return submit_(data);
+  if (action === &#x27;save&#x27;) return saveAttempt_(data);
+  if (action === &#x27;mine&#x27;) return mine_(data);
+  if (action === &#x27;adminLogin&#x27;) return adminLogin_(data);
+  if (action === &#x27;recalc&#x27;) return recalc_();
+  if (action === &#x27;pending&#x27;) return pending_(data);
+  return json({ ok: false, error: &#x27;unknown_action&#x27; });
+}
+
+/* ورقة للعرض: نفس الأسئلة والاختيارات بالترتيب، من غير correct. */
+function paper_(data) {
+  var id = clean_(data.exam, MAX_EXAM);
+  var paper = PAPERS[id];
+  if (!paper) return json({ ok: false, error: &#x27;unknown_exam&#x27; });
+  var questions = [];
+  for (var i = 0; i &lt; paper.questions.length; i++) {
+    var q = paper.questions[i];
+    var options = [];
+    for (var k = 0; k &lt; q.options.length; k++) options.push(String(q.options[k]));
+    questions.push({ n: q.n, text: q.text, options: options });
+  }
+  return json({
+    ok: true,
+    version: SCRIPT_VERSION,
+    paper: {
+      id: paper.id,
+      subject: paper.subject,
+      title: paper.title,
+      subtitle: paper.subtitle,
+      count: paper.count,
+      countWord: paper.countWord,
+      questions: questions
+    }
+  });
+}
+
+/* تصحيح على السيرفر: بنستلم اختيارات الطالب، بنحسب الدرجة والغلط هنا. */
+function submit_(data) {
+  var id = clean_(data.exam, MAX_EXAM);
+  var paper = PAPERS[id];
+  if (!paper) return json({ ok: false, error: &#x27;unknown_exam&#x27; });
+
+  var name = clean_(data.name, MAX_NAME);
+  var studentId = clean_(data.studentId, 64);
+  var attemptId = clean_(data.attemptId, 64);
+  var answers = data.answers &amp;&amp; typeof data.answers === &#x27;object&#x27; ? data.answers : null;
+
+  if (!name) return json({ ok: false, error: &#x27;missing&#x27; });
+  if (studentId.length &lt; MIN_ID) return json({ ok: false, error: &#x27;no_id&#x27; });
+  if (attemptId.length &lt; 8) return json({ ok: false, error: &#x27;no_attempt&#x27; });
+  if (!answers) return json({ ok: false, error: &#x27;no_answers&#x27; });
+
+  var score = 0;
+  var wrong = [];
+  var review = [];
+  var picked = {};
+
+  for (var i = 0; i &lt; paper.questions.length; i++) {
+    var q = paper.questions[i];
+    var raw = answers[String(q.n)];
+    var pick = (raw === null || raw === undefined || String(raw).trim() === &#x27;&#x27;) ? null : Number(raw);
+    if (pick === null || !isFinite(pick) || pick % 1 !== 0 || pick &lt; 0 || pick &gt;= q.options.length) pick = null;
+    picked[q.n] = pick;
+    if (pick === q.correct) {
+      score++;
+    } else {
+      wrong.push(q.n);
+      review.push({
+        n: q.n,
+        text: q.text,
+        correct: q.options[q.correct],
+        picked: pick === null ? &#x27;&#x27; : q.options[pick]
+      });
+    }
+  }
+
+  var total = paper.questions.length;
+  var written = writeRow_(name, paper.title, score, total, wrong, studentId, attemptId, normalizeWritten_(data));
+
+  return json({
+    ok: true,
+    version: SCRIPT_VERSION,
+    score: score,
+    total: total,
+    wrong: wrong,
+    review: review,
+    duplicate: !!written.duplicate,
+    repeat: !!written.repeat,
+    written: written.written || 0
+  });
+}
+
+function sheet_() {
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var sheet = ss.getSheetByName(TAB) || ss.getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADER);
+    return sheet;
+  }
+  /* لو الشيت قديم بتسع أعمدة، نضيف عنوانين العمودين الجديدين من غير ما نلمس القديم. */
+  var width = sheet.getLastColumn();
+  if (width &lt; HEADER.length) {
+    sheet.getRange(1, width + 1, 1, HEADER.length - width).setValues([HEADER.slice(width)]);
+  }
+  return sheet;
+}
+
+function clean_(value, max) {
+  return String(value == null ? &#x27;&#x27; : value).replace(/[\r\n\t]/g, &#x27; &#x27;).trim().slice(0, max);
+}
+
+function wrongNumbers_(data) {
+  var wrong = data.wrong;
+  if (!wrong &amp;&amp; data.answers &amp;&amp; data.key) {
+    wrong = [];
+    for (var n in data.key) {
+      if (!Object.prototype.hasOwnProperty.call(data.key, n)) continue;
+      var mine = data.answers[n] == null ? &#x27;&#x27; : String(data.answers[n]).trim();
+      var right = data.key[n] == null ? &#x27;&#x27; : String(data.key[n]).trim();
+      if (mine !== right) wrong.push(n);
+    }
+  }
+  if (!wrong || !wrong.length) return [];
+  var out = [];
+  for (var i = 0; i &lt; wrong.length &amp;&amp; out.length &lt; MAX_WRONG; i++) {
+    var v = clean_(wrong[i], 8);
+    if (v) out.push(v);
+  }
+  return out;
+}
+
+/* كتابة صف واحد. بترجّع {duplicate, repeat} ومش بترجّع أي بيانات تانية. */
+/* الأرقام اللي جاية من الشيت بترجع نص أو رقم أو تاريخ — بنحوّلها رقم أو null. */
+function num_(value) {
+  if (value === &#x27;&#x27; || value == null) return null;
+  var n = Number(String(value).replace(/[%\s]/g, &#x27;&#x27;).replace(/[٠-٩]/g, function (d) {
+    return String(d.charCodeAt(0) - 0x0660);
+  }));
+  return isFinite(n) ? n : null;
+}
+
+/* ---------- الإجابات المقالية ---------- */
+
+/* بنستقبل الإجابات بأي شكل من الأشكال دي:
+   [{n: 3, q: &#x27;...&#x27;, a: &#x27;...&#x27;}]  أو  [{n:3, answer:&#x27;...&#x27;}]  أو  [[3, &#x27;...&#x27;]]  أو  {&quot;3&quot;: &quot;...&quot;} */
+function normalizeWritten_(data) {
+  var raw = data ? data.written : null;
+  if (raw == null) raw = data ? data.writtenAnswers : null;
+  if (!raw) return [];
+
+  var out = [];
+
+  function add_(n, q, a) {
+    if (out.length &gt;= MAX_WRITTEN) return;
+    var number = clean_(n, 8);
+    if (!number) return;
+    if (a &amp;&amp; typeof a === &#x27;object&#x27;) a = &#x27;&#x27;;
+    out.push({
+      n: number,
+      q: clean_(q, MAX_QUESTION),
+      a: clean_(a, MAX_ANSWER)
+    });
+  }
+
+  if (Array.isArray(raw)) {
+    for (var i = 0; i &lt; raw.length; i++) {
+      var item = raw[i];
+      if (item == null) continue;
+      if (Array.isArray(item)) { add_(item[0], &#x27;&#x27;, item[1]); continue; }
+      if (typeof item === &#x27;object&#x27;) {
+        var answer = item.a;
+        if (answer == null) answer = item.answer;
+        if (answer == null) answer = item.text;
+        if (answer == null) answer = item.value;
+        var question = item.q;
+        if (question == null) question = item.question;
+        if (question == null) question = item.stem;
+        add_(item.n, question, answer);
+      }
+    }
+  } else if (typeof raw === &#x27;object&#x27;) {
+    for (var key in raw) {
+      if (!Object.prototype.hasOwnProperty.call(raw, key)) continue;
+      add_(key, &#x27;&#x27;, raw[key]);
+    }
+  }
+
+  return out;
+}
+
+/* ورقة «إجابات كتابة» — بتتعمل لوحدها أول مرة، ومفيش عمود بيتغير مكانه. */
+function writtenSheet_() {
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var sheet = ss.getSheetByName(WRITTEN_TAB);
+  if (!sheet) sheet = ss.insertSheet(WRITTEN_TAB);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(WRITTEN_HEADER);
+    sheet.setFrozenRows(1);
+    return sheet;
+  }
+  var width = sheet.getLastColumn();
+  if (width &lt; WRITTEN_HEADER.length) {
+    sheet.getRange(1, width + 1, 1, WRITTEN_HEADER.length - width)
+      .setValues([WRITTEN_HEADER.slice(width)]);
+  }
+  return sheet;
+}
+
+/* بيكتب صف لكل سؤال. بيرجّع عدد الصفوف اللي اتكتبت (صفر لو المحاولة متسجلة قبل كده). */
+function writeWritten_(items, name, exam, studentId, attemptId) {
+  if (!items || !items.length) return 0;
+
+  var sheet = writtenSheet_();
+  var last = sheet.getLastRow();
+
+  if (last &gt; 1) {
+    var ids = sheet.getRange(2, 10, last - 1, 1).getValues();  /* معرّف المحاولة */
+    for (var i = 0; i &lt; ids.length; i++) {
+      if (String(ids[i][0]) === attemptId) return 0;            /* اتكتبت خلاص */
+    }
+  }
+
+  var stamp = Utilities.formatDate(new Date(), &#x27;Africa/Cairo&#x27;, &#x27;yyyy-MM-dd HH:mm:ss&#x27;);
+  var rows = [];
+  for (var k = 0; k &lt; items.length; k++) {
+    rows.push([
+      stamp,
+      name,
+      exam,
+      items[k].n,
+      items[k].q,
+      items[k].a,
+      WRITTEN_PENDING,
+      &#x27;&#x27;,
+      studentId,
+      attemptId
+    ]);
+  }
+
+  var start = sheet.getLastRow() + 1;
+  /* الأعمدة دي لازم تفضل نص: رقم السؤال (٤)، معرّف الطالب (٩)، معرّف المحاولة (١٠). */
+  sheet.getRange(start, 4, rows.length, 1).setNumberFormat(&#x27;@&#x27;);
+  sheet.getRange(start, 9, rows.length, 2).setNumberFormat(&#x27;@&#x27;);
+  sheet.getRange(start, 1, rows.length, WRITTEN_HEADER.length).setValues(rows);
+  return rows.length;
+}
+
+/* كتابة صف واحد في «النتائج» + صفوف الإجابات الكتابة، تحت قفل واحد.
+   بترجّع {duplicate, repeat, written} ومش بترجّع أي بيانات تانية. */
+function writeRow_(name, exam, score, total, wrong, studentId, attemptId, written) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return { duplicate: false, repeat: false, busy: true, written: 0 };
+
+  try {
+    var sheet = sheet_();
+    var last = sheet.getLastRow();
+    var width = Math.min(sheet.getMaxColumns(), HEADER.length);
+    /* بنقرأ معرّف الطالب (٨) ومعرّف المحاولة (٩) واسم الامتحان (٣) على الأقل. */
+    var rows = last &gt; 1 ? sheet.getRange(2, 1, last - 1, width).getValues() : [];
+
+    var sameExam = 0;
+    var already = false;
+    for (var i = 0; i &lt; rows.length; i++) {
+      if (String(rows[i][7]) !== studentId) continue;          /* معرّف الطالب */
+      if (String(rows[i][8]) === attemptId) already = true;    /* نفس المحاولة */
+      if (String(rows[i][2]) === exam) sameExam++;
+    }
+
+    /* نفس المحاولة اتبعتت تاني (دبل كليك أو نت قطع وردّت) — مش بنسجّل صف جديد. */
+    if (already) return { duplicate: true, repeat: sameExam &gt; 1, written: 0 };
+
+    var repeat = sameExam &gt; 0;
+
+    /* الأعمدة دي لازم تفضل نص: معرّف الطالب (٨)، معرّف المحاولة (٩)، أرقام الأسئلة (١١).
+       من غير كده شيت جوجل بيقرا &quot;2, 3, 5&quot; تاريخ و&quot;11&quot; رقم، والطالب يشوف تاريخ بدل رقم السؤال. */
+    var row = sheet.getLastRow() + 1;
+    [8, 9, 11].forEach(function (col) {
+      sheet.getRange(row, col).setNumberFormat(&#x27;@&#x27;);
+    });
+
+    sheet.appendRow([
+      Utilities.formatDate(new Date(), &#x27;Africa/Cairo&#x27;, &#x27;yyyy-MM-dd HH:mm:ss&#x27;),
+      name,
+      exam,
+      score === null ? &#x27;&#x27; : score,   /* الدرجة: من الامتحان لو اختياري، فاضية لو مستنية تصحيح */
+      total || &#x27;&#x27;,
+      /* النسبة: بتتحسب هنا وقت الكتابة (مش محتاجة لصق أو معادلة في الشيت). */
+      (score === null || !total) ? &#x27;&#x27; : Math.round(score / total * 100) + &#x27;%&#x27;,
+      repeat ? &#x27;مكررة&#x27; : &#x27;أولى&#x27;,
+      studentId,
+      attemptId,
+      wrong.length,
+      /* حاجتين مع بعض عشان مفيش لغة في الشيت تحوّلها تاريخ:
+         الشرطة اللي في الأول بتجبر الخلية تبقى نص حرفي، والفاصلة العربي مش فاصل أرقام.
+         الشيت بيشيل الشرطة وقت الحفظ، والموقع بيفصل على النوعين. */
+      &quot;&#x27;&quot; + wrong.join(&#x27;، &#x27;)
+    ]);
+
+    var writtenRows = writeWritten_(written, name, exam, studentId, attemptId);
+
+    return { duplicate: false, repeat: repeat, written: writtenRows };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/* إعادة حساب عمود النسبة (٦) من الدرجة (٤) والمنهج (٥)، وقفل حالة الإجابات الكتابة
+   اللي اتكتبت درجتها. بتتنادى بعد التصحيح اليدوي في الشيت. */
+function recalc_() {
+  var sheet = sheet_();
+  var last = sheet.getLastRow();
+  var updated = 0;
+
+  if (last &gt; 1) {
+    var width = Math.min(sheet.getMaxColumns(), HEADER.length);
+    var rows = sheet.getRange(2, 1, last - 1, width).getValues();
+    for (var i = 0; i &lt; rows.length; i++) {
+      var score = num_(rows[i][3]);
+      var total = num_(rows[i][4]);
+      if (score === null || !total) continue;
+      var want = Math.round(score / total * 100) + &#x27;%&#x27;;
+      var have = String(rows[i][5] == null ? &#x27;&#x27; : rows[i][5]).trim();
+      if (have === want) continue;
+      sheet.getRange(i + 2, 6).setValue(want);
+      updated++;
+    }
+  }
+
+  var closed = 0;
+  var written = writtenSheet_();
+  var wLast = written.getLastRow();
+  if (wLast &gt; 1) {
+    var wRows = written.getRange(2, 7, wLast - 1, 2).getValues();   /* الحالة + الدرجة */
+    for (var k = 0; k &lt; wRows.length; k++) {
+      var grade = String(wRows[k][1] == null ? &#x27;&#x27; : wRows[k][1]).trim();
+      var state = String(wRows[k][0] == null ? &#x27;&#x27; : wRows[k][0]).trim();
+      if (grade === &#x27;&#x27; || state === WRITTEN_DONE) continue;
+      written.getRange(k + 2, 7).setValue(WRITTEN_DONE);
+      closed++;
+    }
+  }
+
+  return json({ ok: true, version: SCRIPT_VERSION, percents: updated, writtenClosed: closed });
+}
+
+/* كام إجابة كتابة لسه من غير درجة — رقم بس، من غير أي بيانات طلبة. */
+function pending_() {
+  var sheet = writtenSheet_();
+  var last = sheet.getLastRow();
+  if (last &lt; 2) return json({ ok: true, version: SCRIPT_VERSION, pending: 0 });
+
+  var rows = sheet.getRange(2, 7, last - 1, 2).getValues();
+  var pending = 0;
+  for (var i = 0; i &lt; rows.length; i++) {
+    if (String(rows[i][1] == null ? &#x27;&#x27; : rows[i][1]).trim() === &#x27;&#x27;) pending++;
+  }
+  return json({ ok: true, version: SCRIPT_VERSION, pending: pending });
+}
+
+/* كتابة فقط، للصفحات القديمة أو أي امتحان بيبعت درجته جاهزة. */
+function saveAttempt_(data) {
+  var name = clean_(data.name, MAX_NAME);
+  var exam = clean_(data.exam, MAX_EXAM);
+  var studentId = clean_(data.studentId, 64);
+  var attemptId = clean_(data.attemptId, 64);
+  var total = Number(data.total);
+  /* امتحان الاختياري بيتصحح لوحده، فبييجي معاه درجته. امتحان التكملة بييجي من غير درجة. */
+  var hasScore = data.score !== undefined &amp;&amp; data.score !== null &amp;&amp; String(data.score).trim() !== &#x27;&#x27;;
+  var score = hasScore ? Number(data.score) : null;
+
+  if (!name || !exam) return json({ ok: false, error: &#x27;missing&#x27; });
+  if (studentId.length &lt; MIN_ID) return json({ ok: false, error: &#x27;no_id&#x27; });
+  if (attemptId.length &lt; 8) return json({ ok: false, error: &#x27;no_attempt&#x27; });
+  if (!isFinite(total) || total &lt; 0 || total &gt; 1000) return json({ ok: false, error: &#x27;bad_total&#x27; });
+  if (hasScore &amp;&amp; (!isFinite(score) || score &lt; 0 || (total &gt; 0 &amp;&amp; score &gt; total))) {
+    return json({ ok: false, error: &#x27;bad_score&#x27; });
+  }
+
+  var wrong = wrongNumbers_(data);
+  var written = writeRow_(name, exam, score, total, wrong, studentId, attemptId, normalizeWritten_(data));
+  if (written.busy) return json({ ok: false, error: &#x27;busy&#x27; });
+  return json({ ok: true, version: SCRIPT_VERSION, duplicate: written.duplicate, repeat: written.repeat, scored: score !== null, written: written.written || 0 });
+}
+
+/* قراءة نتيجة طالب واحد بس، بمعرّف جهازه. مفيش أسماء ولا صفوف حد تاني. */
+function mine_(data) {
+  var studentId = clean_(data.studentId, 64);
+  if (studentId.length &lt; MIN_ID) return json({ ok: false, error: &#x27;no_id&#x27; });
+
+  var sheet = sheet_();
+  var last = sheet.getLastRow();
+  if (last &lt; 2) return json({ ok: true, results: [] });
+
+  var rows = sheet.getRange(2, 1, last - 1, HEADER.length).getValues();
+  var out = [];
+  for (var i = 0; i &lt; rows.length; i++) {
+    if (String(rows[i][7]) !== studentId) continue;   /* عمود معرّف الطالب */
+    var score = rows[i][3];
+    out.push({
+      attemptId: String(rows[i][8] || &#x27;&#x27;),
+      exam: String(rows[i][2] || &#x27;&#x27;),
+      submittedAt: rows[i][0] instanceof Date
+        ? Utilities.formatDate(rows[i][0], &#x27;Africa/Cairo&#x27;, &#x27;yyyy-MM-dd HH:mm:ss&#x27;)
+        : String(rows[i][0] || &#x27;&#x27;),
+      score: score === &#x27;&#x27; || score == null ? null : Number(score),
+      total: rows[i][4] === &#x27;&#x27; ? null : Number(rows[i][4]),
+      wrongCount: rows[i][9] === &#x27;&#x27; ? null : Number(rows[i][9]),
+      wrong: String(rows[i][10] || &#x27;&#x27;)
+        .split(&#x27;,&#x27;)
+        .map(function (s) { return s.trim(); })
+        .filter(function (s) { return s !== &#x27;&#x27;; })
+    });
+  }
+  return json({ ok: true, results: out });
+}
+</pre>
+  <p class="note" id="note">انسخ الكود كله والصقه في محرر Apps Script، وبعدين Deploy &gt; Manage deployments &gt; Edit &gt; New version &gt; Deploy.</p>
+</div>
+<script>
+(function () {
+  var btn = document.getElementById('copy');
+  var pre = document.getElementById('code');
+  var note = document.getElementById('note');
+  var text = pre.textContent;
+  function done() {
+    btn.textContent = 'اتنسخ ✓';
+    btn.classList.add('ok');
+    setTimeout(function () { btn.textContent = 'انسخ الكود'; btn.classList.remove('ok'); }, 1800);
+  }
+  function fallback() {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.top = '-1000px';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(ta);
+    if (ok) done();
+    else if (note) note.textContent = 'النسخ التلقائي مش متاح في المتصفح ده — حدد الكود كله وانسخه.';
+  }
+  btn.addEventListener('click', function () {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else {
+      fallback();
+    }
+  });
+})();
+</script>
+</body>
+</html>
