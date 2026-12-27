@@ -1,6 +1,7 @@
 /**
  * امتحاناتي — سكريبت النتايج والتصحيح والإجابات الكتابة
- * نسخة ٧: التحقق من كلمة سر المعلّم على السيرفر + عمود النسبة + ورقة «إجابات كتابة».
+ * نسخة ٨: كلمة سر المعلّم على السيرفر + عمود النسبة + ورقة «إجابات كتابة» + أكشن
+ *          list اللي بيجيب كل النتايج للوحة المعلّم في الصفحة نفسها.
  *
  *   save      — بيستلم نتيجة محاولة (اختياري أو فيه كتابة)، بيمنع التكرار بنفس
  *               معرّف المحاولة، بيكتب صف في ورقة «النتائج»، وبيكتب إجابات الطالب
@@ -9,6 +10,10 @@
  *   paper     — بيرجّع ورقة الامتحان (الأسئلة والاختيارات بس، من غير أي إجابة صح).
  *   mine      — نتيجة طالب واحد بس بمعرّف جهازه.
  *   adminLogin— كلمة سر لوحة المعلّم؛ التحقق هنا وبس، مش في ملفات الموقع.
+ *               بيرجّع توكن صالح ٦ ساعات عشان الصفحة تقرا النتايج من غيره.
+ *   list      — كل صفوف ورقة «النتائج» (بعد التحقق من كلمة السر أو التوكن)،
+ *               ومعاها كام إجابة كتابة لسه مستنية تصحيح لكل محاولة.
+ *   logout    — بيبطّل التوكن فورًا (مش مستني الست ساعات).
  *   recalc    — بيعيد حساب عمود النسبة من الدرجة والمنهج، وبيقفل حالة الإجابات
  *               اللي اتكتبت درجتها في ورقة «إجابات كتابة».
  *   pending   — بيرجّع عدد الإجابات الكتابة اللي لسه من غير درجة (رقم وبس).
@@ -18,7 +23,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = '7';
+var SCRIPT_VERSION = '8';
 
 var SHEET_ID = '1TwKpeHLiFHqWFx8I87SyiT6xDLJ6KNnfz1UwQMjTj4U';
 var TAB = 'النتائج';
@@ -173,30 +178,202 @@ var PAPERS = {
 
 /* ============================================================
    لوحة المعلّم: التحقق من كلمة السر بيحصل هنا على السيرفر.
-   الصفحة بتبعت الكلمة، وإحنا بنرد {ok:true} ولينك الشيت بس لو الكلمة صح.
+   الصفحة بتبعت الكلمة، وإحنا بنرد {ok:true} وتوكن بس لو الكلمة صح.
+   التوكن بيقعد في كاش السكربت ٦ ساعات، وبيه الصفحة بتقرا النتايج من غير
+   ما كلمة السر تتحفظ في المتصفح.
    مفيش أي كلمة سر في ملفات الموقع المنشورة.
    ============================================================ */
-function adminLogin_(data) {
-  var pass = String(data && data.password != null ? data.password : '');
 
+var ADMIN_SESSION_SECONDS = 21600;   /* ٦ ساعات */
+
+/* لو فيه مشكلة في كلمة السر بترجّع كود الخطأ، ولو الكلمة صح بترجّع نص فاضي. */
+function passProblem_(pass) {
   /* لسه محدش حط كلمة سر في السطر اللي فوق. */
-  if (!TEACHER_PASSWORD || TEACHER_PASSWORD.indexOf('حط كلمة السر') === 0) {
-    return json({ ok: false, error: 'no_password_set' });
-  }
+  if (!TEACHER_PASSWORD || TEACHER_PASSWORD.indexOf('حط كلمة السر') === 0) return 'no_password_set';
 
   var cache = CacheService.getScriptCache();
-  var tries = Number(cache.get('adminTries') || 0);
-  if (tries >= LOGIN_TRIES) return json({ ok: false, error: 'too_many' });
 
-  if (pass !== TEACHER_PASSWORD) {
-    cache.put('adminTries', String(tries + 1), LOGIN_WINDOW_SECONDS);
-    return json({ ok: false, error: 'wrong_password', triesLeft: LOGIN_TRIES - tries - 1 });
+  /* القفل عشان طلبات كتير في نفس اللحظة ما يعدّوش العداد من غير ما يتزود.
+     لو القفل مش متاح، بنرفض بدل ما نكمل من غيره (أأمن من إن العداد يتعدى). */
+  var lock = LockService.getScriptLock();
+  var locked = false;
+  try { locked = lock.tryLock(3000); } catch (e) { locked = false; }
+  if (!locked) return 'busy';
+
+  try {
+    var tries = Number(cache.get('adminTries') || 0);
+    if (tries >= LOGIN_TRIES) return 'too_many';
+
+    if (String(pass) !== TEACHER_PASSWORD) {
+      cache.put('adminTries', String(tries + 1), LOGIN_WINDOW_SECONDS);
+      return 'wrong_password';
+    }
+
+    cache.remove('adminTries');
+    return '';
+  } finally {
+    if (locked) { try { lock.releaseLock(); } catch (e2) {} }
+  }
+}
+
+/* توكن عشوائي للجلسة (٦٤ حرف). مش كلمة السر، وبيبطّل لوحده بعد ٦ ساعات. */
+function newToken_() {
+  return Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+}
+
+function adminLogin_(data) {
+  var pass = String(data && data.password != null ? data.password : '');
+  var problem = passProblem_(pass);
+
+  if (problem) {
+    var out = { ok: false, error: problem };
+    if (problem === 'wrong_password') {
+      out.triesLeft = Math.max(0, LOGIN_TRIES - Number(CacheService.getScriptCache().get('adminTries') || 0));
+    }
+    return json(out);
   }
 
-  cache.remove('adminTries');
+  var token = newToken_();
+  CacheService.getScriptCache().put('adminSession:' + token, '1', ADMIN_SESSION_SECONDS);
+
+  return json({ ok: true, version: SCRIPT_VERSION, token: token });
+}
+
+/* قفل الجلسة: بيمسح التوكن من الكاش فورًا، فمش بيفضل صالح لحد ما وقته يخلص. */
+function adminLogout_(data) {
+  var token = String(data && data.token != null ? data.token : '').trim();
+  if (token.length >= 32) CacheService.getScriptCache().remove('adminSession:' + token);
+  return json({ ok: true });
+}
+
+/* التوكن اللي رجع من adminLogin كفاية، أو كلمة السر نفسها لو حد نادى الأكشن مباشرة.
+   بترجّع كود الخطأ، أو نص فاضي لو مسموح. */
+function adminAuth_(data) {
+  var cache = CacheService.getScriptCache();
+  var token = String(data && data.token != null ? data.token : '').trim();
+  if (token.length >= 32 && cache.get('adminSession:' + token) === '1') return '';
+
+  var pass = String(data && data.password != null ? data.password : '');
+  if (!pass) return 'need_password';
+  return passProblem_(pass);
+}
+
+/* مفتاح للمقارنة بين ورقة النتايج وورقة الإجابات لو معرّف المحاولة مش موجود. */
+function examKey_(name, exam) {
+  return String(name || '').trim() + '|' + String(exam || '').trim();
+}
+
+/* وقت الصف لمقارنة/ترتيب بس (الشيت بيرجّع تاريخ حقيقي أو نص). */
+function rowTime_(value) {
+  if (value instanceof Date) return value.getTime();
+  var t = Date.parse(String(value == null ? '' : value).replace(' ', 'T'));
+  return isFinite(t) ? t : 0;
+}
+
+/* كام إجابة كتابة لسه من غير درجة — لكل محاولة ولكل (اسم + امتحان) كمان. */
+function writtenPending_() {
+  var byAttempt = {};
+  var byName = {};
+  var total = 0;
+
+  var sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(WRITTEN_TAB);
+  var last = sheet ? sheet.getLastRow() : 0;
+  if (last < 2) return { byAttempt: byAttempt, byName: byName, total: 0 };
+
+  var width = Math.min(sheet.getMaxColumns(), WRITTEN_HEADER.length);
+  var rows = sheet.getRange(2, 1, last - 1, width).getValues();
+  for (var i = 0; i < rows.length; i++) {
+    var grade = String(rows[i][7] == null ? '' : rows[i][7]).trim();
+    if (grade !== '') continue;   /* الدرجة اتكتبت خلاص */
+    total++;
+
+    var attemptId = String(rows[i][9] == null ? '' : rows[i][9]).trim();
+    if (attemptId) byAttempt[attemptId] = (byAttempt[attemptId] || 0) + 1;
+
+    var key = examKey_(rows[i][1], rows[i][2]);
+    byName[key] = (byName[key] || 0) + 1;
+  }
+
+  return { byAttempt: byAttempt, byName: byName, total: total };
+}
+
+/* كل صفوف «النتائج» للوحة المعلّم، الأحدث الأول.
+   الأكشن ده هو الوحيد اللي بيرجّع أسماء ودرجات، ومحتاج كلمة السر أو التوكن. */
+function adminList_(data) {
+  var problem = adminAuth_(data);
+  if (problem) return json({ ok: false, error: problem });
+
+  var sheet = sheet_();
+  var last = sheet.getLastRow();
+  var width = Math.min(sheet.getMaxColumns(), HEADER.length);
+  var cap = 2000;   /* أبعد حد بنعرضه، وبنقرا آخر الصفوف بس */
+
+  /* بنقرا آخر cap صف بس بدل ما نقرا الورقة كلها. */
+  var startRow = last > 1 ? Math.max(2, last - cap + 1) : 0;
+  var rows = startRow ? sheet.getRange(startRow, 1, last - startRow + 1, width).getValues() : [];
+  var pending = writtenPending_();
+
+  var out = [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var name = String(r[1] == null ? '' : r[1]).trim();
+    var exam = String(r[2] == null ? '' : r[2]).trim();
+    var score = num_(r[3]);
+    var total = num_(r[4]);
+
+    /* النسبة بتتحسب من الدرجة والمنهج دايمًا. الخلية نفسها بتتقري بس لو الدرجة ناقصة
+       (امتحان مقالي)، وبنحوّل الصيغ الرقمية زي 0.85 أو 85 لـ 85%. */
+    var percent = '';
+    if (score !== null && total) {
+      percent = Math.round(score / total * 100) + '%';
+    } else {
+      var rawPct = num_(r[5]);
+      if (rawPct !== null) percent = Math.round(rawPct <= 1 ? rawPct * 100 : rawPct) + '%';
+      else percent = String(r[5] == null ? '' : r[5]).trim();
+    }
+
+    var attemptId = String(r[8] == null ? '' : r[8]).trim();
+    var wrongText = String(r[10] == null ? '' : r[10]).replace(/^'/, '').trim();
+
+    /* لو فيه معرّف محاولة نعتمد عليه لوحده؛ الرجوع للاسم+الامتحان بيخلي محاولتين
+       لنفس الطالب في نفس الامتحان ياخدوا نفس العدد غلط. */
+    var rowPending = attemptId
+      ? (pending.byAttempt[attemptId] || 0)
+      : (pending.byName[examKey_(name, exam)] || 0);
+
+    var at = r[0] instanceof Date
+      ? Utilities.formatDate(r[0], 'Africa/Cairo', 'yyyy-MM-dd HH:mm')
+      : String(r[0] == null ? '' : r[0]).trim();
+    /* لو الشيت رجّع نص فيه ثواني، بنشيلها عشان العرض يبقى زي بعضه. */
+    if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(at)) at = at.slice(0, 16).replace('T', ' ');
+
+    out.push({
+      at: at,
+      name: name,
+      exam: exam,
+      score: score,
+      total: total,
+      percent: percent,
+      repeat: String(r[6] == null ? '' : r[6]).trim(),
+      wrongCount: r[9] === '' || r[9] == null ? null : Number(r[9]),
+      wrong: wrongText,
+      pending: rowPending,
+      t: rowTime_(r[0])
+    });
+  }
+
+  out.sort(function (a, b) { return b.t - a.t; });
+
+  var count = out.length;
+  for (var k = 0; k < out.length; k++) delete out[k].t;
+
   return json({
     ok: true,
-    sheetUrl: 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/edit'
+    version: SCRIPT_VERSION,
+    count: count,
+    shown: out.length,
+    pending: pending.total,
+    rows: out
   });
 }
 
@@ -226,6 +403,8 @@ function doPost(e) {
   if (action === 'save') return saveAttempt_(data);
   if (action === 'mine') return mine_(data);
   if (action === 'adminLogin') return adminLogin_(data);
+  if (action === 'list') return adminList_(data);
+  if (action === 'logout') return adminLogout_(data);
   if (action === 'recalc') return recalc_();
   if (action === 'pending') return pending_(data);
   return json({ ok: false, error: 'unknown_action' });
@@ -357,8 +536,9 @@ function wrongNumbers_(data) {
 /* الأرقام اللي جاية من الشيت بترجع نص أو رقم أو تاريخ — بنحوّلها رقم أو null. */
 function num_(value) {
   if (value === '' || value == null) return null;
-  var n = Number(String(value).replace(/[%\s]/g, '').replace(/[٠-٩]/g, function (d) {
-    return String(d.charCodeAt(0) - 0x0660);
+  var n = Number(String(value).replace(/[%\s]/g, '').replace(/[٠-٩۰-۹]/g, function (d) {
+    var c = d.charCodeAt(0);
+    return String(c >= 0x06F0 ? c - 0x06F0 : c - 0x0660);
   }));
   return isFinite(n) ? n : null;
 }
