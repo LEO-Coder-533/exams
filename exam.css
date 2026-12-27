@@ -81,9 +81,85 @@ body {
   overflow-wrap: anywhere;
 }
 
-/* ---------- شريط التقدم ---------- */
+/* ---------- شريط الحالة: مؤقت + عدّاد + خريطة الأسئلة ---------- */
 
-.progress { padding: 6px 18px 0; }
+/* الشريط بيفضل مثبّت فوق وهو بيسكرول، عشان المؤقت والعدّاد
+   يفضلوا ظاهرين في وضع «عرض الكل» برضه. */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: var(--bg);
+  padding-bottom: 8px;
+}
+
+.progress { padding: 8px 18px 0; }
+
+.hud {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.hud-timer {
+  margin: 0;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px 4px 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-timer-num {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.hud-timer svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: .75;
+}
+
+.hud-timer.is-warn { color: #a16207; border-color: #ecd9b0; background: #fdf7ea; }
+
+.hud-timer.is-low { color: #b42318; border-color: #f0c9c5; background: #fdf3f2; }
+
+.counter {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.answered {
+  margin: 0;
+  flex: none;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
 
 .bar {
   height: 6px;
@@ -101,21 +177,120 @@ body {
   transition: width .28s ease;
 }
 
-.progress-line {
+/* ---------- تبديل الوضع + الخريطة ---------- */
+
+.board { padding: 0 18px; }
+
+.board-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin: 8px 2px 0;
+  gap: 8px;
 }
 
-.counter,
-.answered {
-  margin: 0;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--muted);
+.modes {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  background: #eeeeec;
 }
+
+.mode {
+  border: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.mode.is-on {
+  background: var(--surface);
+  color: var(--c);
+  box-shadow: 0 1px 2px rgba(20, 22, 26, .1);
+}
+
+.mode:focus-visible { outline: 2px solid var(--c); outline-offset: 1px; }
+
+.map-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  padding: 6px 2px;
+  background: transparent;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.map-toggle svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .18s ease;
+}
+
+.map-toggle[aria-expanded="false"] svg { transform: rotate(-90deg); }
+
+.map-toggle:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; border-radius: 6px; }
+
+/* الخريطة نفسها: أرقام الأسئلة. محدودة الارتفاع (حوالي صفين) وبتسكرول
+   جواها، عشان ٧٠ سؤال مايزحموش السؤال اللي تحت. */
+.map {
+  max-height: 88px;
+  margin: 6px 0 0;
+  padding: 2px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+.map-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+  gap: 6px;
+}
+
+.map-btn {
+  height: 32px;
+  min-width: 32px;
+  padding: 0;
+  border: 1.5px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.map-btn.is-done {
+  border-color: var(--c);
+  background: var(--c);
+  color: #fff;
+}
+
+.map-btn.is-current,
+.map-btn.is-done.is-current {
+  border-color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px var(--ink);
+}
+
+.map-btn:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
 
 .send-note { margin-top: 10px; font-size: 13.5px; }
 
@@ -431,6 +606,8 @@ main {
 
 .sheet-go { background: var(--c); color: #fff; }
 
+.sheet-actions button:focus-visible { outline: 2px solid rgba(20, 22, 26, .35); outline-offset: 2px; }
+
 .sheet-back { background: var(--surface); border-color: var(--line); color: var(--muted); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -503,3 +680,30 @@ main {
   text-align: left;
   white-space: pre-line;
 }
+
+/* ---------- وضع «عرض الكل» ---------- */
+
+.all-list { display: grid; gap: 12px; }
+
+.all-q { margin: 0; }
+
+.all-q.has-passage { margin: 0; }
+
+.all-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+
+.q-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: var(--c-soft);
+  color: var(--c);
+  font-size: 12.5px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.all-q .q-text { font-size: 17px; margin-bottom: 14px; }

@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="exam.css?v=18" />
+<link rel="stylesheet" href="exam.css?v=19" />
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%230369a1'/%3E%3Cpath d='M30 34h40M30 50h40M30 66h24' stroke='%23fff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E" />
 </head>
 <body>
@@ -26,12 +26,36 @@
     </div>
   </header>
 
-  <div class="progress" id="progress" hidden>
-    <div class="bar"><span id="bar-fill"></span></div>
-    <div class="progress-line">
-      <p class="counter" id="counter"></p>
-      <p class="answered" id="answered"></p>
+  <div class="topbar" id="topbar" hidden>
+
+    <div class="progress" id="progress">
+      <div class="hud">
+        <p class="hud-timer" id="timer" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8" /><path d="M12 9v4l2.5 2M9 2h6" /></svg>
+          <span class="hud-timer-num" id="timer-num">٠:٠٠</span>
+        </p>
+        <p class="counter" id="counter"></p>
+        <p class="answered" id="answered"></p>
+      </div>
+      <div class="bar"><span id="bar-fill"></span></div>
     </div>
+
+    <div class="board">
+      <div class="board-head">
+        <div class="modes" role="group" aria-label="طريقة عرض الأسئلة">
+          <button class="mode is-on" id="mode-single" type="button" aria-pressed="true">سؤال بسؤال</button>
+          <button class="mode" id="mode-all" type="button" aria-pressed="false">عرض الكل</button>
+        </div>
+        <button class="map-toggle" id="map-toggle" type="button" aria-expanded="true" aria-controls="map-body">
+          <span>خريطة الأسئلة</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" /></svg>
+        </button>
+      </div>
+      <div class="map" id="map-body">
+        <div class="map-grid" id="map-grid" role="group" aria-label="خريطة الأسئلة"></div>
+      </div>
+    </div>
+
   </div>
 
   <main id="screen" aria-live="polite"></main>
@@ -58,6 +82,6 @@
 
 <script src="exams.js?v=45"></script>
 <script src="papers.js?v=49"></script>
-<script src="exam.js?v=18"></script>
+<script src="exam.js?v=19"></script>
 </body>
 </html>

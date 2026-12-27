@@ -185,3 +185,15 @@ and re-send. Same for every exam after this one.
 - Privacy: code.txt in this public repo contains the 19 answers, so that set is public knowledge now
   (git history keeps it even after deletion). Next exam should read questions and key from a private
   tab in the results sheet instead of the script source.
+
+## 2026-12-27 — خريطة أسئلة + مؤقت + «عرض الكل» في صفحة الامتحان
+- exam.html: شريط `.topbar` (sticky) جواه `.hud` (مؤقت + «السؤال س من ص» + «مُجاب س/ص»)
+  + شريط التقدم + `.board` (تبديل الوضع + خريطة الأسئلة). exam.css/exam.js بقوا v=19.
+- exam.js: `mode` (single/all)، `buildMap`/`paintMap`/`revealInMap`/`jumpTo`،
+  `renderAll()` لكروت الأسئلة كلها، `optionsGroup()` مشترك، `passageBox()` بقت دالة.
+- المؤقت: `paper.duration` (دقايق) لو موجود، وإلا دقيقة لكل سؤال (١٠..١٢٠).
+  الـ deadline بيتحفظ في localStorage تحت `exams.deadlines` بمفتاح `at:<attemptId>`
+  فإعادة التحميل ماترجّعش الوقت. عند الصفر: لو المدة مكتوبة في الورقة تسليم إجباري،
+  ولو محسوبة بالتقريب فيه «كمّل ١٠ دقايق».
+- اختبار: puppeteer على ٣٩٠×٨٤٤ و١٢٨٠ — ٧٠ سؤال، مسودة بعد reload، تسجيل النتيجة،
+  الصندوق و«اعرف غلطك» شغالين.

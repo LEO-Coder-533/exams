@@ -3,6 +3,9 @@
 
  اللينك اللي بييجي من الموقع: exam.html?student=…&exam=…&attempt=…
  الورقة بتتحدد بالـ id اللي في ?exam=.
+
+ الصفحة فيها وضعين: «سؤال بسؤال» و«عرض الكل»، وفوقهم خريطة أسئلة بتفرّق
+ بلون بين اللي الطالب جاوبه واللي لسه، ومؤقت تنازلي جنب العدّاد.
 */
 
 (function () {
@@ -11,8 +14,12 @@
  var IDENTITY_KEY = "exams.identity";
  var ATTEMPTS_KEY = "exams.attempts";
  var DRAFTS_KEY = "exams.drafts";
+ var DEADLINES_KEY = "exams.deadlines";
  var MARKS = ["أ", "ب", "ج", "د"];
  var SITE_NAME = "امتحاناتي";
+ var MINUTE = 60000;
+ var WARN_MS = 5 * MINUTE;
+ var LOW_MS = 1 * MINUTE;
 
  var params = new URLSearchParams(location.search);
  var examId = String(params.get("exam") || "").trim();
@@ -25,10 +32,18 @@
  var screenEl = document.getElementById("screen");
  var subjectEl = document.getElementById("subject");
  var titleEl = document.getElementById("title");
+ var topEl = document.getElementById("topbar");
  var progressEl = document.getElementById("progress");
  var barEl = document.getElementById("bar-fill");
  var counterEl = document.getElementById("counter");
  var answeredEl = document.getElementById("answered");
+ var timerEl = document.getElementById("timer");
+ var timerNumEl = document.getElementById("timer-num");
+ var mapBody = document.getElementById("map-body");
+ var mapGrid = document.getElementById("map-grid");
+ var mapToggle = document.getElementById("map-toggle");
+ var modeSingleBtn = document.getElementById("mode-single");
+ var modeAllBtn = document.getElementById("mode-all");
  var footEl = document.getElementById("foot");
  var prevBtn = document.getElementById("prev");
  var nextBtn = document.getElementById("next");
@@ -41,10 +56,15 @@
  var studentId = resolveStudentId();
  var answers = {}; /* رقم السؤال -> ترتيب الاختيار */
  var current = 0;
- var passageOpen = true;
+ var mode = "single";
  var shownPassage = "";
+ var passageState = {};
  var isSubmitting = false;
  var lastFocus = null;
+ var deadline = 0;
+ var timerId = null;
+ var timeUpShown = false;
+ var mapReady = false;
 
  /* ---------- أدوات ---------- */
 
@@ -98,6 +118,18 @@ function richText(node, value) {
  }
 
  function ar(n) { return Number(n).toLocaleString("ar-EG"); }
+
+ /* أرقام المؤقت بأرقام عربية زي باقي الصفحة، والنقطتين بتفضل زي ما هي. */
+ function arDigits(text) {
+ var map = { "0": "٠", "1": "١", "2": "٢", "3": "٣", "4": "٤", "5": "٥", "6": "٦", "7": "٧", "8": "٨", "9": "٩" };
+ return String(text).replace(/[0-9]/g, function (d) { return map[d]; });
+ }
+
+ function pad2(n) { return (n < 10 ? "0" : "") + n; }
+
+ function prefersReduced() {
+ return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+ }
 
  function newStudentId() {
  var rnd = "";
@@ -267,6 +299,95 @@ function richText(node, value) {
  } catch (e) {}
  }
 
+ /* ---------- المؤقت ---------- */
+
+ /* مدة الامتحان بالدقايق: من بيانات الورقة لو فيها duration، وإلا دقيقة
+    لكل سؤال (بحد أدنى ١٠ دقايق وأقصى ١٢٠). */
+ function durationGiven() {
+ var given = Number(paper && paper.duration);
+ return isFinite(given) && given > 0 ? given : 0;
+ }
+
+ function durationMinutes() {
+ var given = durationGiven();
+ if (given) return given;
+ return Math.min(120, Math.max(10, questions.length));
+ }
+
+ /* مفتاح المؤقت مربوط بالمحاولة عشان إعادة تحميل الصفحة ماترجّعش الوقت
+    من الأول؛ ولو اللينك مش جايب معرّف محاولة بنستخدم الامتحان والطالب. */
+ function timerKey() {
+ return attemptId ? "at:" + attemptId : "ex:" + examId + "|" + studentId;
+ }
+
+ function readDeadlines() {
+ try {
+ var all = JSON.parse(localStorage.getItem(DEADLINES_KEY) || "{}");
+ return all && typeof all === "object" ? all : {};
+ } catch (e) {
+ return {};
+ }
+ }
+
+ function saveDeadline(key, value) {
+ try {
+ var all = readDeadlines();
+ if (value) all[key] = value;
+ else delete all[key];
+ localStorage.setItem(DEADLINES_KEY, JSON.stringify(all));
+ } catch (e) {}
+ }
+
+ function startTimer() {
+ if (!questions.length || !timerEl) return;
+ var key = timerKey();
+ var saved = Number(readDeadlines()[key]);
+ if (isFinite(saved) && saved > 0) {
+ deadline = saved;
+ } else {
+ deadline = Date.now() + durationMinutes() * MINUTE;
+ saveDeadline(key, deadline);
+ }
+ timerEl.hidden = false;
+ resumeTimer();
+ }
+
+ function resumeTimer() {
+ paintTimer();
+ if (!timerId) timerId = window.setInterval(paintTimer, 1000);
+ }
+
+ function stopTimer() {
+ if (timerId) {
+ window.clearInterval(timerId);
+ timerId = null;
+ }
+ }
+
+ function paintTimer() {
+ if (!timerEl || !deadline) return;
+ var left = deadline - Date.now();
+ if (left < 0) left = 0;
+ var total = Math.round(left / 1000);
+ var h = Math.floor(total / 3600);
+ var m = Math.floor((total % 3600) / 60);
+ var s = total % 60;
+ var text = h > 0 ? h + ":" + pad2(m) + ":" + pad2(s) : m + ":" + pad2(s);
+ if (timerNumEl) timerNumEl.textContent = arDigits(text);
+ timerEl.classList.toggle("is-warn", left <= WARN_MS && left > LOW_MS);
+ timerEl.classList.toggle("is-low", left <= LOW_MS);
+ timerEl.setAttribute("title", "الوقت الباقي " + arDigits(text));
+ if (left <= 0) {
+ stopTimer();
+ openTimeUpSheet();
+ }
+ }
+
+ function clearTimer() {
+ stopTimer();
+ saveDeadline(timerKey(), 0);
+ }
+
  /* ---------- رأس الصفحة ---------- */
 
  if (paper) {
@@ -275,9 +396,20 @@ function richText(node, value) {
  document.title = (paper.title || "امتحان") + " · " + SITE_NAME;
  }
 
- function showCard(title, text) {
+ function hideChrome() {
+ if (topEl) topEl.hidden = true;
  progressEl.hidden = true;
  footEl.hidden = true;
+ }
+
+ function showChrome() {
+ if (topEl) topEl.hidden = false;
+ progressEl.hidden = false;
+ footEl.hidden = false;
+ }
+
+ function showCard(title, text) {
+ hideChrome();
  screenEl.innerHTML = "";
  var card = el("div", "card-msg");
  card.appendChild(el("h2", null, title));
@@ -288,71 +420,132 @@ function richText(node, value) {
  screenEl.appendChild(card);
  }
 
+ /* ---------- خريطة الأسئلة والعدّاد ---------- */
+
+ function buildMap() {
+ if (!mapGrid) return;
+ mapGrid.innerHTML = "";
+ questions.forEach(function (q, i) {
+ var btn = el("button", "map-btn", ar(q.n));
+ btn.type = "button";
+ btn.setAttribute("data-n", String(q.n));
+ btn.addEventListener("click", function () { jumpTo(i); });
+ mapGrid.appendChild(btn);
+ });
+ mapReady = true;
+ }
+
+ function paintMap() {
+ if (!mapReady) return;
+ var buttons = mapGrid.children;
+ for (var i = 0; i < buttons.length && i < questions.length; i++) {
+ var q = questions[i];
+ var btn = buttons[i];
+ var done = answers[q.n] != null;
+ var isCurrent = i === current;
+ if (btn.classList.contains("is-done") !== done) btn.classList.toggle("is-done", done);
+ if (btn.classList.contains("is-current") !== isCurrent) btn.classList.toggle("is-current", isCurrent);
+ if (isCurrent) btn.setAttribute("aria-current", "true");
+ else btn.removeAttribute("aria-current");
+ btn.setAttribute("aria-label", "سؤال " + ar(q.n) + (done ? " — متجاوب" : " — لسه من غير إجابة"));
+ }
+ }
+
+ /* الخريطة بتتحرك لوحدها للسؤال الحالي لو كان بره الجزء الظاهر منها،
+    من غير ما تحرّك الصفحة نفسها. */
+ function revealInMap(index) {
+ if (!mapBody || mapBody.hidden || !mapReady) return;
+ var btn = mapGrid.children[index];
+ if (!btn) return;
+ var box = mapBody.getBoundingClientRect();
+ var cell = btn.getBoundingClientRect();
+ if (cell.top < box.top) mapBody.scrollTop += cell.top - box.top - 4;
+ else if (cell.bottom > box.bottom) mapBody.scrollTop += cell.bottom - box.bottom + 4;
+ }
+
+ function jumpTo(index) {
+ var i = Math.max(0, Math.min(index, questions.length - 1));
+ if (mode === "single") {
+ renderQuestion(i);
+ return;
+ }
+ var q = questions[i];
+ current = i;
+ paintMap();
+ revealInMap(i);
+ var card = document.getElementById("q-" + q.n);
+ if (!card) return;
+ /* قفزة مباشرة (من غير تنعيم: المسافة طويلة والطالب مستني)، وبنحسب
+    مكان القفزة بنفسنا عشان الشريط المثبّت فوق مايغطّيش أول السؤال. */
+ var offset = (topEl ? topEl.offsetHeight : 0) + 10;
+ var y = card.getBoundingClientRect().top + window.scrollY - offset;
+ window.scrollTo(0, Math.max(0, y));
+ }
+
+ function answeredCount() {
+ var n = 0;
+ questions.forEach(function (q) { if (answers[q.n] != null) n++; });
+ return n;
+ }
+
+ function paintHud() {
+ var total = questions.length;
+ if (!total) return;
+ /* الشريط بيعكس اللي الطالب جاوبه فعلًا في الوضعين، مش مكانه في الامتحان. */
+ barEl.style.width = Math.round((answeredCount() / total) * 100) + "%";
+ counterEl.textContent = mode === "all" ? "كل الأسئلة" : "السؤال " + ar(current + 1) + " من " + ar(total);
+ if (answeredEl) answeredEl.textContent = "مُجاب " + ar(answeredCount()) + "/" + ar(total);
+ }
+
+ /* ---------- وضع العرض ---------- */
+
+ function setMode(next) {
+ if (next !== "single" && next !== "all") return;
+ if (next === mode) return;
+ mode = next;
+ modeSingleBtn.classList.toggle("is-on", mode === "single");
+ modeAllBtn.classList.toggle("is-on", mode === "all");
+ modeSingleBtn.setAttribute("aria-pressed", mode === "single" ? "true" : "false");
+ modeAllBtn.setAttribute("aria-pressed", mode === "all" ? "true" : "false");
+ if (mode === "all") renderAll();
+ else renderQuestion(current);
+ }
+
  /* ---------- شاشة السؤال ---------- */
 
- function paintProgress() {
- var total = questions.length;
- barEl.style.width = Math.round(((current + 1) / total) * 100) + "%";
- counterEl.textContent = "السؤال " + ar(current + 1) + " من " + ar(total);
- if (answeredEl) answeredEl.textContent = "أجبت " + ar(answeredCount()) + " من " + ar(total);
- }
-
- function renderQuestion(index) {
- if (!questions.length) return;
- current = Math.max(0, Math.min(index, questions.length - 1));
- var q = questions[current];
-
- progressEl.hidden = false;
- footEl.hidden = false;
- paintProgress();
-
- screenEl.innerHTML = "";
- var card = el("div", "q-card");
-
- /* أسئلة القراءة بتيجي معاها القطعة: صندوق بيتفتح ويتقفل فوق السؤال،
-    ويفضل بنفس حالته طول ما إحنا في نفس القطعة. */
- var passKey = q.passage || "";
- var passText = passKey && paper && paper.passages ? paper.passages[passKey] : "";
- if (passText) {
- if (passKey !== shownPassage) { shownPassage = passKey; passageOpen = true; }
- card.classList.add("has-passage");
- var pbox = el("div", "passage");
- var phead = el("button", "passage-head", "");
- phead.type = "button";
- phead.setAttribute("aria-expanded", passageOpen ? "true" : "false");
- phead.appendChild(el("span", "passage-label", "قطعة القراءة " + passKey));
- var cue = el("span", "passage-cue", passageOpen ? "إخفاء" : "إظهار");
- phead.appendChild(cue);
- var pbody = el("div", "passage-body");
- pbody.hidden = !passageOpen;
- pbody.setAttribute("dir", "ltr");
- pbody.appendChild(el("p", "passage-text", String(passText)));
- phead.addEventListener("click", function () {
- passageOpen = !passageOpen;
- pbody.hidden = !passageOpen;
- phead.setAttribute("aria-expanded", passageOpen ? "true" : "false");
- cue.textContent = passageOpen ? "إخفاء" : "إظهار";
+ function passageBox(key, text, open, onToggle) {
+ var box = el("div", "passage");
+ var head = el("button", "passage-head", "");
+ head.type = "button";
+ head.setAttribute("aria-expanded", open ? "true" : "false");
+ head.appendChild(el("span", "passage-label", "قطعة القراءة " + key));
+ var cue = el("span", "passage-cue", open ? "إخفاء" : "إظهار");
+ head.appendChild(cue);
+ var body = el("div", "passage-body");
+ body.hidden = !open;
+ body.setAttribute("dir", "ltr");
+ body.appendChild(el("p", "passage-text", String(text)));
+ head.addEventListener("click", function () {
+ var opening = body.hidden;
+ body.hidden = !opening;
+ head.setAttribute("aria-expanded", opening ? "true" : "false");
+ cue.textContent = opening ? "إخفاء" : "إظهار";
+ if (onToggle) onToggle(opening);
  });
- pbox.appendChild(phead);
- pbox.appendChild(pbody);
- card.appendChild(pbox);
+ box.appendChild(head);
+ box.appendChild(body);
+ return box;
  }
 
- var text = richText(el("p", "q-text"), q.text);
- text.id = "q-text";
- text.setAttribute("tabindex", "-1");
- text.setAttribute("dir", "ltr");
- card.appendChild(text);
-
+ function optionsGroup(q) {
  var group = el("div", "opts");
  group.setAttribute("role", "radiogroup");
- group.setAttribute("aria-labelledby", "q-text");
-
+ group.setAttribute("aria-labelledby", "q-text-" + q.n);
  q.options.forEach(function (option, i) {
  var label = el("label", "opt");
  var input = document.createElement("input");
  input.type = "radio";
- input.name = "q";
+ input.name = "q" + q.n;
  input.value = String(i);
  input.checked = answers[q.n] === i;
  if (input.checked) label.classList.add("sel");
@@ -364,7 +557,8 @@ function richText(node, value) {
  else labels[k].classList.remove("sel");
  }
  saveDraft();
- paintProgress();
+ paintHud();
+ paintMap();
  });
  label.appendChild(input);
  label.appendChild(el("span", "mark", MARKS[i] || String(i + 1)));
@@ -373,10 +567,46 @@ function richText(node, value) {
  label.appendChild(txt);
  group.appendChild(label);
  });
+ return group;
+ }
 
- card.appendChild(group);
+ function renderQuestion(index) {
+ if (!questions.length) return;
+ current = Math.max(0, Math.min(index, questions.length - 1));
+ var q = questions[current];
+
+ showChrome();
+ paintHud();
+ paintMap();
+ revealInMap(current);
+
+ screenEl.innerHTML = "";
+ var card = el("div", "q-card");
+
+ /* أسئلة القراءة بتيجي معاها القطعة: صندوق بيتفتح ويتقفل فوق السؤال،
+    ويفضل بنفس حالته طول ما إحنا في نفس القطعة. */
+ var passKey = q.passage || "";
+ var passText = passKey && paper && paper.passages ? paper.passages[passKey] : "";
+ if (passText) {
+ if (passKey !== shownPassage) {
+ shownPassage = passKey;
+ if (!Object.prototype.hasOwnProperty.call(passageState, passKey)) passageState[passKey] = true;
+ }
+ card.classList.add("has-passage");
+ card.appendChild(passageBox(passKey, passText, passageState[passKey], function (open) {
+ passageState[passKey] = open;
+ }));
+ }
+
+ var text = richText(el("p", "q-text"), q.text);
+ text.id = "q-text-" + q.n;
+ text.setAttribute("tabindex", "-1");
+ text.setAttribute("dir", "ltr");
+ card.appendChild(text);
+ card.appendChild(optionsGroup(q));
  screenEl.appendChild(card);
 
+ prevBtn.hidden = false;
  prevBtn.disabled = current === 0;
  nextBtn.textContent = current === questions.length - 1 ? "سلّم الامتحان" : "التالي";
 
@@ -384,37 +614,78 @@ function richText(node, value) {
  try { text.focus({ preventScroll: true }); } catch (e) { text.focus(); }
  }
 
- /* ---------- التسليم ---------- */
+ /* ---------- وضع «عرض الكل» ---------- */
 
- function answeredCount() {
- var n = 0;
- questions.forEach(function (q) { if (answers[q.n] != null) n++; });
- return n;
+ function renderAll() {
+ if (!questions.length) return;
+ showChrome();
+ paintHud();
+ paintMap();
+
+ screenEl.innerHTML = "";
+ var list = el("div", "all-list");
+ questions.forEach(function (q) {
+ var card = el("section", "q-card all-q");
+ card.id = "q-" + q.n;
+
+ var passText = q.passage && paper && paper.passages ? paper.passages[q.passage] : "";
+ if (passText) {
+ card.classList.add("has-passage");
+ card.appendChild(passageBox(q.passage, passText, false));
  }
 
- function confirmSubmit() {
- var left = questions.length - answeredCount();
- if (!left) { doSubmit(); return; }
+ var head = el("div", "all-head");
+ head.appendChild(el("span", "q-num", ar(q.n)));
+ card.appendChild(head);
 
- lastFocus = nextBtn;
+ var text = richText(el("p", "q-text"), q.text);
+ text.id = "q-text-" + q.n;
+ text.setAttribute("dir", "ltr");
+ card.appendChild(text);
+ card.appendChild(optionsGroup(q));
+ list.appendChild(card);
+ });
+
+ screenEl.appendChild(list);
+
+ prevBtn.hidden = true;
+ prevBtn.disabled = true;
+ nextBtn.textContent = "سلّم الامتحان";
+ window.scrollTo(0, 0);
+ }
+
+ /* ---------- التسليم ---------- */
+
+ /* شيت واحد بيفتح فوق الصفحة، ومحتواه بيتغيّر حسب السبب:
+    تأكيد عادي، أو الوقت خلص. */
+ function openSheet(opts) {
+ lastFocus = document.activeElement;
+
  var sheet = el("div", "sheet");
  var card = el("div", "sheet-card");
  card.setAttribute("role", "dialog");
  card.setAttribute("aria-modal", "true");
  card.setAttribute("aria-labelledby", "sheet-title");
 
- var heading = el("h2", null, "لسه فيه " + ar(left) + (left === 1 ? " سؤال" : " أسئلة") + " من غير إجابة");
+ var heading = el("h2", null, opts.title);
  heading.id = "sheet-title";
  card.appendChild(heading);
- card.appendChild(
- el("p", null, "أجبت " + ar(answeredCount()) + " من " + ar(questions.length) + ". الأسئلة اللي من غير إجابة بتتحسب غلط.")
- );
+ if (opts.text) card.appendChild(el("p", null, opts.text));
 
  var actions = el("div", "sheet-actions");
- var go = el("button", "sheet-go", "سلّم برضه");
+ var go = el("button", "sheet-go", opts.goLabel);
  go.type = "button";
- var back = el("button", "sheet-back", "راجع الأسئلة");
+ actions.appendChild(go);
+
+ var back = null;
+ if (opts.backLabel) {
+ back = el("button", "sheet-back", opts.backLabel);
  back.type = "button";
+ actions.appendChild(back);
+ }
+
+ card.appendChild(actions);
+ sheet.appendChild(card);
 
  function closeSheet(restore) {
  if (sheet.parentNode) document.body.removeChild(sheet);
@@ -428,18 +699,19 @@ function richText(node, value) {
 
  function onKey(event) {
  if (event.key === "Escape") {
+ if (!back) return; /* الوقت خلص: الشيت مايتقفلش بالهروب */
  event.preventDefault();
  closeSheet(true);
  return;
  }
  if (event.key !== "Tab") return;
- var items = [go, back];
+ var items = back ? [go, back] : [go];
  var first = items[0];
- var last = items[1];
+ var lastItem = items[items.length - 1];
  if (event.shiftKey && document.activeElement === first) {
  event.preventDefault();
- last.focus();
- } else if (!event.shiftKey && document.activeElement === last) {
+ lastItem.focus();
+ } else if (!event.shiftKey && document.activeElement === lastItem) {
  event.preventDefault();
  first.focus();
  }
@@ -447,14 +719,12 @@ function richText(node, value) {
 
  go.addEventListener("click", function () {
  closeSheet(false);
- doSubmit();
+ opts.onGo();
  });
- back.addEventListener("click", function () { closeSheet(true); });
-
- actions.appendChild(go);
- actions.appendChild(back);
- card.appendChild(actions);
- sheet.appendChild(card);
+ if (back) back.addEventListener("click", function () {
+ closeSheet(true);
+ if (opts.onBack) opts.onBack();
+ });
 
  var main = document.getElementById("exam");
  if (main) main.inert = true;
@@ -463,9 +733,49 @@ function richText(node, value) {
  setTimeout(function () { go.focus(); }, 40);
  }
 
+ function confirmSubmit() {
+ var left = questions.length - answeredCount();
+ if (!left) { doSubmit(); return; }
+
+ openSheet({
+ title: "لسه فيه " + ar(left) + (left === 1 ? " سؤال" : " أسئلة") + " من غير إجابة",
+ text: "أجبت " + ar(answeredCount()) + " من " + ar(questions.length) + ". الأسئلة اللي من غير إجابة بتتحسب غلط.",
+ goLabel: "سلّم برضه",
+ backLabel: "راجع الأسئلة",
+ onGo: doSubmit
+ });
+ }
+
+ /* لو الورقة نفسها فيها مدة مكتوبة، خلاص الوقت معناه تسليم. لو المدة
+    محسوبة بالتقريب (دقيقة لكل سؤال) بنسيب للطالب إنه يكمّل ١٠ دقايق
+    زيادة بدل ما نسلّم عنه بالعافية. */
+ function openTimeUpSheet() {
+ if (timeUpShown) return;
+ timeUpShown = true;
+ var hard = durationGiven() > 0;
+ openSheet({
+ title: "خلص الوقت",
+ text: hard
+ ? "الوقت اللي محدد للامتحان خلص. اللي جاوبته محفوظ — سلّم عشان تتسجل درجتك."
+ : "الوقت المقترح للامتحان خلص. اللي جاوبته محفوظ — تقدر تسلّم، أو تاخد ١٠ دقايق كمان.",
+ goLabel: "سلّم الامتحان",
+ backLabel: hard ? "" : "كمّل ١٠ دقايق",
+ onGo: doSubmit,
+ onBack: hard ? null : extendTime
+ });
+ }
+
+ function extendTime() {
+ deadline = Date.now() + 10 * MINUTE;
+ saveDeadline(timerKey(), deadline);
+ timeUpShown = false;
+ resumeTimer();
+ }
+
  function doSubmit() {
  if (isSubmitting) return;
  isSubmitting = true;
+ clearTimer();
 
  var score = 0;
  var wrong = [];
@@ -559,8 +869,7 @@ function richText(node, value) {
  /* ---------- شاشة الخلاص ---------- */
 
  function showDone(score, wrong, state) {
- progressEl.hidden = true;
- footEl.hidden = true;
+ hideChrome();
  screenEl.innerHTML = "";
 
  var box = el("div", "done");
@@ -583,9 +892,25 @@ function richText(node, value) {
  var actions = el("div", "done-actions");
  var toBox = el("a", "btn-link btn-primary", "شوف غلطك في الصندوق");
  toBox.href = "./#/box";
+ var retry = el("button", "btn-link btn-ghost", "ابعت النتيجة تاني");
+ retry.type = "button";
+ retry.id = "done-retry";
+ retry.hidden = true;
+ retry.addEventListener("click", function () {
+ if (retry.disabled) return;
+ retry.disabled = true;
+ retry.textContent = "بيتبعت…";
+ sendToSheet({ name: identity ? identity.name : "", score: score, wrong: wrong }).then(function (ok) {
+ retry.disabled = false;
+ retry.textContent = "ابعت النتيجة تاني";
+ if (ok) updateAttempt({ sendState: "sent", sentAt: new Date().toISOString() });
+ paintSendState(ok ? "sent" : "failed", true);
+ });
+ });
  var home = el("a", "btn-link btn-ghost", "رجّع للامتحانات");
  home.href = "./";
  actions.appendChild(toBox);
+ actions.appendChild(retry);
  actions.appendChild(home);
  box.appendChild(actions);
 
@@ -596,6 +921,11 @@ function richText(node, value) {
 
  function paintSendState(state, saved) {
  var note = document.getElementById("done-send");
+ /* زرار الإرسال التاني بيظهر بس لو فيه endpoint متسجل والإرسال فشل فعلًا؛
+    من غير endpoint مفيش حاجة تتبعت أصلًا. */
+ var retry = document.getElementById("done-retry");
+ var hasEndpoint = String(window.RESULTS_ENDPOINT || "").trim() !== "";
+ if (retry) retry.hidden = !(hasEndpoint && saved !== false && state === "failed");
  if (!note) return;
  if (saved === false) {
  note.hidden = false;
@@ -615,6 +945,8 @@ function richText(node, value) {
 
  function openGate() {
  gateEl.hidden = false;
+ var main = document.getElementById("exam");
+ if (main) main.inert = true;
  setTimeout(function () { gateName.focus(); }, 60);
  }
 
@@ -630,18 +962,32 @@ function richText(node, value) {
  gateNote.hidden = true;
  saveIdentity(name);
  gateEl.hidden = true;
+ var shell = document.getElementById("exam");
+ if (shell) shell.inert = false;
  boot();
  });
 
  /* ---------- التشغيل ---------- */
 
  prevBtn.addEventListener("click", function () {
+ if (mode !== "single") return;
  if (current > 0) renderQuestion(current - 1);
  });
 
  nextBtn.addEventListener("click", function () {
+ if (mode === "all") { confirmSubmit(); return; }
  if (current < questions.length - 1) renderQuestion(current + 1);
  else confirmSubmit();
+ });
+
+ modeSingleBtn.addEventListener("click", function () { setMode("single"); });
+ modeAllBtn.addEventListener("click", function () { setMode("all"); });
+
+ mapToggle.addEventListener("click", function () {
+ var open = mapBody.hidden;
+ mapBody.hidden = !open;
+ mapToggle.setAttribute("aria-expanded", open ? "true" : "false");
+ if (open) revealInMap(current);
  });
 
  function resumeIfScored(entry) {
@@ -662,6 +1008,9 @@ function richText(node, value) {
  }
 
  function boot() {
+ /* معرّف المحاولة لازم يكون موجود من أول الصفحة، لأن المسودة والمؤقت
+    مربوطين بيه؛ من غيره (لينك ناقص) مكناش بنحفظ ولا نعد الوقت. */
+ if (!attemptId) attemptId = newAttemptId();
  if (!paper) {
  showCard("الامتحان مش موجود", "اللينك اللي فتحته مش مضبوط، أو الامتحان اتشال.");
  return;
@@ -677,7 +1026,9 @@ function richText(node, value) {
  if (!identity) { openGate(); return; }
 
  loadDraft();
+ buildMap();
  renderQuestion(0);
+ startTimer();
  }
 
  if (document.readyState === "loading") {
@@ -686,4 +1037,3 @@ function richText(node, value) {
  boot();
  }
 })();
-
