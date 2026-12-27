@@ -15,6 +15,7 @@
  var ATTEMPTS_KEY = "exams.attempts";
  var DRAFTS_KEY = "exams.drafts";
  var DEADLINES_KEY = "exams.deadlines";
+ var ATTEMPT_IDS_KEY = "exams.attemptIds";
  var MARKS = ["أ", "ب", "ج", "د"];
  var SITE_NAME = "امتحاناتي";
  var MINUTE = 60000;
@@ -147,6 +148,19 @@ function richText(node, value) {
  return "at-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
  }
 
+ /* لينك من غير ?attempt=: بنولّد معرّف محاولة ونحفظه للطالب والامتحان دول،
+    عشان إعادة تحميل الصفحة تكمّل على نفس المحاولة (نفس المسودة والوقت). */
+ function stableAttemptId() {
+ var key = examId + "|" + studentId;
+ var all = {};
+ try { all = JSON.parse(localStorage.getItem(ATTEMPT_IDS_KEY) || "{}") || {}; } catch (e) { all = {}; }
+ if (typeof all[key] === "string" && all[key].trim()) return all[key];
+ var fresh = newAttemptId();
+ all[key] = fresh;
+ try { localStorage.setItem(ATTEMPT_IDS_KEY, JSON.stringify(all)); } catch (e) {}
+ return fresh;
+ }
+
  /* الهوية: معرّف الطالب اللي في اللينك هو صاحب المحاولة. هوية الجهاز
  بتستخدم بس لو اللينك مش جايب معرّف، عشان جهاز مشترك مايسجّلش
  نتيجة الطالب اللي قبله. */
@@ -173,7 +187,9 @@ function richText(node, value) {
  if (typeof q.text !== "string" || !q.text.trim()) return;
  if (typeof q.correct !== "number" || q.correct % 1 !== 0) return;
  if (q.correct < 0 || q.correct >= q.options.length) return;
- var n = typeof q.n === "number" && q.n % 1 === 0 && q.n > 0 ? q.n : i + 1;
+ /* رقم السؤال لازم يكون مكتوب صح في البيانات: مش بنخمّنه. */
+ if (typeof q.n !== "number" || q.n % 1 !== 0 || q.n <= 0) return;
+ var n = q.n;
  if (seen[n]) return;
  var options = [];
  var empty = false;
@@ -188,7 +204,8 @@ function richText(node, value) {
  out.push({ n: n, text: q.text, options: options, correct: q.correct, passage: typeof q.passage === "string" ? q.passage.trim() : "" });
  });
  var expected = Number(source.count);
- if (isFinite(expected) && expected > 0 && out.length !== expected) {
+ /* عدد الأسئلة لازم يكون عدد صحيح موجب ومطابق، وإلا الورقة كلها مش صالحة. */
+ if (!isFinite(expected) || expected % 1 !== 0 || expected <= 0 || out.length !== expected) {
  /* ورقة ناقصة أو زيادة: منعرضش امتحان ناقص بدل ما نصفّح غلط. */
  if (window.console && console.warn) {
  console.warn("EXAM " + id + ": expected " + expected + " questions, got " + out.length);
@@ -249,8 +266,9 @@ function richText(node, value) {
  for (var i = list.length - 1; i >= 0; i--) {
  var entry = list[i];
  if (!entry || entry.id !== attemptId) continue;
- if (entry.examId && entry.examId !== examId) continue;
- if (entry.studentId && entry.studentId !== studentId) continue;
+ /* المطابقة صارمة: سجل ناقص بيانات الهوية مش بيتعامل كمحاولة لنفس الطالب. */
+ if (entry.examId !== examId) continue;
+ if (entry.studentId !== studentId) continue;
  return entry;
  }
  return null;
@@ -260,8 +278,8 @@ function richText(node, value) {
  var list = readAttempts();
  for (var i = list.length - 1; i >= 0; i--) {
  if (!list[i] || list[i].id !== attemptId) continue;
- if (list[i].examId && list[i].examId !== examId) continue;
- if (list[i].studentId && list[i].studentId !== studentId) continue;
+ if (list[i].examId !== examId) continue;
+ if (list[i].studentId !== studentId) continue;
  for (var key in patch) {
  if (Object.prototype.hasOwnProperty.call(patch, key)) list[i][key] = patch[key];
  }
@@ -828,7 +846,12 @@ function richText(node, value) {
  var list = readAttempts();
  var entry = null;
  for (var i = list.length - 1; i >= 0; i--) {
- if (list[i] && list[i].id === attemptId) { entry = list[i]; break; }
+ var row = list[i];
+ if (!row || row.id !== attemptId) continue;
+ if (row.examId !== examId) continue;
+ if (row.studentId !== studentId) continue;
+ entry = row;
+ break;
  }
  var now = new Date().toISOString();
  if (!entry) {
@@ -1029,7 +1052,17 @@ function richText(node, value) {
  function boot() {
  /* معرّف المحاولة لازم يكون موجود من أول الصفحة، لأن المسودة والمؤقت
     مربوطين بيه؛ من غيره (لينك ناقص) مكناش بنحفظ ولا نعد الوقت. */
- if (!attemptId) attemptId = newAttemptId();
+ if (!attemptId) {
+ attemptId = stableAttemptId();
+ /* ونحطه في اللينك كمان، عشان لو حد عمل refresh أو حفظ اللينك يفضل نفس المحاولة. */
+ try {
+ var url = new URL(location.href);
+ if (!url.searchParams.get("attempt")) {
+ url.searchParams.set("attempt", attemptId);
+ history.replaceState(null, "", url.toString());
+ }
+ } catch (e) {}
+ }
  if (!paper) {
  showCard("الامتحان مش موجود", "اللينك اللي فتحته مش مضبوط، أو الامتحان اتشال.");
  return;
