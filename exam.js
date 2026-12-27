@@ -761,17 +761,32 @@ function richText(node, value) {
  paintMap();
 
  screenEl.innerHTML = "";
+
+ /* القطعة الثابتة بتتعرض مرة واحدة فوق في وضع «عرض الكل»، مش مع كل سؤال. */
+ var fixedPassage = !!(paper && paper.passageFixed);
+ if (fixedPassage && paper && paper.passages) {
+ var topKey = "";
+ for (var pi = 0; pi < questions.length; pi++) {
+ var pk = questions[pi].passage || "";
+ if (pk && paper.passages[pk]) { topKey = pk; break; }
+ }
+ if (topKey) {
+ var topBox = passageBox(topKey, paper.passages[topKey], true, null, true);
+ topBox.classList.add("all-passage");
+ screenEl.appendChild(topBox);
+ }
+ }
+ if (paper && paper.notice) screenEl.appendChild(el("p", "exam-notice", paper.notice));
+
  var list = el("div", "all-list");
  questions.forEach(function (q) {
  var card = el("section", "q-card all-q");
  card.id = "q-" + q.n;
 
  var passText = q.passage && paper && paper.passages ? paper.passages[q.passage] : "";
- var fixedPassage = !!(paper && paper.passageFixed);
- if (passText) {
+ if (passText && !fixedPassage) {
  card.classList.add("has-passage");
- if (fixedPassage) card.appendChild(passageBox(q.passage, passText, true, null, true));
- else card.appendChild(passageBox(q.passage, passText, false));
+ card.appendChild(passageBox(q.passage, passText, false));
  }
 
  var head = el("div", "all-head");

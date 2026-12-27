@@ -790,3 +790,7 @@ main {
   font-weight: 600;
   line-height: 1.7;
 }
+
+/* القطعة الثابتة في وضع «عرض الكل»: مرة واحدة فوق الأسئلة */
+.all-passage { margin: 0 0 12px; }
+.all-passage .passage-body { max-height: 42vh; overflow-y: auto; }
