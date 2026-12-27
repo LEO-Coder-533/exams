@@ -43,6 +43,7 @@ var WRITTEN_HEADER = [
   'معرّف المحاولة'
 ];
 var WRITTEN_PENDING = 'مستنية تصحيح';
+var WRITTEN_EMPTY = 'غير مجابة';
 var WRITTEN_DONE = 'اتصححت';
 
 /* الأعمدة التسعة الأولى ثابتة زي ما هي. الجديد بيتضاف في الآخر بس. */
@@ -634,7 +635,8 @@ function writeWritten_(items, name, exam, studentId, attemptId) {
       items[k].n,
       items[k].q,
       items[k].a,
-      WRITTEN_PENDING,
+      /* الطالب اللي ساب السؤال فاضي مش زي اللي كتب إجابة مستنية تصحيح. */
+      String(items[k].a == null ? '' : items[k].a).trim() ? WRITTEN_PENDING : WRITTEN_EMPTY,
       '',
       studentId,
       attemptId
@@ -740,7 +742,7 @@ function recalc_() {
     for (var k = 0; k < wRows.length; k++) {
       var grade = String(wRows[k][1] == null ? '' : wRows[k][1]).trim();
       var state = String(wRows[k][0] == null ? '' : wRows[k][0]).trim();
-      if (grade === '' || state === WRITTEN_DONE) continue;
+      if (grade === '' || state === WRITTEN_DONE || state === WRITTEN_EMPTY) continue;
       written.getRange(k + 2, 7).setValue(WRITTEN_DONE);
       closed++;
     }
