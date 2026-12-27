@@ -948,7 +948,8 @@ function richText(node, value) {
  written: written
  });
 
- sendToSheet({ name: name, score: score, wrong: wrong, written: written }).then(function (ok) {
+ /* امتحان كله كتابة: منبعتش درجة خالص عشان الشيت مايسجلش صفر مضلل. */
+ sendToSheet({ name: name, score: mcqTotal > 0 ? score : undefined, wrong: wrong, written: written }).then(function (ok) {
  isSubmitting = false;
  if (saved) {
  updateAttempt({ sendState: ok ? "sent" : "failed", sentAt: ok ? new Date().toISOString() : null });
@@ -987,8 +988,10 @@ function richText(node, value) {
  };
  list.push(entry);
  }
- entry.score = score;
- entry.total = mcqTotal == null ? questions.length : mcqTotal;
+ /* امتحان كله كتابة: مفيش درجة فورية، فالسجل بيتسجل «مستني تصحيح» زي امتحانات التكملة. */
+ var gradedTotal = mcqTotal == null ? questions.length : mcqTotal;
+ entry.score = gradedTotal > 0 ? score : null;
+ entry.total = gradedTotal > 0 ? gradedTotal : questions.length;
  entry.wrong = wrong;
  entry.answers = picked;
  entry.seenAt = null;
@@ -1037,10 +1040,12 @@ function richText(node, value) {
  var written = state && Array.isArray(state.written) ? state.written : [];
  var answeredWritten = written.filter(function (w) { return w.a; }).length;
 
+ if (mcqTotal > 0) {
  var scoreEl = el("p", "score");
  scoreEl.appendChild(document.createTextNode(ar(score)));
- scoreEl.appendChild(el("small", null, (mcqTotal ? "من " + ar(mcqTotal) : "من " + ar(questions.length)) + (written.length ? " (اختياري)" : "")));
+ scoreEl.appendChild(el("small", null, "من " + ar(mcqTotal) + (written.length ? " (اختياري)" : "")));
  box.appendChild(scoreEl);
+ }
 
  var note = el("p", "done-note");
  if (written.length) {
@@ -1067,7 +1072,7 @@ function richText(node, value) {
  if (retry.disabled) return;
  retry.disabled = true;
  retry.textContent = "بيتبعت…";
- sendToSheet({ name: identity ? identity.name : "", score: score, wrong: wrong, written: written }).then(function (ok) {
+ sendToSheet({ name: identity ? identity.name : "", score: mcqTotal > 0 ? score : undefined, wrong: wrong, written: written }).then(function (ok) {
  retry.disabled = false;
  retry.textContent = "ابعت النتيجة تاني";
  if (ok) updateAttempt({ sendState: "sent", sentAt: new Date().toISOString() });
