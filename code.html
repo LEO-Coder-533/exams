@@ -54,7 +54,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = &#x27;8&#x27;;
+var SCRIPT_VERSION = &#x27;9&#x27;;
 
 var SHEET_ID = &#x27;1TwKpeHLiFHqWFx8I87SyiT6xDLJ6KNnfz1UwQMjTj4U&#x27;;
 var TAB = &#x27;النتائج&#x27;;
@@ -577,7 +577,7 @@ function num_(value) {
 /* ---------- الإجابات المقالية ---------- */
 
 /* بنستقبل الإجابات بأي شكل من الأشكال دي:
-   [{n: 3, q: &#x27;...&#x27;, a: &#x27;...&#x27;}]  أو  [{n:3, answer:&#x27;...&#x27;}]  أو  [[3, &#x27;...&#x27;]]  أو  {"3": "..."} */
+   [{n: 3, q: &#x27;...&#x27;, a: &#x27;...&#x27;}]  أو  [{n:3, answer:&#x27;...&#x27;}]  أو  [[3, &#x27;...&#x27;]]  أو  {&quot;3&quot;: &quot;...&quot;} */
 function normalizeWritten_(data) {
   var raw = data ? data.written : null;
   if (raw == null) raw = data ? data.writtenAnswers : null;
@@ -707,7 +707,7 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
     var repeat = sameExam &gt; 0;
 
     /* الأعمدة دي لازم تفضل نص: معرّف الطالب (٨)، معرّف المحاولة (٩)، أرقام الأسئلة (١١).
-       من غير كده شيت جوجل بيقرا "2, 3, 5" تاريخ و"11" رقم، والطالب يشوف تاريخ بدل رقم السؤال. */
+       من غير كده شيت جوجل بيقرا &quot;2, 3, 5&quot; تاريخ و&quot;11&quot; رقم، والطالب يشوف تاريخ بدل رقم السؤال. */
     var row = sheet.getLastRow() + 1;
     [8, 9, 11].forEach(function (col) {
       sheet.getRange(row, col).setNumberFormat(&#x27;@&#x27;);
@@ -719,8 +719,10 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
       exam,
       score === null ? &#x27;&#x27; : score,   /* الدرجة: من الامتحان لو اختياري، فاضية لو مستنية تصحيح */
       total || &#x27;&#x27;,
-      /* النسبة: بتتحسب هنا وقت الكتابة (مش محتاجة لصق أو معادلة في الشيت). */
-      (score === null || !total) ? &#x27;&#x27; : Math.round(score / total * 100) + &#x27;%&#x27;,
+      /* النسبة: بتتحسب هنا وقت الكتابة (مش محتاجة لصق أو معادلة في الشيت).
+         امتحان فيه إجابات كتابة لسه ما اتصححتش: النسبة تفضل فاضية لحد ما
+         recalc يحسبها من المجموع النهائي بعد التصحيح. */
+      (score === null || !total || (written &amp;&amp; written.length)) ? &#x27;&#x27; : Math.round(score / total * 100) + &#x27;%&#x27;,
       repeat ? &#x27;مكررة&#x27; : &#x27;أولى&#x27;,
       studentId,
       attemptId,
@@ -728,7 +730,7 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
       /* حاجتين مع بعض عشان مفيش لغة في الشيت تحوّلها تاريخ:
          الشرطة اللي في الأول بتجبر الخلية تبقى نص حرفي، والفاصلة العربي مش فاصل أرقام.
          الشيت بيشيل الشرطة وقت الحفظ، والموقع بيفصل على النوعين. */
-      "&#x27;" + wrong.join(&#x27;، &#x27;)
+      &quot;&#x27;&quot; + wrong.join(&#x27;، &#x27;)
     ]);
 
     var writtenRows = writeWritten_(written, name, exam, studentId, attemptId);

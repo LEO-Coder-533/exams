@@ -23,7 +23,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = '8';
+var SCRIPT_VERSION = '9';
 
 var SHEET_ID = '1TwKpeHLiFHqWFx8I87SyiT6xDLJ6KNnfz1UwQMjTj4U';
 var TAB = 'النتائج';
@@ -688,8 +688,10 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
       exam,
       score === null ? '' : score,   /* الدرجة: من الامتحان لو اختياري، فاضية لو مستنية تصحيح */
       total || '',
-      /* النسبة: بتتحسب هنا وقت الكتابة (مش محتاجة لصق أو معادلة في الشيت). */
-      (score === null || !total) ? '' : Math.round(score / total * 100) + '%',
+      /* النسبة: بتتحسب هنا وقت الكتابة (مش محتاجة لصق أو معادلة في الشيت).
+         امتحان فيه إجابات كتابة لسه ما اتصححتش: النسبة تفضل فاضية لحد ما
+         recalc يحسبها من المجموع النهائي بعد التصحيح. */
+      (score === null || !total || (written && written.length)) ? '' : Math.round(score / total * 100) + '%',
       repeat ? 'مكررة' : 'أولى',
       studentId,
       attemptId,
