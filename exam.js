@@ -76,10 +76,24 @@
  return node;
  }
 
+ /* اتجاه كل نص من النص نفسه: اللي فيه حروف عربي rtl واللي إنجليزي ltr.
+    الاتجاه بيتحدد للعنصر نفسه (مع عزل bidi في الـCSS) عشان العربي مايورثش
+    اتجاه الصفحة ولا يتأثر باتجاه اللي جنبه، والأقواس تطلع في مكانها الصح. */
+ var ARABIC_CHARS = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+
+ function dirOf(text) {
+ return ARABIC_CHARS.test(String(text == null ? "" : text)) ? "rtl" : "ltr";
+ }
+
+ function setDir(node, text) {
+ node.setAttribute("dir", dirOf(text));
+ return node;
+ }
+
  /* المعادلات والصيغ اللاتينية جوه نص عربي بتتقلب لو سبتها RTL (الـ + والسهم
     والأرقام بيطلعوا بترتيب غلط)، فبنلف كل جزء لاتيني/رياضي في span اتجاهه ltr
     ومعزول عن النص العربي. */
- var LATIN_RUN = /[A-Za-z0-9\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u02b0-\u02ff\u1d00-\u1dbf\u0370-\u03ff\u2032-\u2033\u2200-\u22ff+\-=\u2212\u00d7\u00f7\u221a\u2260\u2264\u2265\u2208\u222a\u2192\u2190\u2191\u2193()\[\]\/.,:;%\u00b0 {}]*[A-Za-z0-9A-Za-z0-9\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u02b0-\u02ff\u1d00-\u1dbf\u0370-\u03ff\u2032-\u2033\u2200-\u22ff\u2192\u2190\u2191\u2193][A-Za-z0-9\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u02b0-\u02ff\u1d00-\u1dbf\u0370-\u03ff\u2032-\u2033\u2200-\u22ff+\-=\u2212\u00d7\u00f7\u221a\u2260\u2264\u2265\u2208\u222a\u2192\u2190\u2191\u2193()\[\]\/.,:;%\u00b0 {}]*/g;
+ var LATIN_RUN = /[A-Za-z0-9\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u02b0-\u02ff\u1d00-\u1dbf\u0370-\u03ff\u2032-\u2033\u2200-\u22ff+\-=\u2212\u00d7\u00f7\u221a\u2260\u2264\u2265\u2208\u222a\u2192\u2190\u2191\u2193()\[\]\/.,:;%\u00b0 {}\u2060]*[A-Za-z0-9A-Za-z0-9\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u02b0-\u02ff\u1d00-\u1dbf\u0370-\u03ff\u2032-\u2033\u2200-\u22ff\u2192\u2190\u2191\u2193][A-Za-z0-9\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u02b0-\u02ff\u1d00-\u1dbf\u0370-\u03ff\u2032-\u2033\u2200-\u22ff+\-=\u2212\u00d7\u00f7\u221a\u2260\u2264\u2265\u2208\u222a\u2192\u2190\u2191\u2193()\[\]\/.,:;%\u00b0 {}\u2060]*/g;
 
  /* علامات الترقيم (’ ' " , . ; : ? !) مش بتفصل كلمة عن اللي جنبها:
    بنحط Word Joiner (U+2060) عشان المتصفح ميعملش كسر سطر عندها. */
@@ -559,7 +573,7 @@ function richText(node, value) {
  head.appendChild(cue);
  var body = el("div", "passage-body");
  body.hidden = !open;
- body.setAttribute("dir", "ltr");
+ setDir(body, text);
  body.appendChild(el("p", "passage-text", String(text)));
  head.addEventListener("click", function () {
  var opening = body.hidden;
@@ -599,7 +613,7 @@ function richText(node, value) {
  label.appendChild(input);
  label.appendChild(el("span", "mark", MARKS[i] || String(i + 1)));
  var txt = richText(el("span", "opt-txt"), option);
- txt.setAttribute("dir", "ltr");
+ setDir(txt, option);
  label.appendChild(txt);
  group.appendChild(label);
  });
@@ -637,7 +651,7 @@ function richText(node, value) {
  var text = richText(el("p", "q-text"), q.text);
  text.id = "q-text-" + q.n;
  text.setAttribute("tabindex", "-1");
- text.setAttribute("dir", "ltr");
+ setDir(text, q.text);
  card.appendChild(text);
  card.appendChild(optionsGroup(q));
  screenEl.appendChild(card);
@@ -676,7 +690,7 @@ function richText(node, value) {
 
  var text = richText(el("p", "q-text"), q.text);
  text.id = "q-text-" + q.n;
- text.setAttribute("dir", "ltr");
+ setDir(text, q.text);
  card.appendChild(text);
  card.appendChild(optionsGroup(q));
  list.appendChild(card);

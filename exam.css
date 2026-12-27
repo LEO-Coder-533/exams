@@ -330,6 +330,10 @@ main {
   font-weight: 700;
   line-height: 1.8;
   overflow-wrap: anywhere;
+  /* الاتجاه بييجي من النص نفسه (dir)، فالمحاذاة بتتبع بداية الاتجاه:
+     العربي يمين والإنجليزي شمال. والعزل بيمنع النص من إنه يتأثر باللي جنبه. */
+  text-align: start;
+  unicode-bidi: isolate;
   /* السطر الجديد في نص السؤال = سطر جديد على الشاشة (المعادلات في سطر لوحدها). */
   white-space: pre-line;
 }
@@ -373,7 +377,13 @@ main {
   font-weight: 700;
 }
 
-.opt-txt { font-size: 16px; line-height: 1.6; overflow-wrap: anywhere; }
+.opt-txt {
+  font-size: 16px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  text-align: start;
+  unicode-bidi: isolate;
+}
 
 .opt.sel,
 .opt:has(input:checked) {
@@ -670,6 +680,7 @@ main {
   max-height: 32vh;
   overflow: auto;
   -webkit-overflow-scrolling: touch;
+  unicode-bidi: isolate;
 }
 
 .passage-text {
@@ -677,7 +688,8 @@ main {
   font-size: 14.5px;
   line-height: 1.85;
   color: var(--ink);
-  text-align: left;
+  text-align: start;
+  unicode-bidi: isolate;
   white-space: pre-line;
 }
 

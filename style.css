@@ -1107,7 +1107,8 @@ body.locked { overflow: hidden; }
   font-size: 14px;
   line-height: 1.8;
   color: var(--ink, #14161a);
-  text-align: left;
+  text-align: start;
+  unicode-bidi: isolate;
   white-space: pre-line;
   max-height: 40vh;
   overflow: auto;

@@ -905,6 +905,11 @@
   /* بيلف كل جزء لاتيني (معادلة أو كود) في bdi عشان يترسم شمال-يمين جوه سطر عربي. */
   var ARABIC_RUN = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/;
 
+  /* اتجاه نص من النص نفسه: عربي rtl وإنجليزي ltr. */
+  function dirOf(text) {
+    return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(String(text == null ? "" : text)) ? "rtl" : "ltr";
+  }
+
 /* علامات الترقيم (’ ' " , . ; : ? !) مش بتفصل كلمة عن اللي جنبها:
      بنحط Word Joiner (U+2060) عشان المتصفح ميعملش كسر سطر عندها. */
   function noBreak(text) {
@@ -1052,12 +1057,16 @@
         if (question && question.passage && bank && bank.passages && bank.passages[question.passage]) {
           var pd = el("details", "wrong-passage");
           pd.appendChild(el("summary", null, "قطعة القراءة " + question.passage));
-          var ptxt = el("p", "wrong-passage-text", String(bank.passages[question.passage]));
-          ptxt.setAttribute("dir", "ltr");
+          var passText = String(bank.passages[question.passage]);
+          var ptxt = el("p", "wrong-passage-text", passText);
+          ptxt.setAttribute("dir", dirOf(passText));
           pd.appendChild(ptxt);
           item.appendChild(pd);
         }
-        item.appendChild(lineWith("wrong-q", "", question && question.text ? question.text : "سؤال " + ar(num)));
+        var qText = question && question.text ? question.text : "سؤال " + ar(num);
+        var qLine = lineWith("wrong-q", "", qText);
+        qLine.setAttribute("dir", dirOf(qText));
+        item.appendChild(qLine);
         var mine = attempt.answers && attempt.answers[num] != null ? String(attempt.answers[num]) : "";
         item.appendChild(lineWith("wrong-mine", "إجابتك: ", mine ? optionText(question, mine) : "ماسبتش إجابة"));
         if (question && question.answer != null) {
