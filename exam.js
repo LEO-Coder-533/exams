@@ -197,14 +197,30 @@ function richText(node, value) {
  var out = [];
  var seen = {};
  source.questions.forEach(function (q, i) {
- if (!q || !Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6) return;
- if (typeof q.text !== "string" || !q.text.trim()) return;
- if (typeof q.correct !== "number" || q.correct % 1 !== 0) return;
- if (q.correct < 0 || q.correct >= q.options.length) return;
+ if (!q || typeof q.text !== "string" || !q.text.trim()) return;
  /* رقم السؤال لازم يكون مكتوب صح في البيانات: مش بنخمّنه. */
  if (typeof q.n !== "number" || q.n % 1 !== 0 || q.n <= 0) return;
  var n = q.n;
  if (seen[n]) return;
+ var pass = typeof q.passage === "string" ? q.passage.trim() : "";
+ /* سؤال كتابة: إجابة الطالب نص حر، مالوش اختيارات ولا درجة فورية. */
+ if (q.kind === "written") {
+ seen[n] = true;
+ out.push({
+ n: n,
+ kind: "written",
+ text: q.text,
+ options: [],
+ correct: -1,
+ passage: pass,
+ rows: Math.max(2, Math.min(8, Number(q.rows) || 3)),
+ placeholder: typeof q.placeholder === "string" ? q.placeholder : ""
+ });
+ return;
+ }
+ if (!Array.isArray(q.options) || q.options.length < 2 || q.options.length > 6) return;
+ if (typeof q.correct !== "number" || q.correct % 1 !== 0) return;
+ if (q.correct < 0 || q.correct >= q.options.length) return;
  var options = [];
  var empty = false;
  q.options.forEach(function (o) {
@@ -215,7 +231,7 @@ function richText(node, value) {
  });
  if (empty) return;
  seen[n] = true;
- out.push({ n: n, text: q.text, options: options, correct: q.correct, passage: typeof q.passage === "string" ? q.passage.trim() : "" });
+ out.push({ n: n, text: q.text, options: options, correct: q.correct, passage: pass });
  });
  var expected = Number(source.count);
  /* عدد الأسئلة لازم يكون عدد صحيح موجب ومطابق، وإلا الورقة كلها مش صالحة. */
@@ -336,6 +352,10 @@ function richText(node, value) {
  if (draft.examId !== examId || draft.studentId !== studentId) return;
  questions.forEach(function (q) {
  var pick = draft.answers[q.n];
+ if (q.kind === "written") {
+ if (typeof pick === "string" && pick.trim()) answers[q.n] = pick;
+ return;
+ }
  if (typeof pick === "number" && pick >= 0 && pick < q.options.length) answers[q.n] = pick;
  });
  }
@@ -491,7 +511,7 @@ function richText(node, value) {
  for (var i = 0; i < buttons.length && i < questions.length; i++) {
  var q = questions[i];
  var btn = buttons[i];
- var done = answers[q.n] != null;
+ var done = isAnswered(q);
  var isCurrent = i === current;
  if (btn.classList.contains("is-done") !== done) btn.classList.toggle("is-done", done);
  if (btn.classList.contains("is-current") !== isCurrent) btn.classList.toggle("is-current", isCurrent);
@@ -532,9 +552,16 @@ function richText(node, value) {
  window.scrollTo(0, Math.max(0, y));
  }
 
+ /* السؤال متجاوب لو اختياره متحدد، أو لو سؤال كتابة واتكتب فيه حاجة. */
+ function isAnswered(q) {
+ var v = answers[q.n];
+ if (q.kind === "written") return typeof v === "string" && v.trim() !== "";
+ return v != null;
+ }
+
  function answeredCount() {
  var n = 0;
- questions.forEach(function (q) { if (answers[q.n] != null) n++; });
+ questions.forEach(function (q) { if (isAnswered(q)) n++; });
  return n;
  }
 
@@ -563,18 +590,48 @@ function richText(node, value) {
 
  /* ---------- شاشة السؤال ---------- */
 
- function passageBox(key, text, open, onToggle) {
- var box = el("div", "passage");
- var head = el("button", "passage-head", "");
+ /* الكلمات اللي بين [[ ]] بتطلع بلون وتسطير عشان الطالب يعربها. */
+ function passageText(text) {
+ var frag = document.createDocumentFragment();
+ var raw = String(text == null ? "" : text);
+ var re = /\[\[(.+?)\]\]/g;
+ var last = 0;
+ var m;
+ while ((m = re.exec(raw)) !== null) {
+ if (m.index > last) frag.appendChild(document.createTextNode(raw.slice(last, m.index)));
+ var mark = document.createElement("mark");
+ mark.className = "parse-word";
+ mark.textContent = m[1];
+ frag.appendChild(mark);
+ last = m.index + m[0].length;
+ }
+ if (last < raw.length) frag.appendChild(document.createTextNode(raw.slice(last)));
+ return frag;
+ }
+
+ function passageBox(key, text, open, onToggle, fixed) {
+ var box = el("div", "passage" + (fixed ? " is-fixed" : ""));
+ var head;
+ if (fixed) {
+ /* القطعة اللي بتتفضل ظاهرة فوق السؤال: عنوانها ثابت ومفيش طي. */
+ head = el("div", "passage-head is-static");
+ head.appendChild(el("span", "passage-label", "القطعة"));
+ head.appendChild(el("span", "passage-cue", "الكلمات الملوّنة هي اللي هتعربها"));
+ } else {
+ head = el("button", "passage-head", "");
  head.type = "button";
  head.setAttribute("aria-expanded", open ? "true" : "false");
  head.appendChild(el("span", "passage-label", "قطعة القراءة " + key));
- var cue = el("span", "passage-cue", open ? "إخفاء" : "إظهار");
- head.appendChild(cue);
+ head.appendChild(el("span", "passage-cue", open ? "إخفاء" : "إظهار"));
+ }
  var body = el("div", "passage-body");
- body.hidden = !open;
+ body.hidden = fixed ? false : !open;
  setDir(body, text);
- body.appendChild(el("p", "passage-text", String(text)));
+ var p = el("p", "passage-text", null);
+ p.appendChild(passageText(text));
+ body.appendChild(p);
+ if (!fixed) {
+ var cue = head.querySelector(".passage-cue");
  head.addEventListener("click", function () {
  var opening = body.hidden;
  body.hidden = !opening;
@@ -582,9 +639,30 @@ function richText(node, value) {
  cue.textContent = opening ? "إخفاء" : "إظهار";
  if (onToggle) onToggle(opening);
  });
+ }
  box.appendChild(head);
  box.appendChild(body);
  return box;
+ }
+
+ /* خانة إجابة الأسئلة الكتابية: بتتحفظ في المسودة زي الاختياري بالظبط. */
+ function writtenBox(q) {
+ var wrap = el("div", "write-box");
+ var ta = document.createElement("textarea");
+ ta.className = "write-area";
+ ta.rows = q.rows || 3;
+ ta.value = answers[q.n] == null ? "" : String(answers[q.n]);
+ ta.placeholder = q.placeholder || "اكتب إجابتك هنا";
+ ta.setAttribute("dir", "rtl");
+ ta.setAttribute("aria-label", "إجابة السؤال " + ar(q.n));
+ ta.addEventListener("input", function () {
+ answers[q.n] = ta.value;
+ saveDraft();
+ paintHud();
+ paintMap();
+ });
+ wrap.appendChild(ta);
+ return wrap;
  }
 
  function optionsGroup(q) {
@@ -637,15 +715,20 @@ function richText(node, value) {
     ويفضل بنفس حالته طول ما إحنا في نفس القطعة. */
  var passKey = q.passage || "";
  var passText = passKey && paper && paper.passages ? paper.passages[passKey] : "";
+ var fixedPassage = !!(paper && paper.passageFixed);
  if (passText) {
  if (passKey !== shownPassage) {
  shownPassage = passKey;
  if (!Object.prototype.hasOwnProperty.call(passageState, passKey)) passageState[passKey] = true;
  }
  card.classList.add("has-passage");
+ if (fixedPassage) {
+ card.appendChild(passageBox(passKey, passText, true, null, true));
+ } else {
  card.appendChild(passageBox(passKey, passText, passageState[passKey], function (open) {
  passageState[passKey] = open;
  }));
+ }
  }
 
  var text = richText(el("p", "q-text"), q.text);
@@ -653,7 +736,12 @@ function richText(node, value) {
  text.setAttribute("tabindex", "-1");
  setDir(text, q.text);
  card.appendChild(text);
- card.appendChild(optionsGroup(q));
+ if (q.kind === "written") card.appendChild(writtenBox(q));
+ else card.appendChild(optionsGroup(q));
+ if (paper && paper.notice && current === 0) {
+ var note = el("p", "exam-notice", paper.notice);
+ screenEl.appendChild(note);
+ }
  screenEl.appendChild(card);
 
  prevBtn.hidden = false;
@@ -679,9 +767,11 @@ function richText(node, value) {
  card.id = "q-" + q.n;
 
  var passText = q.passage && paper && paper.passages ? paper.passages[q.passage] : "";
+ var fixedPassage = !!(paper && paper.passageFixed);
  if (passText) {
  card.classList.add("has-passage");
- card.appendChild(passageBox(q.passage, passText, false));
+ if (fixedPassage) card.appendChild(passageBox(q.passage, passText, true, null, true));
+ else card.appendChild(passageBox(q.passage, passText, false));
  }
 
  var head = el("div", "all-head");
@@ -692,7 +782,8 @@ function richText(node, value) {
  text.id = "q-text-" + q.n;
  setDir(text, q.text);
  card.appendChild(text);
- card.appendChild(optionsGroup(q));
+ if (q.kind === "written") card.appendChild(writtenBox(q));
+ else card.appendChild(optionsGroup(q));
  list.appendChild(card);
  });
 
@@ -830,8 +921,17 @@ function richText(node, value) {
  var score = 0;
  var wrong = [];
  var picked = {};
+ var written = [];
+ var mcqTotal = 0;
 
  questions.forEach(function (q) {
+ /* الأسئلة الكتابية مش بتتصحح هنا: بتروح للمعلم في ورقة «إجابات كتابة». */
+ if (q.kind === "written") {
+ var answer = answers[q.n] == null ? "" : String(answers[q.n]).trim();
+ written.push({ n: q.n, q: q.text, a: answer });
+ return;
+ }
+ mcqTotal++;
  var choice = answers[q.n];
  if (choice === q.correct) score++;
  else wrong.push(q.n);
@@ -839,14 +939,16 @@ function richText(node, value) {
  });
 
  var name = identity ? identity.name : "";
- var saved = recordLocal(name, score, wrong, picked);
+ var saved = recordLocal(name, score, wrong, picked, mcqTotal);
 
  showDone(score, wrong, {
  saved: saved,
- sendState: saved ? "pending" : "pending"
+ sendState: saved ? "pending" : "pending",
+ mcqTotal: mcqTotal,
+ written: written
  });
 
- sendToSheet({ name: name, score: score, wrong: wrong }).then(function (ok) {
+ sendToSheet({ name: name, score: score, wrong: wrong, written: written }).then(function (ok) {
  isSubmitting = false;
  if (saved) {
  updateAttempt({ sendState: ok ? "sent" : "failed", sentAt: ok ? new Date().toISOString() : null });
@@ -855,7 +957,7 @@ function richText(node, value) {
  });
  }
 
- function recordLocal(name, score, wrong, picked) {
+ function recordLocal(name, score, wrong, picked, mcqTotal) {
  if (!attemptId) attemptId = newAttemptId();
  var list = readAttempts();
  var entry = null;
@@ -886,7 +988,7 @@ function richText(node, value) {
  list.push(entry);
  }
  entry.score = score;
- entry.total = questions.length;
+ entry.total = mcqTotal == null ? questions.length : mcqTotal;
  entry.wrong = wrong;
  entry.answers = picked;
  entry.seenAt = null;
@@ -913,7 +1015,8 @@ function richText(node, value) {
  score: payload.score,
  studentId: studentId,
  attemptId: attemptId,
- wrong: payload.wrong
+ wrong: payload.wrong,
+ written: Array.isArray(payload.written) ? payload.written : []
  })
  })
  .then(function (res) { return res.json(); })
@@ -930,14 +1033,23 @@ function richText(node, value) {
  var box = el("div", "done");
  box.appendChild(el("span", "done-badge", "تم التسليم"));
 
+ var mcqTotal = state && typeof state.mcqTotal === "number" ? state.mcqTotal : questions.length;
+ var written = state && Array.isArray(state.written) ? state.written : [];
+ var answeredWritten = written.filter(function (w) { return w.a; }).length;
+
  var scoreEl = el("p", "score");
  scoreEl.appendChild(document.createTextNode(ar(score)));
- scoreEl.appendChild(el("small", null, "من " + ar(questions.length)));
+ scoreEl.appendChild(el("small", null, (mcqTotal ? "من " + ar(mcqTotal) : "من " + ar(questions.length)) + (written.length ? " (اختياري)" : "")));
  box.appendChild(scoreEl);
 
  var note = el("p", "done-note");
- if (!wrong.length) note.textContent = "كل الإجابات صح. تمام كده.";
- else note.textContent = "غلطت في " + ar(wrong.length) + (wrong.length === 1 ? " سؤال" : " أسئلة") + ". هتشوف غلطك والإجابة الصح في صندوقك.";
+ if (written.length) {
+ note.textContent = "الإجابات الكتابية (" + ar(answeredWritten) + " من " + ar(written.length) + ") هتتصحح لوحدها، ودرجتها تظهر في صندوقك بعد التصحيح.";
+ } else if (!wrong.length) {
+ note.textContent = "كل الإجابات صح. تمام كده.";
+ } else {
+ note.textContent = "غلطت في " + ar(wrong.length) + (wrong.length === 1 ? " سؤال" : " أسئلة") + ". هتشوف غلطك والإجابة الصح في صندوقك.";
+ }
  box.appendChild(note);
 
  var sendNote = el("p", "done-note send-note");
@@ -955,7 +1067,7 @@ function richText(node, value) {
  if (retry.disabled) return;
  retry.disabled = true;
  retry.textContent = "بيتبعت…";
- sendToSheet({ name: identity ? identity.name : "", score: score, wrong: wrong }).then(function (ok) {
+ sendToSheet({ name: identity ? identity.name : "", score: score, wrong: wrong, written: written }).then(function (ok) {
  retry.disabled = false;
  retry.textContent = "ابعت النتيجة تاني";
  if (ok) updateAttempt({ sendState: "sent", sentAt: new Date().toISOString() });

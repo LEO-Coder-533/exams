@@ -719,3 +719,74 @@ main {
 }
 
 .all-q .q-text { font-size: 17px; margin-bottom: 14px; }
+
+/* ---------- القطعة الثابتة والكلمات المطلوب إعرابها ---------- */
+
+/* القطعة اللي بتفضل ظاهرة فوق السؤال في امتحانات الإعراب. */
+.passage.is-fixed {
+  border-color: #cfe6f5;
+  background: #fbfdff;
+}
+
+.passage-head.is-static {
+  cursor: default;
+  background: var(--c-soft);
+  color: var(--c);
+}
+
+.passage.is-fixed .passage-body {
+  max-height: none;
+}
+
+/* الكلمة المطلوب إعرابها: لون + تسطير عشان تبان وسط القطعة. */
+.parse-word {
+  background: #fff6d8;
+  color: #8a5a00;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  padding: 0 2px;
+  border-radius: 4px;
+}
+
+/* ---------- خانة إجابة السؤال الكتابي ---------- */
+
+.write-box { margin: 0; }
+
+.write-area {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  padding: 13px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.8;
+  resize: vertical;
+  -webkit-text-size-adjust: 100%;
+}
+
+.write-area::placeholder { color: #9aa1ab; }
+
+.write-area:focus {
+  outline: none;
+  border-color: var(--c);
+  box-shadow: 0 0 0 3px rgba(3, 105, 161, .12);
+}
+
+/* تنبيه أول الامتحان (طريقة كتابة الإعراب). */
+.exam-notice {
+  margin: 0 0 12px;
+  padding: 11px 14px;
+  border: 1px solid #ecd9b0;
+  border-radius: 12px;
+  background: #fdf7ea;
+  color: #7a5200;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.7;
+}

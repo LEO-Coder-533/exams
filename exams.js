@@ -40,14 +40,23 @@ window.EXAM_DATA = {
     /* الوحدة الأولى رياضة — الأعداد والقوى: 18 اختيار من متعدد. */
     { id: "math-u1-powers", subject: "math", title: "الوحدة الأولى: الأعداد والقوى", type: "اختياري", count: 18, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
+    /* الوحدة الأولى عربي — قطعة من كتاب الأداءات + ٣ كلمات للإعراب + استخراج + اختياري (أسئلة كتابة بتتصحح). */
+    { id: "arabic-u1-parse", subject: "arabic", title: "الوحدة الأولى: إعراب واستخراج", type: "قطعة وإعراب", count: 9, written: true, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
+    /* الوحدة الثانية عربي — قطعة من كتاب الأداءات + ٣ كلمات للإعراب + استخراج + اختياري (أسئلة كتابة بتتصحح). */
+    { id: "arabic-u2-parse", subject: "arabic", title: "الوحدة الثانية: إعراب واستخراج", type: "قطعة وإعراب", count: 9, written: true, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
+    /* الوحدة الثالثة عربي — قطعة من كتاب الأداءات + ٣ كلمات للإعراب + استخراج + اختياري (أسئلة كتابة بتتصحح). */
+    { id: "arabic-u3-parse", subject: "arabic", title: "الوحدة الثالثة: إعراب واستخراج", type: "قطعة وإعراب", count: 9, written: true, url: "https://leo-coder-533.github.io/exams/exam.html" },
+
     /* الوحدة الثالثة عربي — أنا والمستقبل: 13 اختيار من متعدد. */
-    { id: "arabic-u3-future", subject: "arabic", title: "الوحدة الثالثة: أنا والمستقبل", type: "اختياري", count: 12, url: "https://leo-coder-533.github.io/exams/exam.html" },
+    { id: "arabic-u3-future", subject: "arabic", title: "الوحدة الثالثة: أنا والمستقبل (نحو)", type: "اختياري", count: 9, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     /* الوحدة الأولى عربي — قيم تحمي شبابنا: 13 اختيار من متعدد. */
-    { id: "arabic-u2-thinking", subject: "arabic", title: "الوحدة الثانية: نحو تفكير سليم", type: "اختياري", count: 13, url: "https://leo-coder-533.github.io/exams/exam.html" },
+    { id: "arabic-u2-thinking", subject: "arabic", title: "الوحدة الثانية: نحو تفكير سليم (نحو)", type: "اختياري", count: 11, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     /* الوحدة الأولى عربي — قيم تحمي شبابنا: 16 اختيار من متعدد. */
-    { id: "arabic-u1-values", subject: "arabic", title: "الوحدة الأولى: قيم تحمي شبابنا", type: "اختياري", count: 16, url: "https://leo-coder-533.github.io/exams/exam.html" },
+    { id: "arabic-u1-values", subject: "arabic", title: "الوحدة الأولى: قيم تحمي شبابنا (نحو)", type: "اختياري", count: 8, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     /* الوحدة الرابعة دراسات — الحركة الوطنية في مواجهة الاحتلال البريطاني: ٧ اختيار + ٤ صح/خطأ. */
     { id: "social-u4-national-movement", subject: "social", title: "الوحدة الرابعة: الحركة الوطنية في مواجهة الاحتلال البريطاني", type: "اختياري", count: 11, url: "https://leo-coder-533.github.io/exams/exam.html" },
