@@ -23,7 +23,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = '10';
+var SCRIPT_VERSION = '11';
 
 var SHEET_ID = '1TwKpeHLiFHqWFx8I87SyiT6xDLJ6KNnfz1UwQMjTj4U';
 var TAB = 'النتائج';
@@ -40,9 +40,41 @@ var WRITTEN_HEADER = [
   'الحالة',
   'الدرجة',
   'معرّف الطالب',
-  'معرّف المحاولة'
+  'معرّف المحاولة',
+  'معرّف الامتحان'
 ];
 var WRITTEN_PENDING = 'مستنية تصحيح';
+/* الإجابات النموذجية للأسئلة الكتابية بتتقرا من تاب مخفي في الشيت، مش من papers.js
+   (اللي بيحمّله متصفح الطالب) ومش من هنا (الكود ده منشور على صفحة code.html).
+   التاب: الامتحان | رقم السؤال | الإجابة النموذجية. */
+var MODEL_TAB = 'إجابات نموذجية';
+function modelAnswers_() {
+  var cache = CacheService.getScriptCache();
+  var hit = cache.get('modelAnswers:v1');
+  if (hit) {
+    try { return JSON.parse(hit); } catch (e) {}
+  }
+  var map = {};
+  var ss = SpreadsheetApp.openById(SHEET_ID);
+  var sheet = ss.getSheetByName(MODEL_TAB);
+  if (sheet) {
+    var last = sheet.getLastRow();
+    if (last > 1) {
+      var rows = sheet.getRange(2, 1, last - 1, 3).getValues();
+      for (var i = 0; i < rows.length; i++) {
+        var exam = String(rows[i][0] || '').trim();
+        var n = Number(rows[i][1]) || 0;
+        var text = String(rows[i][2] || '').trim();
+        if (!exam || !n || !text) continue;
+        if (!map[exam]) map[exam] = {};
+        map[exam][n] = text;
+      }
+    }
+  }
+  try { cache.put('modelAnswers:v1', JSON.stringify(map), 300); } catch (e) {}
+  return map;
+}
+
 var WRITTEN_EMPTY = 'غير مجابة';
 var WRITTEN_DONE = 'اتصححت';
 
@@ -479,7 +511,7 @@ function submit_(data) {
   }
 
   var total = paper.questions.length;
-  var written = writeRow_(name, paper.title, score, total, wrong, studentId, attemptId, normalizeWritten_(data));
+  var written = writeRow_(name, paper.title, score, total, wrong, studentId, attemptId, normalizeWritten_(data), id);
 
   return json({
     ok: true,
@@ -612,7 +644,7 @@ function writtenSheet_() {
 }
 
 /* بيكتب صف لكل سؤال. بيرجّع عدد الصفوف اللي اتكتبت (صفر لو المحاولة متسجلة قبل كده). */
-function writeWritten_(items, name, exam, studentId, attemptId) {
+function writeWritten_(items, name, exam, studentId, attemptId, examId) {
   if (!items || !items.length) return 0;
 
   var sheet = writtenSheet_();
@@ -639,7 +671,8 @@ function writeWritten_(items, name, exam, studentId, attemptId) {
       String(items[k].a == null ? '' : items[k].a).trim() ? WRITTEN_PENDING : WRITTEN_EMPTY,
       '',
       studentId,
-      attemptId
+      attemptId,
+      String(examId || '')
     ]);
   }
 
@@ -648,12 +681,14 @@ function writeWritten_(items, name, exam, studentId, attemptId) {
   sheet.getRange(start, 4, rows.length, 1).setNumberFormat('@');
   sheet.getRange(start, 9, rows.length, 2).setNumberFormat('@');
   sheet.getRange(start, 1, rows.length, WRITTEN_HEADER.length).setValues(rows);
+  /* معرّف الامتحان نص، عشان «arabic-u1-parse» ما يتحولش لتاريخ أو رقم. */
+  sheet.getRange(start, 11, rows.length, 1).setNumberFormat('@');
   return rows.length;
 }
 
 /* كتابة صف واحد في «النتائج» + صفوف الإجابات الكتابة، تحت قفل واحد.
    بترجّع {duplicate, repeat, written} ومش بترجّع أي بيانات تانية. */
-function writeRow_(name, exam, score, total, wrong, studentId, attemptId, written) {
+function writeRow_(name, exam, score, total, wrong, studentId, attemptId, written, examId) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return { duplicate: false, repeat: false, busy: true, written: 0 };
 
@@ -704,7 +739,7 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
       "'" + wrong.join('، ')
     ]);
 
-    var writtenRows = writeWritten_(written, name, exam, studentId, attemptId);
+    var writtenRows = writeWritten_(written, name, exam, studentId, attemptId, examId);
 
     return { duplicate: false, repeat: repeat, written: writtenRows };
   } finally {
@@ -811,12 +846,23 @@ function mine_(data) {
       var aid = String(wRows[k][9] || '').trim();
       if (!aid) continue;
       if (!wByAttempt[aid]) wByAttempt[aid] = [];
+      var wN = Number(wRows[k][3]) || 0;
+      var wGrade = wRows[k][7] === '' || wRows[k][7] == null ? null : Number(wRows[k][7]);
+      /* درجة غير صالحة (نص، أو بره ٠–١) بتتعامل زي «لسه ما اتصححتش»،
+         عشان الإجابة النموذجية ما تتكشفش غير بعد تصحيح سليم. */
+      if (wGrade !== null && (!isFinite(wGrade) || wGrade < 0 || wGrade > 1)) wGrade = null;
+      var wExamId = String(wRows[k][10] || '').trim();
+      var wExam = String(wRows[k][2] || '').trim();
+      var wAll = modelAnswers_();
+      var wModel = wAll[wExamId] || wAll[wExam] || {};
       wByAttempt[aid].push({
-        n: Number(wRows[k][3]) || 0,
+        n: wN,
         q: String(wRows[k][4] || ''),
         a: String(wRows[k][5] || ''),
         state: String(wRows[k][6] || ''),
-        grade: wRows[k][7] === '' || wRows[k][7] == null ? null : Number(wRows[k][7])
+        grade: wGrade,
+        /* الإجابة النموذجية بتتبعت بعد التصحيح بس. */
+        answer: wGrade === null ? '' : String(wModel[wN] || '')
       });
     }
   }

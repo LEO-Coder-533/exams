@@ -1056,7 +1056,9 @@
     sheetBody.appendChild(head);
 
     var hasWrittenGraded = Array.isArray(attempt.writtenReview) && attempt.writtenReview.some(function (w) {
-      return w && w.grade != null && Number(w.grade) < 1;
+      if (!w || w.grade == null || w.grade === "") return false;
+      var g = Number(w.grade);
+      return isFinite(g) && g >= 0 && g < 1;
     });
     if ((!wrongNums || !wrongNums.length) && !hasWrittenGraded) {
       sheetBody.appendChild(el("p", "empty", "محلتش ولا سؤال غلط. تمام كده."));
@@ -1096,8 +1098,19 @@
       });
       /* الأسئلة الكتابية: بعد التصحيح بنورّي الطالب نقص فين ودرجته في كل سؤال. */
       var wrev = Array.isArray(attempt.writtenReview) ? attempt.writtenReview : [];
-      var wGraded = wrev.filter(function (w) { return w && w.grade != null && Number(w.grade) < 1; });
-      var wWaiting = wrev.filter(function (w) { return w && w.grade == null && w.state !== "غير مجابة"; });
+      /* الدرجة لازم رقم بين ٠ و١، وأي حاجة تانية بتتجاهل بدل ما تتعرض غلط. */
+      function gradedMark(w) {
+        if (!w || w.grade == null || w.grade === "") return null;
+        var g = Number(w.grade);
+        if (!isFinite(g) || g < 0 || g > 1) return null;
+        return g;
+      }
+      function unanswered(w) {
+        var st = String((w && w.state) || "").trim();
+        return st === "غير مجابة" || st === "not answered";
+      }
+      var wGraded = wrev.filter(function (w) { var g = gradedMark(w); return g != null && g < 1; });
+      var wWaiting = wrev.filter(function (w) { return w && gradedMark(w) == null && !unanswered(w); });
       if (wGraded.length) {
         wrap.appendChild(el("p", "wrong-sec", "الأسئلة الكتابية"));
         wGraded.forEach(function (w) {
@@ -1109,14 +1122,15 @@
           }
           var it = el("div", "wrong-item");
           it.appendChild(el("p", "wrong-n", "سؤال " + ar(w.n) + " (كتابي)"));
-          var wq = (bankQ && bankQ.text) || w.q || ("سؤال " + ar(w.n));
+          var wq = (bankQ && bankQ.text) || w.q || ("سؤال " + ar(w.n) + " — نص السؤال مش متاح");
           var wline = lineWith("wrong-q", "", wq);
           wline.setAttribute("dir", dirOf(wq));
           it.appendChild(wline);
           it.appendChild(lineWith("wrong-mine", "إجابتك: ", w.a || "ماسبتش إجابة"));
-          var right = (bankQ && bankQ.answer) || "";
+          /* الإجابة النموذجية بتيجي من السكربت بعد التصحيح بس. */
+          var right = String(w.answer || "");
           if (right) it.appendChild(lineWith("wrong-right", "الصح: ", right));
-          it.appendChild(lineWith("wrong-grade", "درجتك: ", ar(w.grade) + " من ١"));
+          it.appendChild(lineWith("wrong-grade", "درجتك: ", ar(gradedMark(w)) + " من ١"));
           wrap.appendChild(it);
         });
       }
