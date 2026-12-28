@@ -996,18 +996,22 @@
        قبل ما نعرضها، عشان ما تتقريش حرف حرف وتطلع «السؤال ليس رقمًا». */
     var wrongNums = normalizeWrong(attempt.wrong);
 
-    /* بنك الأسئلة: questions.js للأمتحانات القديمة، وإلا ورقة papers.js
-       (امتحانات القطع والإعراب أسئلتها في papers.js مش في questions.js). */
-    var bank = (window.EXAM_QUESTIONS || {})[attempt.examId];
-    if (!bank) {
-      var paperBank = (window.EXAM_PAPERS || {})[attempt.examId];
-      if (paperBank && paperBank.questions) {
-        bank = { questions: paperBank.questions.map(function (q) {
+    /* ورقة الامتحان هي المرجع الحالي للسؤال والإجابة؛ بنك questions.js ممكن
+       يفضل فيه ترقيم قديم. نستخدمه للمقاطع النصية وللامتحانات القديمة فقط. */
+    var questionBank = (window.EXAM_QUESTIONS || {})[attempt.examId];
+    var paperBank = (window.EXAM_PAPERS || {})[attempt.examId];
+    var bank = questionBank;
+    if (paperBank && Array.isArray(paperBank.questions)) {
+      bank = {
+        questions: paperBank.questions.map(function (q) {
           var copy = { n: q.n, text: q.text, options: q.options || [] };
-          if (typeof q.correct === "number" && q.options) copy.answer = q.options[q.correct];
+          if (typeof q.correct === "number" && q.correct >= 0 && q.correct < copy.options.length) {
+            copy.answer = String(copy.options[q.correct]);
+          }
           return copy;
-        }), passages: paperBank.passages || {} };
-      }
+        }),
+        passages: (questionBank && questionBank.passages) || paperBank.passages || {}
+      };
     }
     /* المراجعة بتيجي من السيرفر مع التصحيح (attempt.review): نص السؤال والإجابة الصح.
        دي الأولوية؛ البنك المحلي بقى احتياطي للمحاولات القديمة بس. */

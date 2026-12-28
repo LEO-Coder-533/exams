@@ -25,13 +25,13 @@ window.EXAM_DATA = {
 
   exams: [
 
-    /* الوحدة الرابعة إنجليزي — مراجعة شاملة: ٦٤ سؤال اختياري (مفردات ومواقف وقراءة). */
+    /* الوحدة الرابعة إنجليزي — مراجعة شاملة في المفردات والمواقف والقراءة. */
     { id: "english-u4-comprehensive", subject: "english", title: "مراجعة شاملة — الوحدة الرابعة (70 سؤال)", type: "اختياري", count: 70, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
-    /* الوحدة الخامسة إنجليزي — مراجعة شاملة: ٦٣ سؤال اختياري (مفردات ومواقف وقراءة). */
+    /* الوحدة الخامسة إنجليزي — مراجعة شاملة في المفردات والمواقف والقراءة. */
     { id: "english-u5-comprehensive", subject: "english", title: "مراجعة شاملة — الوحدة الخامسة (73 سؤال)", type: "اختياري", count: 73, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
-    /* الوحدة الثانية رياضة — الدالة التربيعية والكسور الجبرية: 26 اختيار من متعدد. */
+    /* الوحدة الثالثة رياضة — الهندسة. */
     { id: "math-u3-geometry", subject: "math", title: "الوحدة الثالثة: الهندسة", type: "اختياري", count: 26, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     /* الوحدة الثانية رياضة — الدالة التربيعية والكسور الجبرية: 22 اختيار من متعدد. */
@@ -49,22 +49,22 @@ window.EXAM_DATA = {
     /* الوحدة الثالثة عربي — قطعة من كتاب الأداءات + ٣ كلمات للإعراب + استخراج + اختياري (أسئلة كتابة بتتصحح). */
     { id: "arabic-u3-parse", subject: "arabic", title: "الوحدة الثالثة: إعراب واستخراج", type: "قطعة وإعراب", count: 9, written: true, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
-    /* الوحدة الثالثة عربي — أنا والمستقبل: 13 اختيار من متعدد. */
+    /* الوحدة الثالثة عربي — أنا والمستقبل. */
     { id: "arabic-u3-future", subject: "arabic", title: "الوحدة الثالثة: أنا والمستقبل (نحو)", type: "اختياري", count: 9, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
-    /* الوحدة الأولى عربي — قيم تحمي شبابنا: 13 اختيار من متعدد. */
+    /* الوحدة الثانية عربي — نحو تفكير سليم. */
     { id: "arabic-u2-thinking", subject: "arabic", title: "الوحدة الثانية: نحو تفكير سليم (نحو)", type: "اختياري", count: 11, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
-    /* الوحدة الأولى عربي — قيم تحمي شبابنا: 16 اختيار من متعدد. */
+    /* الوحدة الأولى عربي — قيم تحمي شبابنا. */
     { id: "arabic-u1-values", subject: "arabic", title: "الوحدة الأولى: قيم تحمي شبابنا (نحو)", type: "اختياري", count: 8, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     /* الوحدة الرابعة دراسات — الحركة الوطنية في مواجهة الاحتلال البريطاني: ٧ اختيار + ٤ صح/خطأ. */
     { id: "social-u4-national-movement", subject: "social", title: "الوحدة الرابعة: الحركة الوطنية في مواجهة الاحتلال البريطاني", type: "اختياري", count: 11, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
-    /* الوحدة الثالثة دراسات — النظم البيئية في قارات العالم الجديد: ١٢ اختيار من متعدد. */
+    /* الوحدة الثالثة دراسات — النظم البيئية في قارات العالم الجديد. */
     { id: "social-u3-ecosystems", subject: "social", title: "الوحدة الثالثة: النظم البيئية في قارات العالم الجديد", type: "اختياري", count: 15, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
-    /* الوحدة الثانية دراسات — مصر في عصر محمد علي وخلفائه: ١٦ اختيار + ٦ صح/خطأ. */
+    /* الوحدة الثانية دراسات — مصر في عصر محمد علي وخلفائه. */
     { id: "social-u2-mohamed-ali", subject: "social", title: "الوحدة الثانية: مصر في عصر «محمد علي» وخلفائه", type: "اختياري", count: 20, url: "https://leo-coder-533.github.io/exams/exam.html" },
 
     { id: "social-u1-new-world", subject: "social", title: "الوحدة الأولى: الملاحم الطبيعية والحضارية لقارات العالم الجديد", type: "اختياري", count: 11, url: "https://leo-coder-533.github.io/exams/exam.html" },
