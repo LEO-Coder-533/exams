@@ -734,6 +734,9 @@
     var calm = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
       (window.motion && window.motion.reduced ? window.motion.reduced() : false);
     if (!len || calm || typeof main.animate !== "function") {
+      /* من غير حركة الخط مايبانش خالص: بنشيل الـSVG فورًا، مش بنسيب
+         إطار ثابت حوالين الكارت. */
+      if (svg.parentNode) svg.parentNode.removeChild(svg);
       empty.destroy = function () {
         if (svg.parentNode) svg.parentNode.removeChild(svg);
       };
@@ -1031,6 +1034,9 @@
             return;
           }
 
+          /* التوكن يتخزن الأول (set نفسها بتبلع أخطاء التخزين)، وبعدين
+             الحالة تتغيّر: مفيش حالة شبه مكتملة لو التخزين رفض. */
+          set(TOKEN_KEY, token);
           state.token = token;
           state.tab = "results";
           state.rows = [];
@@ -1041,7 +1047,6 @@
           state.messagesError = "";
           state.query = "";
           state.updatedAt = "";
-          set(TOKEN_KEY, state.token);
 
           /* حرس وقت + مسار عرض واحد: لو أي خطوة في حركة النجاح اتعلّقت،
              لوحة المعلّم تظهر برضه، ومرة واحدة بس. */
