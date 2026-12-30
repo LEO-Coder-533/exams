@@ -625,6 +625,226 @@
     return ar(("0" + d.getHours()).slice(-2) + ":" + ("0" + d.getMinutes()).slice(-2));
   }
 
+  /* ---------- خط الدخول ----------
+
+     الترانزيشن: خط أزرق واسع بيتولّد من نص حرف الكارت ويلف حواليه (يمين، تحت،
+     شمال، فوق) لحد ما يقفل على نفسه. لما يقفل، الكارت بيسيب مكانه والتطبيق
+     بيظهر. لو كلمة السر غلط، الخط بيرجع لورا ويختفي.
+
+     كله عنصر SVG واحد + حركة على stroke-dashoffset: مفيش مكتبات، مفيش صور،
+     مفيش فلتر، والحركة بتتقفل لوحدها. */
+
+  var SVG_NS = "http://www.w3.org/2000/svg";
+  var GATE_DRAW = 1400;    /* مدة رسم الخط */
+  var GATE_HOLD = 150;     /* وقفة قصيرة بعد ما يقفل */
+  var GATE_RETRACT = 320;  /* رجوع الخط لما كلمة السر تبقى غلط */
+  var GATE_LEAVE = 220;    /* خروج الكارت */
+
+  function gateVars(gate) {
+    var cs = getComputedStyle(gate);
+    function num(name, fallback) {
+      var v = parseFloat(cs.getPropertyValue(name));
+      return isNaN(v) ? fallback : v;
+    }
+    return {
+      stroke: num("--gate-stroke", 28),
+      gap: num("--gate-gap", 12),
+      radius: num("--gate-radius", 32)
+    };
+  }
+
+  /* مستطيل بزوايا دايرة حوالين الكارت، بيبدأ من نص الحرف العلوي. */
+  function gatePathData(box, w, h) {
+    var margin = box.stroke / 2 + 2;
+    var x = margin - box.gap;
+    var y = margin - box.gap;
+    var pw = w + box.gap * 2;
+    var ph = h + box.gap * 2;
+    var r = Math.min(box.radius, pw / 2, ph / 2);
+    var mid = x + pw / 2;
+    var d = [
+      "M" + mid + " " + y,
+      "H" + (x + pw - r),
+      "A" + r + " " + r + " 0 0 1 " + (x + pw) + " " + (y + r),
+      "V" + (y + ph - r),
+      "A" + r + " " + r + " 0 0 1 " + (x + pw - r) + " " + (y + ph),
+      "H" + (x + r),
+      "A" + r + " " + r + " 0 0 1 " + x + " " + (y + ph - r),
+      "V" + (y + r),
+      "A" + r + " " + r + " 0 0 1 " + (x + r) + " " + y,
+      "H" + mid
+    ];
+    return { d: d.join(" "), margin: margin };
+  }
+
+  function startLine(gate, card) {
+    var empty = {
+      play: function () { return Promise.resolve(); },
+      retract: function () { return Promise.resolve(); },
+      confirm: function () { return Promise.resolve(); },
+      destroy: function () {}
+    };
+    if (!gate || !card || !card.offsetWidth || !document.createElementNS) return empty;
+
+    var box = gateVars(gate);
+    var geom = gatePathData(box, card.offsetWidth, card.offsetHeight);
+    var w = card.offsetWidth + geom.margin * 2;
+    var h = card.offsetHeight + geom.margin * 2;
+
+    /* مكان الكارت جوّه الحاوية (ممكن يكون فيه هامش)، عشان الخط يفضل ماسك حرفه. */
+    var cardBox = card.getBoundingClientRect();
+    var gateBox = gate.getBoundingClientRect();
+    var offX = cardBox.left - gateBox.left;
+    var offY = cardBox.top - gateBox.top;
+
+    var svg = document.createElementNS(SVG_NS, "svg");
+    svg.setAttribute("class", "admin-gate-line");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    svg.style.left = (offX - geom.margin) + "px";
+    svg.style.top = (offY - geom.margin) + "px";
+    svg.style.width = w + "px";
+    svg.style.height = h + "px";
+
+    function make(cls, width) {
+      var node = document.createElementNS(SVG_NS, "path");
+      node.setAttribute("class", cls);
+      node.setAttribute("d", geom.d);
+      node.setAttribute("fill", "none");
+      node.setAttribute("stroke-width", String(width));
+      node.setAttribute("stroke-linecap", "round");
+      node.setAttribute("stroke-linejoin", "round");
+      svg.appendChild(node);
+      return node;
+    }
+
+    var main = make("admin-gate-path", box.stroke);
+    var core = make("admin-gate-core", Math.max(4, Math.round(box.stroke * 0.2)));
+    gate.appendChild(svg);
+
+    var len = 0;
+    try { len = main.getTotalLength(); } catch (e) { len = 0; }
+
+    var calm = window.motion && window.motion.reduced ? window.motion.reduced() : false;
+    if (!len || calm || typeof main.animate !== "function") {
+      empty.destroy = function () {
+        if (svg.parentNode) svg.parentNode.removeChild(svg);
+      };
+      return empty;
+    }
+
+    [main, core].forEach(function (node) {
+      node.style.strokeDasharray = len + " " + (len + 2);
+      node.style.strokeDashoffset = String(len);
+    });
+
+    var anims = [];
+
+    function run(from, to, ms, easing) {
+      /* حركة واحدة بس في الوقت الواحد: اللي قبلها بتتلغي. */
+      anims.forEach(function (anim) { try { anim.cancel(); } catch (e) {} });
+      anims = [];
+
+      return new Promise(function (resolve) {
+        var settled = false;
+        var timer = 0;
+        function finish() {
+          if (settled) return;
+          settled = true;
+          if (timer) clearTimeout(timer);
+          resolve();
+        }
+
+        var first = null;
+        [main, core].forEach(function (node) {
+          var anim = node.animate(
+            [{ strokeDashoffset: String(from) }, { strokeDashoffset: String(to) }],
+            { duration: ms, easing: easing, fill: "both" }
+          );
+          anims.push(anim);
+          if (!first) first = anim;
+        });
+
+        if (!first) { finish(); return; }
+        if (first.finished && first.finished.then) first.finished.then(finish, finish);
+        else first.addEventListener("finish", finish);
+
+        /* احتياطي: لو حدث النهاية ماجاش (تاب في الخلفية، حركة متعطلة)،
+           بنكمّل بعد المدة + ٨٠ مللي. */
+        timer = setTimeout(finish, ms + 80);
+      });
+    }
+
+    /* لو الشاشة اتغيّرت والمقاس مش مظبوط، الخط يختفي بدل ما يبان مايل.
+       الدخول نفسه مابيتأثرش. */
+    function onResize() {
+      svg.style.opacity = "0";
+      anims.forEach(function (anim) { try { anim.cancel(); } catch (e) {} });
+      anims = [];
+    }
+    window.addEventListener("resize", onResize);
+    window.addEventListener("orientationchange", onResize);
+
+    function stop() {
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+      anims.forEach(function (anim) { try { anim.cancel(); } catch (e) {} });
+      anims = [];
+      if (svg.parentNode) svg.parentNode.removeChild(svg);
+    }
+
+    /* لما الدخول ينجح: الخط يقلب أخضر قبل ما يمشي، عشان الحركة تخلص بنفس
+       لون النجاح في الموقع. */
+    function confirmColor() {
+      return new Promise(function (resolve) {
+        var settled = false;
+        var timer = 0;
+        function finish() {
+          if (settled) return;
+          settled = true;
+          if (timer) clearTimeout(timer);
+          resolve();
+        }
+
+        [main, core].forEach(function (node, index) {
+          var anim = node.animate(
+            [
+              { stroke: index ? "#7ea8ff" : "#1d4ed8" },
+              { stroke: index ? "#9fd8c4" : "#047857" }
+            ],
+            { duration: 200, fill: "both" }
+          );
+          anims.push(anim);
+          if (anim.finished && anim.finished.then) anim.finished.then(finish, finish);
+          else anim.addEventListener("finish", finish);
+        });
+
+        timer = setTimeout(finish, 260);
+      });
+    }
+
+    /* مكان الخط الحالي، عشان الرجوع يبدأ من النقطة اللي وصلها مش من الأول. */
+    function currentOffset() {
+      try {
+        var raw = getComputedStyle(main).strokeDashoffset;
+        var value = parseFloat(raw);
+        return isNaN(value) ? 0 : value;
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    return {
+      play: function () { return run(len, 0, GATE_DRAW, "cubic-bezier(.45,.05,.3,1)"); },
+      retract: function () {
+        var from = currentOffset();
+        return run(from, len, GATE_RETRACT, "cubic-bezier(.4,0,.6,1)");
+      },
+      confirm: confirmColor,
+      destroy: stop
+    };
+  }
+
   /* ---------- شاشة كلمة السر ---------- */
 
   function renderLogin(message) {
@@ -673,6 +893,7 @@
 
     var err = el("p", "admin-error", message || "");
     err.id = "admin-pass-error";
+    err.setAttribute("role", "alert");
     err.hidden = !message;
 
     var submit = el("button", "sheet-start", "دخول");
@@ -683,6 +904,45 @@
     form.appendChild(err);
     form.appendChild(submit);
 
+    var busy = false;
+    var attemptId = 0;
+    var shakeTimer = 0;
+    var holdTimer = 0;
+    var leaveTimer = 0;
+    var liveLine = null;
+
+    /* الشاشة اتقفلت أو اتغيّرت: أي محاولة قديمة بتتلغي، والخط والتايمرز بيتشالوا. */
+    function teardown() {
+      attemptId += 1;
+      if (shakeTimer) { clearTimeout(shakeTimer); shakeTimer = 0; }
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = 0; }
+      if (leaveTimer) { clearTimeout(leaveTimer); leaveTimer = 0; }
+      if (liveLine) { liveLine.destroy(); liveLine = null; }
+    }
+
+    /* شاشة كلمة السر ترجع لحالتها الطبيعية. بتتنادى من الفشل ومن أي خطأ شبكة. */
+    function restore(message) {
+      busy = false;
+      screenEl.removeAttribute("aria-busy");
+      submit.disabled = false;
+      submit.textContent = "دخول";
+      input.readOnly = false;
+      toggle.disabled = false;
+      input.value = "";
+      input.type = "password";
+      toggle.textContent = "إظهار";
+      toggle.setAttribute("aria-label", "إظهار كلمة السر");
+      toggle.setAttribute("aria-pressed", "false");
+      err.textContent = message || "";
+      err.hidden = !message;
+      gate.classList.add("is-shake");
+      shakeTimer = setTimeout(function () { gate.classList.remove("is-shake"); }, 420);
+      input.focus();
+    }
+
+    /* الخط بيرسم في نفس لحظة الطلب. لو الرد جه قبل ما يقفل، بنستنى الرسم يخلص
+       عشان الحركة متتقطعش؛ ولو الرسم خلّص والرد لسه، الخط بينبض بهدوء.
+       الدخول نفسه مش مربوط بالحركة: لو الحركة اتلغت أو اتشالت، الدخول بيكمل. */
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       var value = input.value;
@@ -692,40 +952,104 @@
         input.focus();
         return;
       }
+      if (busy) return;
+      busy = true;
+      attemptId += 1;
+      var attempt = attemptId;
 
       submit.disabled = true;
       submit.textContent = "بنتأكد...";
+      err.hidden = true;
       notice("");
+      input.readOnly = true;
+      toggle.disabled = true;
+      screenEl.setAttribute("aria-busy", "true");
 
-      askLogin(value).then(function (res) {
-        submit.disabled = false;
-        submit.textContent = "دخول";
+      var line = startLine(gate, card);
+      liveLine = line;
+      var drawn = line.play();
+      var settled = false;
 
-        if (!res || !res.ok) {
-          input.value = "";
-          input.type = "password";
-          toggle.textContent = "إظهار";
-          toggle.setAttribute("aria-label", "إظهار كلمة السر");
-          toggle.setAttribute("aria-pressed", "false");
-          err.textContent = errorText(res && res.error);
-          err.hidden = false;
-          input.focus();
-          return;
-        }
-
-        state.token = String(res.token || "");
-        state.tab = "results";
-        state.rows = [];
-        state.count = 0;
-        state.pending = 0;
-        state.messages = [];
-        state.msgCount = 0;
-        state.messagesError = "";
-        state.query = "";
-        state.updatedAt = "";
-        set(TOKEN_KEY, state.token);
-        renderApp();
+      drawn.then(function () {
+        if (!settled && attempt === attemptId) gate.classList.add("is-waiting");
       });
+
+      function fail(code) {
+        if (attempt !== attemptId) return;
+        settled = true;
+        gate.classList.remove("is-waiting");
+        line.retract()
+          .catch(function () {})
+          .then(function () {
+            if (attempt !== attemptId) return;
+            line.destroy();
+            liveLine = null;
+            restore(errorText(code));
+          });
+      }
+
+      askLogin(value)
+        .then(function (res) {
+          if (attempt !== attemptId) return;
+          if (!res || !res.ok) {
+            fail(res && res.error);
+            return;
+          }
+
+          settled = true;
+          gate.classList.remove("is-waiting");
+
+          var token = String(res.token || "");
+          if (!token) {
+            /* رد سليم من غير توكن مش دخول. */
+            fail("need_password");
+            return;
+          }
+
+          state.token = token;
+          state.tab = "results";
+          state.rows = [];
+          state.count = 0;
+          state.pending = 0;
+          state.messages = [];
+          state.msgCount = 0;
+          state.messagesError = "";
+          state.query = "";
+          state.updatedAt = "";
+          set(TOKEN_KEY, state.token);
+
+          drawn
+            .then(function () { return line.confirm(); })
+            .then(function () {
+              return new Promise(function (done) {
+                holdTimer = setTimeout(function () { holdTimer = 0; done(); }, GATE_HOLD);
+              });
+            })
+            .then(function () {
+              if (attempt !== attemptId) return;
+              gate.classList.add("is-leaving");
+              return new Promise(function (done) {
+                leaveTimer = setTimeout(function () { leaveTimer = 0; done(); }, GATE_LEAVE);
+              });
+            })
+            .then(function () {
+              if (attempt !== attemptId) return;
+              line.destroy();
+              liveLine = null;
+              screenEl.removeAttribute("aria-busy");
+              renderApp();
+              var title = document.querySelector(".hero h1");
+              if (title) {
+                title.setAttribute("tabindex", "-1");
+                title.focus();
+              }
+              /* الشاشة دي خلصت: أي محاولة قديمة أو مؤقت قديم مابيأثرش تاني. */
+              teardown();
+            });
+        })
+        .catch(function () {
+          fail("network");
+        });
     });
 
     card.appendChild(form);
@@ -737,7 +1061,9 @@
       )
     );
 
-    screenEl.appendChild(card);
+    var gate = el("div", "admin-gate");
+    gate.appendChild(card);
+    screenEl.appendChild(gate);
     setTimeout(function () { input.focus(); }, 60);
   }
 
