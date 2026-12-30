@@ -97,10 +97,13 @@
  /* اتجاه كل نص من النص نفسه: اللي فيه حروف عربي rtl واللي إنجليزي ltr.
     الاتجاه بيتحدد للعنصر نفسه (مع عزل bidi في الـCSS) عشان العربي مايورثش
     اتجاه الصفحة ولا يتأثر باتجاه اللي جنبه، والأقواس تطلع في مكانها الصح. */
- var ARABIC_CHARS = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+ /* حروف عربي بس (حروف وحركات). علامات الترقيم العربي زي «،» و«؛» و«؟» مش
+    حروف: النص اللي كلّه أرقام ورموز زي {−3، 3} بيتعامل LTR، وده اللي بيمنع
+    الأقواس من إنها تتقلب. */
+ var ARABIC_LETTERS = /[\u0621-\u065F\u0670-\u06D3\u06D5\u06E5\u06E6\u06EE\u06EF\u06FA-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
 
  function dirOf(text) {
- return ARABIC_CHARS.test(String(text == null ? "" : text)) ? "rtl" : "ltr";
+ return ARABIC_LETTERS.test(String(text == null ? "" : text)) ? "rtl" : "ltr";
  }
 
  function setDir(node, text) {
@@ -110,8 +113,37 @@
 
  /* المعادلات والصيغ اللاتينية جوه نص عربي بتتقلب لو سبتها RTL (الـ + والسهم
     والأرقام بيطلعوا بترتيب غلط)، فبنلف كل جزء لاتيني/رياضي في span اتجاهه ltr
-    ومعزول عن النص العربي. */
- var LATIN_RUN = /[A-Za-z0-9\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u02b0-\u02ff\u1d00-\u1dbf\u0370-\u03ff\u2032-\u2033\u2200-\u22ff+\-=\u2212\u00d7\u00f7\u221a\u2260\u2264\u2265\u2208\u222a\u2192\u2190\u2191\u2193()\[\]\/.,:;%\u00b0 {}\u2060]*[A-Za-z0-9A-Za-z0-9\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u02b0-\u02ff\u1d00-\u1dbf\u0370-\u03ff\u2032-\u2033\u2200-\u22ff\u2192\u2190\u2191\u2193][A-Za-z0-9\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u02b0-\u02ff\u1d00-\u1dbf\u0370-\u03ff\u2032-\u2033\u2200-\u22ff+\-=\u2212\u00d7\u00f7\u221a\u2260\u2264\u2265\u2208\u222a\u2192\u2190\u2191\u2193()\[\]\/.,:;%\u00b0 {}\u2060]*/g;
+    ومعزول عن النص العربي.
+    الرموز اللي بتربط حاجات جوه نفس التعبير (~ | * ^) والعلامات اللي بتتركب
+    على الحرف (زي الخط فوق x̄) داخلة هنا كمان عشان التعبير يفضل جزء واحد. */
+ var MATH_BODY = "A-Za-z0-9\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u02b0-\u02ff\u1d00-\u1dbf\u0370-\u03ff\u0300-\u036f\u2032-\u2033\u2200-\u22ff\u00b0\u00b7\u002b\u002d\u003d\u2212\u00d7\u00f7\u221a\u2260\u2264\u2265\u2208\u222a\u2190-\u2193~|^*()\\[\\]{}\\/.,:;% \u2060";
+ var MATH_CORE = "A-Za-z0-9\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u02b0-\u02ff\u1d00-\u1dbf\u0370-\u03ff\u2032-\u2033\u2200-\u22ff\u2190-\u2193";
+ var LATIN_RUN = new RegExp("[" + MATH_BODY + "]*[" + MATH_CORE + "][" + MATH_BODY + "]*", "g");
+
+ /* الفاصلة العربية «،» والفاصلة المنقوطة «؛» بين رقمين أو رموز جزء من نفس
+    التعبير: {−3، 3} و 2، 3، 5 لازم يطلعوا زي ما هما. أما لو الفاصلة جاية بعد
+    التعبير ومفيش تعبير تاني بعدها، بتفضل بره وتاخد مكانها في العربي عادي. */
+ var LIST_GAP = /^\s*[\u060C\u061B]\s*$/;
+
+ /* كل الأجزاء الرياضية في النص، بعد ما نضم اللي بينهم فاصلة عربية. */
+ function mathRuns(text) {
+ var runs = [];
+ var m;
+ LATIN_RUN.lastIndex = 0;
+ while ((m = LATIN_RUN.exec(text)) !== null) {
+ if (!m[0].length) { LATIN_RUN.lastIndex++; continue; }
+ var start = m.index;
+ var end = m.index + m[0].length;
+ var prev = runs.length ? runs[runs.length - 1] : null;
+ if (prev && LIST_GAP.test(text.slice(prev.end, start))) {
+ prev.end = end;
+ prev.text = text.slice(prev.start, end);
+ } else {
+ runs.push({ start: start, end: end, text: text.slice(start, end) });
+ }
+ }
+ return runs;
+ }
 
  /* علامات الترقيم (’ ' " , . ; : ? !) مش بتفصل كلمة عن اللي جنبها:
    بنحط Word Joiner (U+2060) عشان المتصفح ميعملش كسر سطر عندها. */
@@ -123,18 +155,17 @@ function noBreak(text) {
 
 function richText(node, value) {
  var text = noBreak(value);
- /* نص إنجليزي بالكامل: من غير أي تقسيم، الحاوية نفسها dir=ltr فعلامات
-    الترقيم تفضل في مكانها ومبتنزلش سطر لوحدها. */
- if (!/[\u0600-\u06FF]/.test(text)) { node.textContent = text; return node; }
+ /* نص من غير حروف عربي (إنجليزي أو رموز رياضية بس): من غير أي تقسيم،
+    الحاوية نفسها dir=ltr فعلامات الترقيم تفضل في مكانها ومبتنزلش سطر لوحدها. */
+ if (!ARABIC_LETTERS.test(text)) { node.textContent = text; return node; }
  var last = 0;
- var m;
- LATIN_RUN.lastIndex = 0;
- while ((m = LATIN_RUN.exec(text)) !== null) {
- var run = m[0];
- var lead = run.match(/^\s*/)[0].length;
- var trail = run.match(/\s*$/)[0].length;
- var core = run.slice(lead, run.length - trail);
- if (last < m.index + lead) node.appendChild(document.createTextNode(text.slice(last, m.index + lead)));
+ var runs = mathRuns(text);
+ for (var i = 0; i < runs.length; i++) {
+ var run = runs[i];
+ var lead = run.text.match(/^\s*/)[0].length;
+ var trail = run.text.match(/\s*$/)[0].length;
+ var core = run.text.slice(lead, run.text.length - trail);
+ if (last < run.start + lead) node.appendChild(document.createTextNode(text.slice(last, run.start + lead)));
  if (core) {
  /* المعادلة بتاخد سطر لوحدها، والكلمة اللاتينية العادية تفضل جوه السطر. */
  var isEq = /[\u2192\u2190\u2191\u2193=+]/.test(core) || /[0-9]\s*[A-Za-z]/.test(core) || /[A-Za-z]\s*[0-9]/.test(core);
@@ -143,8 +174,7 @@ function richText(node, value) {
  box.textContent = core;
  node.appendChild(box);
  }
- last = m.index + run.length - trail;
- LATIN_RUN.lastIndex = m.index + run.length;
+ last = run.start + run.text.length - trail;
  }
  if (last < text.length) node.appendChild(document.createTextNode(text.slice(last)));
  return node;

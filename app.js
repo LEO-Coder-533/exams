@@ -1175,12 +1175,33 @@
 
   var WRONG_FORMS = { one: "سؤال واحد", two: "سؤالين", few: "أسئلة", many: "سؤال" };
 
-  /* بيلف كل جزء لاتيني (معادلة أو كود) في bdi عشان يترسم شمال-يمين جوه سطر عربي. */
-  var ARABIC_RUN = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]+/;
+  /* بيلف كل جزء لاتيني أو رياضي (معادلة أو كود أو أرقام ورموز) في bdi عشان
+     يترسم شمال-يمين جوه سطر عربي.
+     «عربي» للتقسيم = حروف وحركات + علامات الترقيم العربي (؟ ، ؛ ٪)، عشان علامة
+     الاستفهام تفضل في آخر الجملة العربي مش جوه جزء شمال-يمين. */
+  var ARABIC_LETTER = /[\u0621-\u065F\u0670-\u06D3\u06D5\u06E5\u06E6\u06EE\u06EF\u06FA-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/;
+  var ARABIC_RUN = /[\u0621-\u065F\u0670-\u06D3\u06D5\u06E5\u06E6\u06EE\u06EF\u06FA-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF\u060C\u061B\u061F\u066A-\u066D]+/;
 
-  /* اتجاه نص من النص نفسه: عربي rtl وإنجليزي ltr. */
+  /* اتجاه نص من النص نفسه: عربي rtl وإنجليزي/رياضي ltr. */
   function dirOf(text) {
-    return /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/.test(String(text == null ? "" : text)) ? "rtl" : "ltr";
+    return ARABIC_LETTER.test(String(text == null ? "" : text)) ? "rtl" : "ltr";
+  }
+
+  /* الفاصلة العربية (،) والفاصلة المنقوطة (؛) اللي بين رقمين أو رموز جزء من
+     التعبير الرياضي نفسه، مش فصل جملة: بنحطها علامة مؤقتة قبل التقسيم عشان
+     المجموعة {−3، 3} تفضل جزء واحد، ونرجّعها فاصلة وقت العرض. */
+  var MATH_COMMA = "\uE000";
+  var MATH_TOKEN = "0-9A-Za-z\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u0370-\u03ff\u2200-\u22ff\u2190-\u2193\u2212\u00d7\u00f7\u221a{}\\[\\]()";
+  var MATH_COMMA_IN = new RegExp("([" + MATH_TOKEN + "])(\\s*)[\u060C\u061B](\\s*)(?=[" + MATH_TOKEN + "{[(])", "g");
+
+  function protectMathCommas(text) {
+    return String(text).replace(MATH_COMMA_IN, function (all, before, sp1, sp2) {
+      return before + sp1 + MATH_COMMA + sp2;
+    });
+  }
+
+  function restoreCommas(text) {
+    return String(text).split(MATH_COMMA).join("\u060C");
   }
 
 /* علامات الترقيم (’ ' " , . ; : ? !) مش بتفصل كلمة عن اللي جنبها:
@@ -1193,11 +1214,11 @@
 
   function bidiText(text) {
     var frag = document.createDocumentFragment();
-    var rest = noBreak(text);
-    if (!/[\u0600-\u06FF]/.test(rest)) {
+    var rest = protectMathCommas(noBreak(text));
+    if (!ARABIC_LETTER.test(rest)) {
       var only = document.createElement("bdi");
       only.setAttribute("dir", "ltr");
-      only.textContent = rest;
+      only.textContent = restoreCommas(rest);
       frag.appendChild(only);
       return frag;
     }
@@ -1214,8 +1235,11 @@
     return frag;
   }
 
+  /* الأرقام والرموز الرياضية كمان بتتعزل LTR، مش الحروف اللاتينية بس. */
+  var MATH_CHAR = /[0-9A-Za-z\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u0370-\u03ff\u0300-\u036f\u2200-\u22ff\u2190-\u2193\u2212\u00d7\u00f7\u221a]/;
+
   function latinRun(text) {
-    if (!/[A-Za-z]/.test(text)) return document.createTextNode(text);
+    if (!MATH_CHAR.test(text)) return document.createTextNode(restoreCommas(text));
     var frag = document.createDocumentFragment();
     var lead = text.match(/^\s+/);
     var trail = text.match(/\s+$/);
@@ -1224,7 +1248,7 @@
     if (trail && core.length > trail[0].length) { core = core.slice(0, core.length - trail[0].length); }
     var bdi = document.createElement("bdi");
     bdi.setAttribute("dir", "ltr");
-    bdi.textContent = core;
+    bdi.textContent = restoreCommas(core);
     frag.appendChild(bdi);
     if (trail && core.length) frag.appendChild(document.createTextNode(trail[0]));
     return frag;

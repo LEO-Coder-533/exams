@@ -24,14 +24,16 @@ for (const file of ["exams.js", "papers.js"]) {
 const data = context.window.EXAM_DATA;
 const papers = context.window.EXAM_PAPERS || {};
 
-/* نفس بصمة السكريبت (paperSig_ في code.gs و paperSig في exam.js). */
-function paperSig(questions) {
+/* نفس بصمة السكريبت (paperSig_ في code.gs و paperSig في exam.js):
+   أسئلة الورقة + إصدار مفتاح الإجابة (rev) اللي build-papers.js بيحسبه. */
+function paperSig(questions, rev) {
   let s = "";
   for (const q of questions) {
     const options = Array.isArray(q.options) ? q.options.map((o) => String(o == null ? "" : o).trim()) : [];
     s += q.n + "\u0001" + String(q.text == null ? "" : q.text).trim() + "\u0001" + options.join("\u0002") +
       "\u0001" + (q.kind === "written" ? "written" : "mcq") + "\u0001" + String(q.passage == null ? "" : q.passage).trim() + "\u0003";
   }
+  s += "\u0005" + String(rev || "");
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);
@@ -95,7 +97,7 @@ async function checkServer() {
   const server = {};
   body.exams.forEach((e) => { server[e.id] = e; });
   for (const id of ids) {
-    const mine = paperSig(papers[id].questions || []);
+    const mine = paperSig(papers[id].questions || [], papers[id].rev);
     const theirs = server[id];
     if (!theirs) { errors.push(id + ": مش موجود على السيرفر."); continue; }
     if (theirs.count !== (papers[id].questions || []).length) {
