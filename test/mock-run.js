@@ -79,6 +79,7 @@ function book() {
 /* ---------- محاكاة باقي خدمات Apps Script ---------- */
 
 const cacheStore = {};
+const propsStore = {};
 const cache = {
   get(key) { return Object.prototype.hasOwnProperty.call(cacheStore, key) ? cacheStore[key] : null; },
   put(key, value) { cacheStore[key] = String(value); },
@@ -105,7 +106,13 @@ const sandbox = {
   },
   CacheService: { getScriptCache: () => cache },
   LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock: () => {} }) },
-  PropertiesService: { getScriptProperties: () => ({ getProperty: () => null }) },
+  PropertiesService: {
+    getScriptProperties: () => ({
+      getProperty: (k) => (Object.prototype.hasOwnProperty.call(propsStore, k) ? propsStore[k] : null),
+      setProperty: (k, v) => { propsStore[k] = String(v); },
+      deleteProperty: (k) => { delete propsStore[k]; }
+    })
+  },
   Utilities: {
     getUuid: () => "0123456789abcdef0123456789abcde" + (uuidSeq++),
     formatDate(date, tz, fmt) {
@@ -113,6 +120,9 @@ const sandbox = {
       if (fmt === "yyyy-MM-dd HH:mm:ss") {
         return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ` +
           `${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:${pad(d.getUTCSeconds())}`;
+      }
+      if (fmt === "yyyy-MM-dd") {
+        return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
       }
       if (fmt === "yyyy-MM-dd HH:mm") {
         return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ` +
@@ -178,7 +188,7 @@ check("ورقة «أوراق» اتقرت من ملف الصفوف", paperRows.l
 
 /* ---------- 1. السكريبت عايش ورقم النسخة ١٥ ---------- */
 const alive = get({});
-check("doGet بيرد alive ونسخة ١٦", alive.ok === true && alive.version === "16", alive);
+check("doGet بيرد alive ونسخة ١٧", alive.ok === true && alive.version === "17", alive);
 
 /* ---------- 2. كلمة السر ---------- */
 const noPass = post({ action: "adminLogin", password: "x" });
@@ -202,7 +212,7 @@ const sent = post({
   text: "السؤال ١٢ فيه اختيارين صح",
   studentId: STUDENT
 });
-check("msg: الرسالة اتقبلت", sent.ok === true && sent.version === "16", sent);
+check("msg: الرسالة اتقبلت", sent.ok === true && sent.version === "17", sent);
 
 const msgSheet = sheets["رسايل"];
 check("ورقة «رسايل» اتعملت بعناوينها",
@@ -479,6 +489,25 @@ if (paperRows.length) {
   });
   check("البصمة القديمة مقبولة (فترة انتقال)", legacy.ok === true && legacy.score === totalOf(listIds[3]), legacy);
 
+  /* مفتاح الجهاز: النتايج مابتتقراش بمعرّف الطالب لوحده. */
+  const DK = "dk0123456789abcdef0123456789abcdef";
+  const withKey = post({
+    action: "submit", exam: listIds[4], sig: sigOf(listIds[4]),
+    name: "طالب تجربة", studentId: STUDENT, attemptId: "at-paper-0008",
+    deviceKey: DK, answers: answersFor(listIds[4], 1)
+  });
+  check("submit بمفتاح جهاز: اتسجل", withKey.ok === true, withKey);
+  const mineRight = post({ action: "mine", studentId: STUDENT, deviceKey: DK });
+  const mineWrong = post({ action: "mine", studentId: STUDENT, deviceKey: "dkffffffffffffffffffffffffffffffff" });
+  check("mine: بمفتاح الجهاز الصح بيرجّع المحاولة",
+    mineRight.ok === true && mineRight.results.some((r) => r.attemptId === "at-paper-0008"),
+    mineRight.results && mineRight.results.length);
+  check("mine: بمفتاح جهاز غلط مابيرجّعش المحاولة",
+    mineWrong.ok === true && !mineWrong.results.some((r) => r.attemptId === "at-paper-0008"),
+    mineWrong.results && mineWrong.results.length);
+  check("صف المحاولة فيه مفتاح الجهاز (عمود ١٣)",
+    sheets["النتائج"].rows.some((r) => r[12] === DK), true);
+
   /* سقف التسليمات لنفس الجهاز. */
   let limited = null;
   for (let i = 0; i < 25 && !limited; i++) {
@@ -490,6 +519,16 @@ if (paperRows.length) {
     if (r.error === "too_many") limited = r;
   }
   check("سقف التسليمات: too_many بعد عدد كبير في نفس الساعة", !!limited, limited);
+
+  /* المحاولة المكررة بعد الوصول للسقف: لازم ترجّع الدرجة الأصلية مش too_many. */
+  const dupAfterLimit = post({
+    action: "submit", exam: listIds[1], sig: sigOf(listIds[1]),
+    name: "طالب تجربة", studentId: STUDENT, attemptId: "at-paper-0002",
+    answers: answersFor(listIds[1], 3)
+  });
+  check("محاولة مسجلة قبل السقف: بترجّع الدرجة الأصلية مش too_many",
+    dupAfterLimit.ok === true && dupAfterLimit.duplicate === true &&
+    dupAfterLimit.score === totalOf(listIds[1]) - 3, dupAfterLimit);
 }
 
 console.log("\n" + (failures ? failures + " فشل" : "كله عدّى"));

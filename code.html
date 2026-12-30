@@ -33,6 +33,14 @@
  * امتحاناتي — سكريبت النتايج والتصحيح والإجابات الكتابة
  * نسخة ١٥: التصحيح كله على السيرفر، والإجابات الصح بره كود الموقع خالص.
  *
+ *          اللي اتغير في ١٧ (الجولة التانية من المراجعة):
+ *          - سقف التسليمات بقى جوه القفل وبعد فحص التكرار (المحاولة المكررة
+ *            مابتاكلش من السقف ومابترجعش too_many)، وعدّاد اليوم بقى في
+ *            ScriptProperties (الكاش أقصاه ٦ ساعات) فمش بيخلص نص اليوم.
+ *          - «مفتاح الجهاز»: توكن عشوائي في المتصفح بيتسجل مع كل صف (عمود ١٣)،
+ *            وmine بيطلب مطابقته. معرّف الطالب لوحده مش كفاية لقراءة النتايج.
+ *          - الإجابات الكتابية في mine بتتجمع بمعرّف المحاولة + الطالب + الامتحان.
+ *
  *          اللي اتغير في ١٦ (بعد مراجعة أمنية):
  *          - save بقى مرفوض خالص: مفيش أي مسار بيقبل درجة جاهزة من المتصفح.
  *          - المحاولة المكررة بترجّع الدرجة الأصلية المسجلة في الشيت، مش
@@ -109,7 +117,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = &#x27;16&#x27;;
+var SCRIPT_VERSION = &#x27;17&#x27;;
 
 /* معرّف الشيت. الكود ده منشور على صفحة code.html، فالمعرّف بيبان لأي حد — وده
    مش سر: الشيت نفسه خاص بحساب 3ly، ومعرّف الشيت لوحده مش بيدّي أي صلاحية عليه،
@@ -218,7 +226,8 @@ var HEADER = [
   &#x27;معرّف المحاولة&#x27;,
   &#x27;عدد الغلط&#x27;,
   &#x27;أرقام الأسئلة الغلط&#x27;,
-  &#x27;معرّف الامتحان&#x27;
+  &#x27;معرّف الامتحان&#x27;,
+  &#x27;مفتاح الجهاز&#x27;
 ];
 
 /* ============================================================
@@ -727,10 +736,6 @@ function submit_(data) {
     return json({ ok: false, error: &#x27;paper_mismatch&#x27;, sig: paper.sig });
   }
 
-  /* سقف تسليمات لكل جهاز: مش حماية كاملة، بس بتمنع استخراج المفتاح بسرعة. */
-  var limited = submitLimit_(studentId);
-  if (limited) return json({ ok: false, error: limited });
-
   var score = 0;
   var total = 0;
   var wrong = [];
@@ -766,9 +771,11 @@ function submit_(data) {
     studentId,
     attemptId,
     normalizeWritten_(data),
-    id
+    id,
+    clean_(data.deviceKey, 64)
   );
   if (written.busy) return json({ ok: false, error: &#x27;busy&#x27; });
+  if (written.limited) return json({ ok: false, error: &#x27;too_many&#x27; });
 
   /* المحاولة اتسجلت قبل كده: بنرجّع الدرجة الأصلية من الشيت، مش حساب جديد. */
   if (written.duplicate) {
@@ -802,20 +809,36 @@ function submit_(data) {
   });
 }
 
-/* سقف التسليمات لنفس الجهاز في الساعة واليوم. بيرجّع &#x27;&#x27; لو تمام، أو كود خطأ. */
-function submitLimit_(studentId) {
+/* سقف التسليمات لنفس الجهاز في الساعة واليوم.
+   بيتنادى من جوه writeRow_ (تحت القفل) وبعد فحص التكرار، فمش بيتنفذ لمحاولة
+   مسجلة قبل كده، والعدّين متسلسلين. عدّاد اليوم في ScriptProperties لأن
+   الكاش أقصى مدة فيه ٦ ساعات. */
+function countSubmit_(studentId) {
+  var hourBucket = Math.floor(Date.now() / 3600000);
+  var day = Utilities.formatDate(new Date(), &#x27;Africa/Cairo&#x27;, &#x27;yyyy-MM-dd&#x27;);
   try {
     var cache = CacheService.getScriptCache();
-    var hourKey = &#x27;sub:h:&#x27; + studentId + &#x27;:&#x27; + Math.floor(Date.now() / 3600000);
-    var dayKey = &#x27;sub:d:&#x27; + studentId + &#x27;:&#x27; + Math.floor(Date.now() / 86400000);
+    var hourKey = &#x27;sub:h:&#x27; + studentId + &#x27;:&#x27; + hourBucket;
     var hour = Number(cache.get(hourKey) || 0);
-    var day = Number(cache.get(dayKey) || 0);
-    if (hour &gt;= SUB_PER_HOUR || day &gt;= SUB_PER_DAY) return &#x27;too_many&#x27;;
+    if (hour &gt;= SUB_PER_HOUR) return false;
+
+    var props = PropertiesService.getScriptProperties();
+    var raw = props.getProperty(&#x27;sub_daily&#x27;);
+    var data = null;
+    if (raw) {
+      try { data = JSON.parse(raw); } catch (e) { data = null; }
+    }
+    if (!data || data.day !== day || !data.counts) data = { day: day, counts: {} };
+    var dayCount = Number(data.counts[studentId] || 0);
+    if (dayCount &gt;= SUB_PER_DAY) return false;
+
+    data.counts[studentId] = dayCount + 1;
+    props.setProperty(&#x27;sub_daily&#x27;, JSON.stringify(data));
     cache.put(hourKey, String(hour + 1), 3600);
-    cache.put(dayKey, String(day + 1), 21600);
-    return &#x27;&#x27;;
+    return true;
   } catch (e) {
-    return &#x27;&#x27;;
+    /* لو الخدمة وقعت منقفلش الباب في وش الطلبة. */
+    return true;
   }
 }
 
@@ -1007,7 +1030,7 @@ function writeWritten_(items, name, exam, studentId, attemptId, examId) {
 
 /* كتابة صف واحد في «النتائج» + صفوف الإجابات الكتابة، تحت قفل واحد.
    بترجّع {duplicate, repeat, written} ومش بترجّع أي بيانات تانية. */
-function writeRow_(name, exam, score, total, wrong, studentId, attemptId, written, examId) {
+function writeRow_(name, exam, score, total, wrong, studentId, attemptId, written, examId, deviceKey) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return { duplicate: false, repeat: false, busy: true, written: 0 };
 
@@ -1045,6 +1068,10 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
       };
     }
 
+    /* سقف التسليمات بيتحسب بعد فحص التكرار: المحاولة المكررة مابتاكلش من
+       السقف، وردّها بيرجع الدرجة الأصلية مش too_many. */
+    if (!countSubmit_(studentId)) return { duplicate: false, repeat: false, limited: true, written: 0 };
+
     var repeat = sameExam &gt; 0;
 
     /* الأعمدة دي لازم تفضل نص: معرّف الطالب (٨)، معرّف المحاولة (٩)، أرقام الأسئلة (١١).
@@ -1072,7 +1099,8 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
          الشرطة اللي في الأول بتجبر الخلية تبقى نص حرفي، والفاصلة العربي مش فاصل أرقام.
          الشيت بيشيل الشرطة وقت الحفظ، والموقع بيفصل على النوعين. */
       &quot;&#x27;&quot; + wrong.join(&#x27;، &#x27;),
-      examId || &#x27;&#x27;
+      examId || &#x27;&#x27;,
+      deviceKey || &#x27;&#x27;
     ]);
 
     var writtenRows = writeWritten_(written, name, exam, studentId, attemptId, examId);
@@ -1398,35 +1426,36 @@ function saveAttempt_(data) {
 /* قراءة نتيجة طالب واحد بس، بمعرّف جهازه. مفيش أسماء ولا صفوف حد تاني. */
 function mine_(data) {
   var studentId = clean_(data.studentId, 64);
+  var deviceKey = clean_(data.deviceKey, 64);
   if (studentId.length &lt; MIN_ID) return json({ ok: false, error: &#x27;no_id&#x27; });
 
   var sheet = sheet_();
   var last = sheet.getLastRow();
   if (last &lt; 2) return json({ ok: true, results: [] });
 
-  var rows = sheet.getRange(2, 1, last - 1, HEADER.length).getValues();
+  var width = Math.min(sheet.getMaxColumns(), HEADER.length);
+  var rows = sheet.getRange(2, 1, last - 1, width).getValues();
 
-  /* درجات الأسئلة الكتابية مجمّعة بمعرّف المحاولة، عشان الصندوق يورّي الطالب نقص فين. */
+  /* درجات الأسئلة الكتابية مجمّعة بمفتاح المحاولة + الطالب + الامتحان. */
   var wByAttempt = {};
-  /* قراءة بس: لو التاب مش موجود مش بنكريه (كان بيعمل تاب جديد على مسار قراءة). */
   var wSheet = findWrittenSheet_();
   var wLast = wSheet ? wSheet.getLastRow() : 0;
   if (wLast &gt; 1) {
     var wRows = wSheet.getRange(2, 1, wLast - 1, WRITTEN_HEADER.length).getValues();
-    var wAll = modelAnswers_();   /* مرة واحدة قبل اللوب، مش مرة لكل إجابة */
+    var wAll = modelAnswers_();
     for (var k = 0; k &lt; wRows.length; k++) {
       var aid = String(wRows[k][9] || &#x27;&#x27;).trim();
       if (!aid) continue;
-      if (!wByAttempt[aid]) wByAttempt[aid] = [];
-      var wN = Number(wRows[k][3]) || 0;
-      var wGrade = wRows[k][7] === &#x27;&#x27; || wRows[k][7] == null ? null : Number(wRows[k][7]);
-      /* درجة غير صالحة (نص، أو بره ٠–١) بتتعامل زي «لسه ما اتصححتش»،
-         عشان الإجابة النموذجية ما تتكشفش غير بعد تصحيح سليم. */
-      if (wGrade !== null &amp;&amp; (!isFinite(wGrade) || wGrade &lt; 0 || wGrade &gt; 1)) wGrade = null;
+      var wStudent = String(wRows[k][8] || &#x27;&#x27;).trim();   /* معرّف الطالب */
       var wExamId = String(wRows[k][10] || &#x27;&#x27;).trim();
       var wExam = String(wRows[k][2] || &#x27;&#x27;).trim();
+      var key = aid + &#x27;|&#x27; + wStudent + &#x27;|&#x27; + (wExamId || wExam);
+      if (!wByAttempt[key]) wByAttempt[key] = [];
+      var wN = Number(wRows[k][3]) || 0;
+      var wGrade = wRows[k][7] === &#x27;&#x27; || wRows[k][7] == null ? null : Number(wRows[k][7]);
+      if (wGrade !== null &amp;&amp; (!isFinite(wGrade) || wGrade &lt; 0 || wGrade &gt; 1)) wGrade = null;
       var wModel = wAll[wExamId] || wAll[wExam] || {};
-      wByAttempt[aid].push({
+      wByAttempt[key].push({
         n: wN,
         q: String(wRows[k][4] || &#x27;&#x27;),
         a: String(wRows[k][5] || &#x27;&#x27;),
@@ -1441,9 +1470,15 @@ function mine_(data) {
   var out = [];
   for (var i = 0; i &lt; rows.length; i++) {
     if (String(rows[i][7]) !== studentId) continue;   /* عمود معرّف الطالب */
+    var rowKey = String(rows[i][12] == null ? &#x27;&#x27; : rows[i][12]).trim();
+    /* الصف فيه مفتاح جهاز: لازم يطابق. الصفوف القديمة (من غير مفتاح) بتتعرض
+       بمعرّف الطالب زي الأول، عشان نتايج الطالب القديمة ماتختفيش. */
+    if (rowKey &amp;&amp; rowKey !== deviceKey) continue;
     var score = rows[i][3];
+    var rowAttempt = String(rows[i][8] || &#x27;&#x27;).trim();
+    var rowExamId = String(rows[i][11] == null ? &#x27;&#x27; : rows[i][11]).trim();
     out.push({
-      attemptId: String(rows[i][8] || &#x27;&#x27;),
+      attemptId: rowAttempt,
       exam: String(rows[i][2] || &#x27;&#x27;),
       submittedAt: rows[i][0] instanceof Date
         ? Utilities.formatDate(rows[i][0], &#x27;Africa/Cairo&#x27;, &#x27;yyyy-MM-dd HH:mm:ss&#x27;)
@@ -1451,13 +1486,11 @@ function mine_(data) {
       score: score === &#x27;&#x27; || score == null ? null : Number(score),
       total: rows[i][4] === &#x27;&#x27; ? null : Number(rows[i][4]),
       wrongCount: rows[i][9] === &#x27;&#x27; ? null : Number(rows[i][9]),
-      /* الشيت بيخزّن الأرقام بفاصلة عربي «،»، وأي حد ممكن يكتب فاصلة إنجليزي،
-         فبنفصل على النوعين. والشرطة اللي في أول الخلية بتتشال. */
       wrong: String(rows[i][10] || &#x27;&#x27;)
         .split(/[,،]/)
-        .map(function (s) { return s.trim().replace(/^&#x27;/, &#x27;&#x27;); })
-        .filter(function (s) { return s !== &#x27;&#x27;; }),
-      written: wByAttempt[String(rows[i][8] || &#x27;&#x27;).trim()] || []
+        .map(function (v) { return v.trim().replace(/^&#x27;/, &#x27;&#x27;); })
+        .filter(function (v) { return v !== &#x27;&#x27;; }),
+      written: wByAttempt[rowAttempt + &#x27;|&#x27; + studentId + &#x27;|&#x27; + (rowExamId || String(rows[i][2] || &#x27;&#x27;))] || []
     });
   }
   return json({ ok: true, results: out });

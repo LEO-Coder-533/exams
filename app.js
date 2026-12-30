@@ -363,6 +363,25 @@
     return any ? out : null;
   }
 
+  /* مفتاح الجهاز — نفس المفتاح اللي exam.js بيبعته، عشان النتايج تتقرا بيه. */
+  function deviceKey() {
+    try {
+      var saved = localStorage.getItem("exams.device");
+      if (saved && saved.length >= 16) return saved;
+    } catch (e) {}
+    var rnd = "";
+    if (window.crypto && window.crypto.getRandomValues) {
+      var buf = new Uint8Array(16);
+      window.crypto.getRandomValues(buf);
+      for (var i = 0; i < buf.length; i++) rnd += ("0" + buf[i].toString(16)).slice(-2);
+    } else {
+      rnd = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    }
+    var key = "dk" + rnd;
+    try { localStorage.setItem("exams.device", key); } catch (e) {}
+    return key;
+  }
+
   function newAttemptId() {
     return "at-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   }
@@ -478,6 +497,7 @@
       name: attempt.name || (identity ? identity.name : ""),
       studentId: attempt.studentId || (identity && identity.studentId) || "",
       attemptId: attempt.id || attempt.startedAt,
+      deviceKey: deviceKey(),
       answers: picks,
       written: []
     };
@@ -580,7 +600,7 @@
   function syncScores() {
     var identity = readIdentity();
     if (!RESULTS_ENDPOINT || !identity) return Promise.resolve(false);
-    return postToSheet({ action: "mine", studentId: identity.studentId })
+    return postToSheet({ action: "mine", studentId: identity.studentId, deviceKey: deviceKey() })
       .then(function (res) {
         if (!res || !res.ok || !Array.isArray(res.results)) return false;
         var list = readAttempts();

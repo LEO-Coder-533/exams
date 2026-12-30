@@ -16,6 +16,7 @@
  var DRAFTS_KEY = "exams.drafts";
  var DEADLINES_KEY = "exams.deadlines";
  var ATTEMPT_IDS_KEY = "exams.attemptIds";
+ var DEVICE_KEY = "exams.device";
  var MARKS = ["أ", "ب", "ج", "د"];
  var SITE_NAME = "امتحاناتي";
  var MINUTE = 60000;
@@ -297,7 +298,10 @@ function richText(node, value) {
  /* بترجّع true لو الحفظ تم فعلًا. */
  function writeAttempts(list) {
  try {
- localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(list.slice(-60)));
+ /* المحاولات اللي لسه ما وصلتش للسجل مابتتشالش أبدًا، والباقي آخر ٦٠. */
+ var pending = list.filter(function (a) { return a && a.sendState && a.sendState !== "sent"; });
+ var done = list.filter(function (a) { return !(a && a.sendState && a.sendState !== "sent"); }).slice(-60);
+ localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(pending.concat(done)));
  return true;
  } catch (e) {
  return false;
@@ -958,6 +962,26 @@ function richText(node, value) {
  resumeTimer();
  }
 
+ /* مفتاح الجهاز: توكن عشوائي بيتسجل مع كل محاولة، والنتايج بتتقرا بيه.
+    معرّف الطالب لوحده مش كفاية إن حد يعرف نتايج حد تاني. */
+ function deviceKey() {
+ try {
+ var saved = localStorage.getItem(DEVICE_KEY);
+ if (saved && saved.length >= 16) return saved;
+ } catch (e) {}
+ var rnd = "";
+ if (window.crypto && window.crypto.getRandomValues) {
+ var buf = new Uint8Array(16);
+ window.crypto.getRandomValues(buf);
+ for (var i = 0; i < buf.length; i++) rnd += ("0" + buf[i].toString(16)).slice(-2);
+ } else {
+ rnd = Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2) + Date.now().toString(36);
+ }
+ var key = "dk" + rnd;
+ try { localStorage.setItem(DEVICE_KEY, key); } catch (e) {}
+ return key;
+ }
+
  /* ---------- التسليم والتصحيح على السيرفر ---------- */
 
  /* نفس حساب البصمة اللي في السكريبت (paperSig_): لو الورقة اللي في المتصفح
@@ -1006,6 +1030,7 @@ function richText(node, value) {
  name: identity ? identity.name : "",
  studentId: studentId,
  attemptId: attemptId,
+ deviceKey: deviceKey(),
  answers: picks,
  written: written
  },
@@ -1046,7 +1071,7 @@ function richText(node, value) {
  });
 
  /* الدرجة بتتحسب على السيرفر: الصفحة مبقتش فيها الإجابة الصح. */
- sendSubmit(built.payload).then(function (res) {
+ sendOnce(built.payload).then(function (res) {
  isSubmitting = false;
  if (res && res.ok) { applyResult(res, built); return; }
  if (res && res.error === "paper_mismatch") { paperChanged(); return; }
@@ -1160,12 +1185,25 @@ function richText(node, value) {
  .catch(function () { return { ok: false, error: "offline" }; });
  }
 
+ /* طلب واحد بس في نفس الوقت لنفس الصفحة: لو التسليم شغال، «ابعت تاني»
+    بيرجّع نفس الطلب بدل ما يفتح طلب تاني بالتوازي. */
+ var pendingSend = null;
+
+ function sendOnce(payload) {
+ if (pendingSend) return pendingSend;
+ pendingSend = sendSubmit(payload).then(
+ function (res) { pendingSend = null; return res; },
+ function () { pendingSend = null; return { ok: false, error: "offline" }; }
+ );
+ return pendingSend;
+ }
+
  /* إعادة إرسال المحاولة المحفوظة (زرار «ابعت تاني» أو رجوع النت). */
  function retryPending() {
  var entry = findAttempt();
  var payload = currentSubmit || (entry && entry.submit) || null;
  if (!payload) return Promise.resolve(false);
- return sendSubmit(payload).then(function (res) {
+ return sendOnce(payload).then(function (res) {
  if (res && res.ok) { applyResult(res, null); return true; }
  if (res && res.error === "paper_mismatch") { paperChanged(); return false; }
  if (res && res.error === "too_many") { paintSendState("too_many", true); return false; }
