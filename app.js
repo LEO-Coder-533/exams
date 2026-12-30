@@ -1191,7 +1191,7 @@
      التعبير الرياضي نفسه، مش فصل جملة: بنحطها علامة مؤقتة قبل التقسيم عشان
      المجموعة {−3، 3} تفضل جزء واحد، ونرجّعها فاصلة وقت العرض. */
   var MATH_COMMA = "\uE000";
-  var MATH_TOKEN = "0-9A-Za-z\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u0370-\u03ff\u2200-\u22ff\u2190-\u2193\u2212\u00d7\u00f7\u221a{}\\[\\]()";
+  var MATH_TOKEN = "0-9A-Za-z\u00b2\u00b3\u00b9\u2070-\u2079\u207a-\u207f\u2080-\u2089\u0370-\u03ff\u2200-\u22ff\u2190-\u2193\u2212\u00d7\u00f7\u221a\u00b0\u2032\u2033\u066b\u066c\u00b7{}\\[\\]()";
   var MATH_COMMA_IN = new RegExp("([" + MATH_TOKEN + "])(\\s*)[\u060C\u061B](\\s*)(?=[" + MATH_TOKEN + "{[(])", "g");
 
   function protectMathCommas(text) {
