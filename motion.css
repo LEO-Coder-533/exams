@@ -1,0 +1,95 @@
+/* motion.css — الحركة في الموقع كله (الصفحة الرئيسية وصفحة الامتحان).
+   كل المنحنيات والمدد هنا في متغيرات، عشان الحركة تتظبط من مكان واحد.
+
+   - --spring:      ارتداد واضح (بيعدّي الهدف شويّة ويرجع). للزرار والدرجة.
+   - --spring-sheet: نفس فكرة --spring بس أخف. الشيت ملزوق في آخر الشاشة،
+                   فارتداد كبير بيخلي فيه فراغ تحت الكارت قبل ما يستقر.
+   - --spring-out:  سريع في الأول ويهدى في الآخر من غير ما يعدّي الهدف.
+                   مستخدم في العرض (شريط التقدم) لأن العرض لو عدّى الهدف
+                   بيبان كأن الشريط سبق السؤال.
+   - --ease-in-soft: خروج الشيت — بيسرّع في الآخر بدل ما يبطّأ.
+*/
+
+:root {
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --spring-sheet: cubic-bezier(.34, 1.4, .64, 1);
+  --spring-out: cubic-bezier(.22, 1, .36, 1);
+  --ease-in-soft: cubic-bezier(.4, 0, .9, .35);
+
+  --dur-sheet: 420ms;
+  --dur-sheet-out: 220ms;
+  --dur-veil: 180ms;
+  --dur-bar: 460ms;
+  --dur-nav: 220ms;
+  --dur-fade: 150ms;
+  --dur-score: 620ms;
+}
+
+/* ---------- الشيت اللي بيطلع من تحت ---------- */
+
+/* المسافة الزيادة (24px) بتخلي الكارت بره الشاشة خالص في البداية،
+   مش سايب حتة منه باينة تحت. */
+@keyframes sheet-up {
+  from { transform: translateY(calc(100% + 24px)); }
+  to { transform: translateY(0); }
+}
+
+@keyframes sheet-down {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(100% + 24px)); }
+}
+
+/* الحجاب بيتلون بدل ما الشفافية تقل، عشان الكارت مايبقاش شفاف
+   وسط الحركة ويبان اللي وراه. */
+@keyframes veil-in {
+  from { background-color: transparent; }
+  to { background-color: var(--sheet-veil, rgba(20, 22, 26, .46)); }
+}
+
+@keyframes veil-out {
+  from { background-color: var(--sheet-veil, rgba(20, 22, 26, .46)); }
+  to { background-color: transparent; }
+}
+
+.sheet:not([hidden]) {
+  animation: veil-in var(--dur-veil) ease-out both;
+}
+
+.sheet:not([hidden]) .sheet-card {
+  animation: sheet-up var(--dur-sheet) var(--spring-sheet) both;
+}
+
+/* لما الشيت يتقفل: الكارت ينزل، والحجاب يخفى، وبعدها بس العنصر يتشال.
+   المؤشر بيتقفل على طول عشان مفيش دوسة تيجي في النص. */
+.sheet.is-closing {
+  pointer-events: none;
+  animation: veil-out var(--dur-sheet-out) var(--ease-in-soft) both;
+}
+
+.sheet.is-closing .sheet-card {
+  animation: sheet-down var(--dur-sheet-out) var(--ease-in-soft) both;
+}
+
+/* ---------- الدرجة في شاشة الخلاص ---------- */
+
+@keyframes score-pop {
+  0% { transform: scale(.84); opacity: .35; }
+  62% { transform: scale(1.05); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.score.is-pop {
+  animation: score-pop var(--dur-score) var(--spring) both;
+}
+
+/* ---------- تقليل الحركة ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet:not([hidden]),
+  .sheet:not([hidden]) .sheet-card,
+  .sheet.is-closing,
+  .sheet.is-closing .sheet-card,
+  .score.is-pop {
+    animation: none !important;
+  }
+}

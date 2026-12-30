@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f7f7f6" />
+<title>ابعت رسالة للمعلّم — امتحاناتي</title>
+<meta name="description" content="ابعت للمعلّم اقتراح أو سؤال أو بلّغ عن غلط في امتحان." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&amp;display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="style.css?v=106" />
+<link rel="stylesheet" href="motion.css?v=1" />
+<link rel="stylesheet" href="pwa.css?v=1" />
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48" type="image/png" />
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png" />
+</head>
+<body>
+  <div class="page" id="page">
+    <header class="hero">
+      <h1>ابعت رسالة</h1>
+      <p class="lede" id="lede">اقتراح، سؤال، أو غلط في امتحان — الرسالة بتوصل للمعلّم على طول.</p>
+    </header>
+
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <!-- الفورم مكتوب هنا في الصفحة نفسها مش بيتبني بالجافاسكريبت: الصفحة كانت
+         بتفضل فاضية تحت العنوان لما الملف مايجيش. الجافاسكريبت بيظبطه بس
+         (النوع، عدّاد الحروف، قايمة الامتحانات، الإرسال، وقسم «رسايلك»). -->
+    <main id="screen" aria-live="polite">
+      <section class="admin-card" id="msg-card">
+        <h2 class="admin-title">رسالتك</h2>
+
+        <form class="admin-form" id="msg-form" novalidate>
+          <p class="admin-label">نوع الرسالة</p>
+          <div class="msg-kinds" id="msg-kinds" role="group" aria-label="نوع الرسالة">
+            <button type="button" class="msg-kind-btn" data-kind="اقتراح" aria-pressed="true">اقتراح</button>
+            <button type="button" class="msg-kind-btn" data-kind="سؤال" aria-pressed="false">سؤال</button>
+            <button type="button" class="msg-kind-btn" data-kind="غلط في امتحان" aria-pressed="false">غلط في امتحان</button>
+            <button type="button" class="msg-kind-btn" data-kind="شكوى" aria-pressed="false">شكوى</button>
+          </div>
+
+          <label class="admin-label" for="msg-name">اسمك</label>
+          <input class="admin-input" id="msg-name" type="text" maxlength="40" autocomplete="given-name" enterkeyhint="next" placeholder="اكتب اسمك هنا" />
+
+          <label class="admin-label" for="msg-exam">عن امتحان (اختياري)</label>
+          <select class="admin-input msg-select" id="msg-exam">
+            <option value="">مش عن امتحان معيّن</option>
+          </select>
+
+          <label class="admin-label" for="msg-text">الرسالة</label>
+          <textarea class="admin-input msg-textarea" id="msg-text" maxlength="1000" rows="6" placeholder="اكتب رسالتك هنا"></textarea>
+          <p class="msg-counter" id="msg-counter">٠ / ١٠٠٠</p>
+
+          <p class="admin-error" id="msg-error" hidden></p>
+          <button class="sheet-start" id="msg-submit" type="submit">ابعت الرسالة</button>
+        </form>
+
+        <p class="admin-note">الرسالة بتوصل للمعلّم لوحده، ومحدش تاني بيشوفها. الاسم والامتحان اختياريين فيهم اللي بيساعد على الرد.</p>
+      </section>
+
+      <section class="admin-card" id="msg-mine" hidden>
+        <h2 class="admin-title">رسايلك</h2>
+        <p class="admin-text">رسايلك اللي بعتها من الجهاز ده، ورد المعلّم عليها.</p>
+        <p class="msg-empty" id="msg-mine-empty">لسه مبعتش رسالة من الجهاز ده.</p>
+        <ul class="msg-my-list" id="msg-mine-list"></ul>
+      </section>
+    </main>
+
+    <noscript><p class="notice">لازم تشغّل الجافاسكريبت في المتصفح عشان تقدر تبعت الرسالة.</p></noscript>
+
+    <footer class="foot"><a class="back" href="./">كل المواد</a></footer>
+  </div>
+
+  <script src="exams.js?v=110"></script>
+  <script src="messages.js?v=3"></script>
+  <script src="pwa.js?v=1"></script>
+</body>
+</html>

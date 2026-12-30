@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#f7f7f6" />
+<title>امتحاناتي — تالتة إعدادي</title>
+<meta name="description" content="كل امتحانات تالتة إعدادي في مكان واحد: علوم، دراسات، عربي، إنجليزي." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png" />
+<link rel="icon" href="icons/favicon-48.png" sizes="48x48" type="image/png" />
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png" />
+<link rel="apple-touch-icon" href="icons/apple-touch-icon-180.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="امتحاناتي" />
+<link rel="stylesheet" href="style.css?v=106" />
+<link rel="stylesheet" href="motion.css?v=1" />
+<link rel="stylesheet" href="pwa.css?v=1" />
+</head>
+<body>
+  <div class="page" id="page">
+    <header class="hero">
+      <h1>امتحاناتي</h1>
+      <p class="lede" id="lede">اختار المادة الأول، وبعدها الامتحان اللي عايزه.</p>
+      <div class="hero-row">
+        <p class="count" id="count" aria-live="polite"></p>
+        <button class="who" id="who" type="button" hidden></button>
+      </div>
+    </header>
+
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <main id="screen" aria-live="polite" aria-busy="true">
+        <!-- بلوكات تحميل: مخفية في الأصل، وبتظهر بس لو المحتوى اتأخر أكتر من ١٥٠ مللي،
+             وبتتشال أول ما الكروت ترسم — عشان مفيش وميض على الشبكة السريعة. -->
+        <div class="skel" id="skel-home" data-skel hidden aria-hidden="true">
+          <div class="tiles">
+            <div class="tile skel-tile"><span class="skel-bar skel-name"></span><span class="skel-bar skel-meta"></span><span class="skel-dot"></span></div>
+            <div class="tile skel-tile"><span class="skel-bar skel-name"></span><span class="skel-bar skel-meta"></span><span class="skel-dot"></span></div>
+            <div class="tile skel-tile"><span class="skel-bar skel-name"></span><span class="skel-bar skel-meta"></span><span class="skel-dot"></span></div>
+            <div class="tile skel-tile"><span class="skel-bar skel-name"></span><span class="skel-bar skel-meta"></span><span class="skel-dot"></span></div>
+            <div class="tile skel-tile"><span class="skel-bar skel-name"></span><span class="skel-bar skel-meta"></span><span class="skel-dot"></span></div>
+          </div>
+        </div>
+        <div class="skel" id="skel-subject" data-skel hidden aria-hidden="true">
+          <ul class="cards">
+            <li class="card-item"><div class="card skel-card"><span class="card-body"><span class="skel-bar skel-title"></span><span class="card-meta"><span class="skel-bar skel-pill"></span><span class="sep"></span><span class="skel-bar skel-count"></span></span></span><span class="go skel-go"></span></div></li>
+            <li class="card-item"><div class="card skel-card"><span class="card-body"><span class="skel-bar skel-title"></span><span class="card-meta"><span class="skel-bar skel-pill"></span><span class="sep"></span><span class="skel-bar skel-count"></span></span></span><span class="go skel-go"></span></div></li>
+            <li class="card-item"><div class="card skel-card"><span class="card-body"><span class="skel-bar skel-title"></span><span class="card-meta"><span class="skel-bar skel-pill"></span><span class="sep"></span><span class="skel-bar skel-count"></span></span></span><span class="go skel-go"></span></div></li>
+            <li class="card-item"><div class="card skel-card"><span class="card-body"><span class="skel-bar skel-title"></span><span class="card-meta"><span class="skel-bar skel-pill"></span><span class="sep"></span><span class="skel-bar skel-count"></span></span></span><span class="go skel-go"></span></div></li>
+          </ul>
+        </div>
+    </main>
+
+    <script>
+      /* بلوكات التحميل: بتظهر بعد ١٥٠ مللي لو الصفحة لسه فاضية، وبتتشال من app.js بعد الرسم. */
+      (function () {
+        var timer = setTimeout(function () {
+          var inSubject = location.hash.indexOf("#/s/") === 0;
+          var node = document.getElementById(inSubject ? "skel-subject" : "skel-home");
+          if (!node) return;
+          if (inSubject) {
+            /* في صفحة المادة السطر الترحيبي بيختفي في النسخة الحقيقية، فنخفيه هنا كمان. */
+            var lede = document.getElementById("lede");
+            if (lede) lede.hidden = true;
+          }
+          node.hidden = false;
+        }, 150);
+        window.__skeletonDone = function () {
+          clearTimeout(timer);
+          var nodes = document.querySelectorAll("[data-skel]");
+          for (var i = 0; i < nodes.length; i++) nodes[i].parentNode.removeChild(nodes[i]);
+          var screen = document.getElementById("screen");
+          if (screen) screen.setAttribute("aria-busy", "false");
+        };
+        /* لو حصل خطأ في السكربت، منسيبش بلوكات التحميل عالقة على الشاشة. */
+        window.addEventListener("error", function () {
+          window.__skeletonDone();
+        });
+      })();
+    </script>
+
+    <a class="msg-cta" href="messages.html">
+      <span>
+        <span class="msg-cta-title">عندك اقتراح أو لقيت غلط في امتحان؟</span>
+        <span class="msg-cta-sub">ابعت رسالة للمعلّم</span>
+      </span>
+      <span class="msg-cta-go" aria-hidden="true">←</span>
+    </a>
+    <div class="pwa-install" id="pwa-install" hidden></div>
+
+    <footer class="foot"><span id="foot-total"></span></footer>
+  </div>
+
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheet-title" id="sheet-body"></div>
+  </div>
+
+  <div class="gate" id="gate" hidden>
+    <div class="gate-card" role="dialog" aria-modal="true" aria-labelledby="gate-title" aria-describedby="gate-sub">
+      <h2 id="gate-title">اسمك إيه؟</h2>
+      <p class="gate-sub" id="gate-sub">بنحفظه على جهازك مرة واحدة بس، وبيتبعت مع كل امتحان بتحله عشان تتابع نتيجتك.</p>
+      <form id="gate-form" novalidate>
+        <label class="gate-label" for="gate-name">اسمك</label>
+        <input id="gate-name" type="text" placeholder="اكتب اسمك هنا" autocomplete="given-name" maxlength="40" enterkeyhint="done" aria-describedby="gate-sub gate-note" required />
+        <button type="submit">يلا بينا</button>
+      </form>
+      <p class="gate-note" id="gate-note" role="alert" hidden></p>
+    </div>
+  </div>
+
+  <script src="exams.js?v=110"></script>
+  <script src="papers.js?v=114"></script>
+  <script src="motion.js?v=1"></script>
+  <script src="app.js?v=108"></script>
+  <script src="pwa.js?v=1"></script>
+</body>
+</html>
