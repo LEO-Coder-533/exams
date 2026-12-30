@@ -7,6 +7,7 @@ window.EXAM_PAPERS = {
     "count": 70,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "74194e59",
     "questions": [
       {
         "n": 1,
@@ -718,6 +719,7 @@ window.EXAM_PAPERS = {
     "count": 73,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "3ef0f0d0",
     "questions": [
       {
         "n": 1,
@@ -1459,6 +1461,7 @@ window.EXAM_PAPERS = {
     "count": 15,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "1a45b27f",
     "questions": [
       {
         "n": 1,
@@ -1620,6 +1623,7 @@ window.EXAM_PAPERS = {
     "count": 12,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "c38cf8cf",
     "questions": [
       {
         "n": 1,
@@ -1751,6 +1755,7 @@ window.EXAM_PAPERS = {
     "count": 11,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "ad2857ef",
     "questions": [
       {
         "n": 1,
@@ -1872,6 +1877,7 @@ window.EXAM_PAPERS = {
     "count": 12,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "3e6a294b",
     "questions": [
       {
         "n": 1,
@@ -2003,6 +2009,7 @@ window.EXAM_PAPERS = {
     "count": 11,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "5de52412",
     "questions": [
       {
         "n": 1,
@@ -2124,6 +2131,7 @@ window.EXAM_PAPERS = {
     "count": 11,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "5de52412",
     "questions": [
       {
         "n": 1,
@@ -2245,6 +2253,7 @@ window.EXAM_PAPERS = {
     "count": 10,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "f8afb595",
     "questions": [
       {
         "n": 1,
@@ -2356,6 +2365,7 @@ window.EXAM_PAPERS = {
     "count": 12,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "6df95d2c",
     "questions": [
       {
         "n": 1,
@@ -2486,6 +2496,7 @@ window.EXAM_PAPERS = {
     "subtitle": "وزارة التربية والتعليم — تالتة إعدادي، الترم الأول",
     "count": 8,
     "countWord": "سؤال",
+    "rev": "bf1c966d",
     "questions": [
       {
         "n": 1,
@@ -2576,6 +2587,7 @@ window.EXAM_PAPERS = {
     "subtitle": "وزارة التربية والتعليم — تالتة إعدادي، الترم الأول",
     "count": 11,
     "countWord": "سؤال",
+    "rev": "d002eef8",
     "questions": [
       {
         "n": 1,
@@ -2696,6 +2708,7 @@ window.EXAM_PAPERS = {
     "subtitle": "وزارة التربية والتعليم — تالتة إعدادي، الترم الأول",
     "count": 9,
     "countWord": "سؤال",
+    "rev": "166ed130",
     "questions": [
       {
         "n": 1,
@@ -2795,6 +2808,7 @@ window.EXAM_PAPERS = {
     "subtitle": "وزارة التربية والتعليم — تالتة إعدادي، الترم الأول",
     "count": 18,
     "countWord": "سؤال",
+    "rev": "e5a81d5a",
     "questions": [
       {
         "n": 1,
@@ -2985,6 +2999,7 @@ window.EXAM_PAPERS = {
     "subtitle": "وزارة التربية والتعليم — تالتة إعدادي، الترم الأول",
     "count": 22,
     "countWord": "سؤال",
+    "rev": "e855d614",
     "questions": [
       {
         "n": 1,
@@ -3215,6 +3230,7 @@ window.EXAM_PAPERS = {
     "subtitle": "وزارة التربية والتعليم — تالتة إعدادي، الترم الأول",
     "count": 26,
     "countWord": "سؤال",
+    "rev": "e32b0cd7",
     "questions": [
       {
         "n": 1,
@@ -3491,6 +3507,7 @@ window.EXAM_PAPERS = {
     },
     "passageFixed": true,
     "notice": "اختر الإعراب الصحيح: الوظيفة + العلامة معًا.",
+    "rev": "98bef539",
     "questions": [
       {
         "n": 1,
@@ -3607,6 +3624,7 @@ window.EXAM_PAPERS = {
     "passageFixed": true,
     "notice": "اختر الإعراب الصحيح: الوظيفة + العلامة معًا.",
     "source": "كتاب «الأداءات والتقييمات» — اللغة العربية، الصف الثالث الإعدادي، الفصل الدراسي الأول، صفحة ٣٠",
+    "rev": "4f1d6a13",
     "questions": [
       {
         "n": 1,
@@ -3722,6 +3740,7 @@ window.EXAM_PAPERS = {
     },
     "passageFixed": true,
     "notice": "اختر الإعراب الصحيح: الوظيفة + العلامة معًا.",
+    "rev": "cd77c899",
     "questions": [
       {
         "n": 1,
@@ -3832,6 +3851,7 @@ window.EXAM_PAPERS = {
     "count": 93,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "52bc8f13",
     "questions": [
       {
         "n": 1,
@@ -4866,6 +4886,7 @@ window.EXAM_PAPERS = {
     "count": 50,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "a60308a3",
     "questions": [
       {
         "n": 1,
@@ -5377,6 +5398,7 @@ window.EXAM_PAPERS = {
     "count": 44,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "8c5c1eee",
     "questions": [
       {
         "n": 1,
@@ -5828,6 +5850,7 @@ window.EXAM_PAPERS = {
     "count": 28,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "6a172c9b",
     "questions": [
       {
         "n": 1,
@@ -6118,6 +6141,7 @@ window.EXAM_PAPERS = {
     "count": 18,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "e1c30041",
     "questions": [
       {
         "n": 1,
@@ -6328,6 +6352,7 @@ window.EXAM_PAPERS = {
     "count": 60,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "045a75d4",
     "questions": [
       {
         "n": 1,
@@ -7000,6 +7025,7 @@ window.EXAM_PAPERS = {
     "count": 60,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "cbe65b66",
     "questions": [
       {
         "n": 1,
@@ -7672,6 +7698,7 @@ window.EXAM_PAPERS = {
     "count": 60,
     "countWord": "سؤال",
     "passages": {},
+    "rev": "67f4b71f",
     "questions": [
       {
         "n": 1,

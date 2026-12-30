@@ -998,6 +998,9 @@ function richText(node, value) {
  s += q.n + "\u0001" + String(q.text == null ? "" : q.text).trim() + "\u0001" + options.join("\u0002") +
  "\u0001" + (q.kind === "written" ? "written" : "mcq") + "\u0001" + String(q.passage == null ? "" : q.passage).trim() + "\u0003";
  }
+ /* إصدار مفتاح الإجابة: بيتغير لو الإجابة الصح اتعدلت في الشيت، فالورقة
+    القديمة اللي في الكاش تترفض بدل ما تتصحح بمفتاح جديد. */
+ s += "\u0005" + String((paper && paper.rev) || "");
  var h = 0x811c9dc5;
  for (var k = 0; k < s.length; k++) {
  h ^= s.charCodeAt(k);
@@ -1191,7 +1194,12 @@ function richText(node, value) {
 
  function sendOnce(payload) {
  if (pendingSend) return pendingSend;
- pendingSend = sendSubmit(payload).then(
+ /* قفل مشترك بين التابات (Web Locks) لو المتصفح بيدعمه: تابين على نفس
+    المحاولة ميبعتوش في نفس اللحظة. حماية السيرفر من التكرار هي الأساس. */
+ var job = (navigator.locks && attemptId)
+ ? navigator.locks.request("exam-send-" + attemptId, function () { return sendSubmit(payload); })
+ : sendSubmit(payload);
+ pendingSend = Promise.resolve(job).then(
  function (res) { pendingSend = null; return res; },
  function () { pendingSend = null; return { ok: false, error: "offline" }; }
  );

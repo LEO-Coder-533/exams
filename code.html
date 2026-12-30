@@ -117,7 +117,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = &#x27;17&#x27;;
+var SCRIPT_VERSION = &#x27;18&#x27;;
 
 /* معرّف الشيت. الكود ده منشور على صفحة code.html، فالمعرّف بيبان لأي حد — وده
    مش سر: الشيت نفسه خاص بحساب 3ly، ومعرّف الشيت لوحده مش بيدّي أي صلاحية عليه،
@@ -250,6 +250,8 @@ var MAX_WRONG = 60;
 /* الإجابات المقالية: قد إيه نقبل لكل محاولة، وطول النص المسموح. */
 var SUB_PER_HOUR = 20;   /* أقصى تسليمات من نفس الجهاز في الساعة */
 var SUB_PER_DAY = 60;    /* وأقصى تسليمات في اليوم */
+var SUB_PER_DAY_COMPAT = 2;   /* صفحات قديمة من غير مفتاح جهاز: سقف صغير جدًا */
+var LEGACY_KEY_UNTIL = &#x27;2027-01-31&#x27;;  /* بعد التاريخ ده مفيش قراءة لصفوف من غير مفتاح جهاز */
 
 var MAX_WRITTEN = 40;
 var MAX_ANSWER = 1500;
@@ -293,7 +295,7 @@ function paperSig_(questions) {
     s += q.n + &#x27;\u0001&#x27; + q.text + &#x27;\u0001&#x27; + (q.options || []).join(&#x27;\u0002&#x27;) +
          &#x27;\u0001&#x27; + (q.kind || &#x27;mcq&#x27;) + &#x27;\u0001&#x27; + (q.passage || &#x27;&#x27;) + &#x27;\u0003&#x27;;
   }
-  return hash32_(s);
+  return hash32_(s + &#x27;\u0005&#x27; + answersRev_(questions));
 }
 
 /* البصمة القديمة (من غير النوع والمقطع). مقبولة مؤقتًا للصفحات اللي لسه
@@ -813,12 +815,17 @@ function submit_(data) {
    بيتنادى من جوه writeRow_ (تحت القفل) وبعد فحص التكرار، فمش بيتنفذ لمحاولة
    مسجلة قبل كده، والعدّين متسلسلين. عدّاد اليوم في ScriptProperties لأن
    الكاش أقصى مدة فيه ٦ ساعات. */
-function countSubmit_(studentId) {
+function countSubmit_(studentId, deviceKey) {
   var hourBucket = Math.floor(Date.now() / 3600000);
   var day = Utilities.formatDate(new Date(), &#x27;Africa/Cairo&#x27;, &#x27;yyyy-MM-dd&#x27;);
+  /* السقف بيتحسب للجهاز مش لرقم الطالب: رقم الطالب قيمته بيحددها العميل،
+     وأكتر من طالب على نفس الجهاز ليهم نفس الحساب. من غير مفتاح جهاز
+     (صفحة قديمة) بنستخدم مسار توافق بسقف أقل بكتير. */
+  var key = deviceKey ? &#x27;d:&#x27; + deviceKey : &#x27;s:&#x27; + studentId;
+  var dayCap = deviceKey ? SUB_PER_DAY : SUB_PER_DAY_COMPAT;
   try {
     var cache = CacheService.getScriptCache();
-    var hourKey = &#x27;sub:h:&#x27; + studentId + &#x27;:&#x27; + hourBucket;
+    var hourKey = &#x27;sub:h:&#x27; + key + &#x27;:&#x27; + hourBucket;
     var hour = Number(cache.get(hourKey) || 0);
     if (hour &gt;= SUB_PER_HOUR) return false;
 
@@ -829,17 +836,30 @@ function countSubmit_(studentId) {
       try { data = JSON.parse(raw); } catch (e) { data = null; }
     }
     if (!data || data.day !== day || !data.counts) data = { day: day, counts: {} };
-    var dayCount = Number(data.counts[studentId] || 0);
-    if (dayCount &gt;= SUB_PER_DAY) return false;
+    var dayCount = Number(data.counts[key] || 0);
+    if (dayCount &gt;= dayCap) return false;
 
-    data.counts[studentId] = dayCount + 1;
+    data.counts[key] = dayCount + 1;
     props.setProperty(&#x27;sub_daily&#x27;, JSON.stringify(data));
     cache.put(hourKey, String(hour + 1), 3600);
     return true;
   } catch (e) {
-    /* لو الخدمة وقعت منقفلش الباب في وش الطلبة. */
-    return true;
+    /* فشل العدّاد مش سبب للسماح: بنمنع التسليم، والطالب يعيد المحاولة.
+       المحاولة محفوظة على جهازه وبتتبعت لوحدها لما النت يرجع. */
+    return false;
   }
+}
+
+/* بصمة مفتاح الإجابات: بتتغير لو أي إجابة صح اتعدلت في الشيت، حتى لو
+   نص السؤال والاختيارات زي ما هم. مش بتكشف المفتاح لأنها hash بس. */
+function answersRev_(questions) {
+  var s = &#x27;&#x27;;
+  for (var i = 0; i &lt; questions.length; i++) {
+    var q = questions[i];
+    var c = q.kind === &#x27;written&#x27; ? -1 : (q.correct == null ? -1 : q.correct);
+    s += q.n + &#x27;:&#x27; + c + &#x27;;&#x27;;
+  }
+  return hash32_(s);
 }
 
 /* عناوين أول صف مطابقة للعناوين المتوقعة؟ بنستخدمها عشان نلاقي تاب اتغير اسمه. */
@@ -993,9 +1013,13 @@ function writeWritten_(items, name, exam, studentId, attemptId, examId) {
   var last = sheet.getLastRow();
 
   if (last &gt; 1) {
-    var ids = sheet.getRange(2, 10, last - 1, 1).getValues();  /* معرّف المحاولة */
+    /* منع التكرار بالمفتاح المركّب: الطالب + المحاولة + الامتحان. */
+    var ids = sheet.getRange(2, 9, last - 1, 3).getValues();
     for (var i = 0; i &lt; ids.length; i++) {
-      if (String(ids[i][0]) === attemptId) return 0;            /* اتكتبت خلاص */
+      if (String(ids[i][1]) !== attemptId) continue;
+      if (String(ids[i][0]).trim() !== studentId) continue;
+      if (String(ids[i][2]).trim() !== String(examId || &#x27;&#x27;)) continue;
+      return 0;                                                 /* اتكتبت خلاص */
     }
   }
 
@@ -1060,17 +1084,20 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
         .split(/[,،]/)
         .map(function (v) { return v.trim().replace(/^&#x27;/, &#x27;&#x27;); })
         .filter(function (v) { return v !== &#x27;&#x27;; });
+      /* فشل جزئي: الصف اتسجل وإجابات الكتابي لأ. بنكملها هنا قبل ما نرجّع
+         نتيجة التكرار، وإلا كانت هتفضل ناقصة للأبد. */
+      var doneWritten = writeWritten_(written, name, exam, studentId, attemptId, examId);
       return {
         duplicate: true,
         repeat: sameExam &gt; 1,
-        written: 0,
+        written: doneWritten,
         stored: { score: num_(already[3]), total: num_(already[4]), wrong: storedWrong }
       };
     }
 
     /* سقف التسليمات بيتحسب بعد فحص التكرار: المحاولة المكررة مابتاكلش من
        السقف، وردّها بيرجع الدرجة الأصلية مش too_many. */
-    if (!countSubmit_(studentId)) return { duplicate: false, repeat: false, limited: true, written: 0 };
+    if (!countSubmit_(studentId, deviceKey)) return { duplicate: false, repeat: false, limited: true, written: 0 };
 
     var repeat = sameExam &gt; 0;
 
@@ -1424,6 +1451,13 @@ function saveAttempt_(data) {
 }
 
 /* قراءة نتيجة طالب واحد بس، بمعرّف جهازه. مفيش أسماء ولا صفوف حد تاني. */
+function legacyExpired_(value) {
+  var s = value instanceof Date
+    ? Utilities.formatDate(value, &#x27;Africa/Cairo&#x27;, &#x27;yyyy-MM-dd&#x27;)
+    : String(value || &#x27;&#x27;).slice(0, 10);
+  return s &gt; LEGACY_KEY_UNTIL;
+}
+
 function mine_(data) {
   var studentId = clean_(data.studentId, 64);
   var deviceKey = clean_(data.deviceKey, 64);
@@ -1474,6 +1508,8 @@ function mine_(data) {
     /* الصف فيه مفتاح جهاز: لازم يطابق. الصفوف القديمة (من غير مفتاح) بتتعرض
        بمعرّف الطالب زي الأول، عشان نتايج الطالب القديمة ماتختفيش. */
     if (rowKey &amp;&amp; rowKey !== deviceKey) continue;
+    /* صفوف قديمة من غير مفتاح جهاز: بتتعرض لحد تاريخ معيّن وبعدها لأ. */
+    if (!rowKey &amp;&amp; legacyExpired_(rows[i][0])) continue;
     var score = rows[i][3];
     var rowAttempt = String(rows[i][8] || &#x27;&#x27;).trim();
     var rowExamId = String(rows[i][11] == null ? &#x27;&#x27; : rows[i][11]).trim();

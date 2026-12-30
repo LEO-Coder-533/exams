@@ -26,7 +26,19 @@ const meta = JSON.parse(fs.readFileSync(path.join(root, "papers-meta.json"), "ut
 let rows = JSON.parse(fs.readFileSync(rowsPath, "utf8"));
 if (rows && !Array.isArray(rows) && Array.isArray(rows.values)) rows = rows.values;
 
+function hash32(str) {
+  let h = 0x811c9dc5;
+  for (let k = 0; k < str.length; k++) {
+    h ^= str.charCodeAt(k);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  let hex = h.toString(16);
+  while (hex.length < 8) hex = "0" + hex;
+  return hex;
+}
+
 const byExam = {};
+const answersByExam = {};
 rows.forEach((row) => {
   if (!Array.isArray(row) || !row.length) return;
   const id = String(row[0] == null ? "" : row[0]).trim();
@@ -46,6 +58,12 @@ rows.forEach((row) => {
   if (passage) question.passage = passage;
   const source = String(row[8] || "").trim();
   if (source) question.source = source;
+  /* الإجابة الصح بتتحسب هنا لرقم إصدار المفتاح، ومابتتحفظش في papers.js. */
+  const rawCorrect = row[4];
+  const correct = kind === "written" || rawCorrect === "" || rawCorrect == null
+    ? -1
+    : Number(rawCorrect);
+  (answersByExam[id] = answersByExam[id] || []).push({ n, correct });
   (byExam[id] = byExam[id] || []).push(question);
 });
 
@@ -58,6 +76,10 @@ Object.keys(meta).forEach((id) => {
   }
   questions.sort((a, b) => a.n - b.n);
   const paper = Object.assign({}, meta[id]);
+  /* إصدار مفتاح الإجابة: بيتغير لو أي إجابة صح اتعدلت في الشيت. السيرفر
+     بيحسب نفس الرقم، والبصمة بتشيله، فالورقة القديمة تترفض. */
+  const answers = (answersByExam[id] || []).slice().sort((a, b) => a.n - b.n);
+  paper.rev = hash32(answers.map((a) => a.n + ":" + a.correct + ";").join(""));
   paper.count = questions.length;
   paper.questions = questions;
   out[id] = paper;

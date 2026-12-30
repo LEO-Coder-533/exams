@@ -463,7 +463,7 @@ if (paperRows.length) {
   const withBlank = post({
     action: "submit", exam: listIds[2], sig: sigOf(listIds[2]),
     name: "طالب تجربة", studentId: STUDENT, attemptId: "at-paper-0006",
-    answers: blanks
+    deviceKey: "dkblank00000000000000000000000001", answers: blanks
   });
   const blankReview = (withBlank.review || []).filter((r) => r.n === 1 || r.n === 2);
   check("السؤال الفاضي: مفيش إجابة صح في الرد",
@@ -485,9 +485,20 @@ if (paperRows.length) {
   const legacy = post({
     action: "submit", exam: listIds[3], sig: legacySig,
     name: "طالب تجربة", studentId: STUDENT, attemptId: "at-paper-0007",
-    answers: answersFor(listIds[3], 0)
+    deviceKey: "dklegacy0000000000000000000000001", answers: answersFor(listIds[3], 0)
   });
   check("البصمة القديمة مقبولة (فترة انتقال)", legacy.ok === true && legacy.score === totalOf(listIds[3]), legacy);
+
+  /* من غير مفتاح جهاز (صفحة قديمة): مسار توافق بسقف صغير جدًا (٢ في اليوم). */
+  const compat = [1, 2, 3].map((k) => post({
+    action: "submit", exam: listIds[3], sig: sigOf(listIds[3]),
+    name: "طالب توافق", studentId: "stcompat0001abcdef", attemptId: "at-compat-000" + k,
+    answers: answersFor(listIds[3], 0)
+  }));
+  check("من غير مفتاح جهاز: أول اتنين عدّوا والتالت too_many",
+    compat[0].ok === true && compat[1].ok === true &&
+    compat[2].ok === false && compat[2].error === "too_many",
+    compat.map((r) => r.ok === true ? "ok" : r.error));
 
   /* مفتاح الجهاز: النتايج مابتتقراش بمعرّف الطالب لوحده. */
   const DK = "dk0123456789abcdef0123456789abcdef";
