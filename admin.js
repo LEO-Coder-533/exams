@@ -677,13 +677,18 @@
     return { d: d.join(" "), margin: margin };
   }
 
-  function startLine(gate, card) {
-    var empty = {
+  /* نسخة فاضية من الخط: بتستخدم لو الحركة مش متاحة أو إنشاؤها فشل. */
+  function emptyLine() {
+    return {
       play: function () { return Promise.resolve(); },
       retract: function () { return Promise.resolve(); },
       confirm: function () { return Promise.resolve(); },
       destroy: function () {}
     };
+  }
+
+  function startLine(gate, card) {
+    var empty = emptyLine();
     if (!gate || !card || !card.offsetWidth || !document.createElementNS) return empty;
 
     var box = gateVars(gate);
@@ -725,7 +730,9 @@
     var len = 0;
     try { len = main.getTotalLength(); } catch (e) { len = 0; }
 
-    var calm = window.motion && window.motion.reduced ? window.motion.reduced() : false;
+    /* تفضيل تقليل الحركة: من النظام مباشرة، ومن window.motion لو موجود. */
+    var calm = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
+      (window.motion && window.motion.reduced ? window.motion.reduced() : false);
     if (!len || calm || typeof main.animate !== "function") {
       empty.destroy = function () {
         if (svg.parentNode) svg.parentNode.removeChild(svg);
@@ -975,9 +982,17 @@
       toggle.disabled = true;
       screenEl.setAttribute("aria-busy", "true");
 
-      var line = startLine(gate, card);
+      /* الحركة best-effort: أي فشل في إنشائها مايمنعش تسجيل الدخول. */
+      var line = null;
+      var drawn = Promise.resolve();
+      try {
+        line = startLine(gate, card);
+        drawn = line.play() || Promise.resolve();
+      } catch (e) {
+        line = emptyLine();
+        drawn = Promise.resolve();
+      }
       liveLine = line;
-      var drawn = line.play();
       var settled = false;
 
       drawn.then(function () {
@@ -1028,13 +1043,27 @@
           state.updatedAt = "";
           set(TOKEN_KEY, state.token);
 
-          /* حرس وقت: لو أي خطوة في حركة النجاح اتعلّقت، لوحة المعلّم تظهر برضه. */
-          var watchdog = setTimeout(function () {
-            if (attempt !== attemptId) return;
+          /* حرس وقت + مسار عرض واحد: لو أي خطوة في حركة النجاح اتعلّقت،
+             لوحة المعلّم تظهر برضه، ومرة واحدة بس. */
+          var rendered = false;
+          function finishDashboard() {
+            if (rendered || attempt !== attemptId) return;
+            rendered = true;
+            clearTimeout(watchdog);
+            gate.classList.remove("is-waiting");
             if (liveLine) { liveLine.destroy(); liveLine = null; }
             screenEl.removeAttribute("aria-busy");
             renderApp();
-          }, GATE_DRAW + GATE_HOLD + GATE_LEAVE + 1500);
+            var title = document.querySelector(".hero h1");
+            if (title) {
+              title.setAttribute("tabindex", "-1");
+              title.focus();
+            }
+            /* الشاشة دي خلصت: أي محاولة قديمة أو مؤقت قديم مابيأثرش تاني. */
+            teardown();
+          }
+
+          var watchdog = setTimeout(finishDashboard, GATE_DRAW + GATE_HOLD + GATE_LEAVE + 1500);
 
           drawn
             .then(function () { return line.confirm(); })
@@ -1050,21 +1079,7 @@
                 leaveTimer = setTimeout(function () { leaveTimer = 0; done(); }, GATE_LEAVE);
               });
             })
-            .then(function () {
-              clearTimeout(watchdog);
-              if (attempt !== attemptId) return;
-              line.destroy();
-              liveLine = null;
-              screenEl.removeAttribute("aria-busy");
-              renderApp();
-              var title = document.querySelector(".hero h1");
-              if (title) {
-                title.setAttribute("tabindex", "-1");
-                title.focus();
-              }
-              /* الشاشة دي خلصت: أي محاولة قديمة أو مؤقت قديم مابيأثرش تاني. */
-              teardown();
-            });
+            .then(finishDashboard, finishDashboard);
         })
         .catch(function () {
           fail("network");
