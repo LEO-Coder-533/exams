@@ -1118,6 +1118,11 @@ function richText(node, value) {
  paintSendState("bad_name", saved);
  return;
  }
+ if (res && res.error === "attempt_conflict") {
+ if (saved) updateAttempt({ sendState: "failed" });
+ paintSendState("conflict", saved);
+ return;
+ }
  if (saved) updateAttempt({ sendState: "failed" });
  paintSendState("failed", saved);
  });
@@ -1311,6 +1316,7 @@ function richText(node, value) {
  if (res && res.error === "paper_mismatch") { paperChanged(); return false; }
  if (res && res.error === "too_many") { paintSendState("too_many", true); return false; }
  if (res && res.error === "bad_name") { paintSendState("bad_name", true); return false; }
+ if (res && res.error === "attempt_conflict") { paintSendState("conflict", true); return false; }
  updateAttempt({ sendState: "failed" });
  paintSendState("failed", true);
  return false;
@@ -1472,6 +1478,8 @@ function richText(node, value) {
  note.textContent = "بعّتت كتير في وقت قصير. استنى شوية وجرّب تاني — إجاباتك محفوظة على الجهاز.";
  } else if (state === "bad_name") {
  note.textContent = "الاسم مش مقبول. ارجع واكتب اسمك الحقيقي (حروف بس، من غير أرقام أو رموز) وبعدين ابعت تاني — إجاباتك محفوظة على الجهاز.";
+ } else if (state === "conflict") {
+ note.textContent = "المحاولة دي اتسجلت قبل كده بإجابات مختلفة. درجتك الأصلية محفوظة في صندوقك، ولو عايز تعيد الامتحان ابدأ محاولة جديدة من صفحة الامتحانات.";
  } else if (state === "pending") {
  note.textContent = "إجاباتك اتبعتت، ولسه بنستنى الدرجة من السيرفر…";
  } else {

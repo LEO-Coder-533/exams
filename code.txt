@@ -756,6 +756,14 @@ function submit_(data) {
     noteReject_('paper_mismatch', name, id, deviceKey);
     return json({ ok: false, error: 'paper_mismatch', sig: paper.sig });
   }
+  /* فحص رخيص للتذكرة قبل أي قراءة للشيت أو قفل: التوقيع والكاش. الفحص
+     النهائي (الحرق والكتابة) جوه القفل تحت. كده طلب بتذكرة باطلة مابيقراش
+     الشيت ولا بيقفل التسليم على حد. */
+  var preTicket = ticketCheck_(data.ticket, id, sig, studentId, attemptId, deviceKey);
+  if (!preTicket.ok) {
+    noteReject_(preTicket.error, name, id, deviceKey);
+    return json({ ok: false, error: preTicket.error });
+  }
 
   var score = 0;
   var total = 0;
@@ -807,6 +815,7 @@ function submit_(data) {
     noteReject_('too_many', name, id, deviceKey);
     return json({ ok: false, error: 'too_many' });
   }
+  if (written.conflict) return json({ ok: false, error: 'attempt_conflict' });
 
   /* المحاولة اتسجلت قبل كده: بنرجّع الدرجة الأصلية من الشيت، مش حساب جديد. */
   if (written.duplicate) {
@@ -1143,12 +1152,19 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
         .filter(function (v) { return v !== ''; });
       /* فشل جزئي: الصف اتسجل وإجابات الكتابي لأ. بنكملها هنا قبل ما نرجّع
          نتيجة التكرار، وإلا كانت هتفضل ناقصة للأبد. */
+      /* نفس معرّف المحاولة بإجابات مختلفة = مش إعادة إرسال، ده تعارض.
+         بنرفض بدل ما نرجّع درجة مش بتاعة الإجابات اللي في الطلب. */
+      var storedScore = num_(already[3]);
+      var sameWrong = storedWrong.join(',') === wrong.map(String).join(',');
+      if (storedScore !== null && (Number(storedScore) !== Number(score) || !sameWrong)) {
+        return { duplicate: false, repeat: false, conflict: true, written: 0 };
+      }
       var doneWritten = writeWritten_(written, name, exam, studentId, attemptId, examId);
       return {
         duplicate: true,
         repeat: sameExam > 1,
         written: doneWritten,
-        stored: { score: num_(already[3]), total: num_(already[4]), wrong: storedWrong }
+        stored: { score: storedScore, total: num_(already[4]), wrong: storedWrong }
       };
     }
 
