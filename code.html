@@ -33,6 +33,19 @@
  * امتحاناتي — سكريبت النتايج والتصحيح والإجابات الكتابة
  * نسخة ١٥: التصحيح كله على السيرفر، والإجابات الصح بره كود الموقع خالص.
  *
+ *          اللي اتغير في ١٦ (بعد مراجعة أمنية):
+ *          - save بقى مرفوض خالص: مفيش أي مسار بيقبل درجة جاهزة من المتصفح.
+ *          - المحاولة المكررة بترجّع الدرجة الأصلية المسجلة في الشيت، مش
+ *            إعادة حساب لطلب جديد.
+ *          - منع التكرار بقى بمعرّف الامتحان كمان (عمود ١٢ في «النتائج»).
+ *          - الإجابة الصح مابتترجعش لسؤال الطالب ماسابش عليه إجابة، عشان
+ *            محدش يستخرج المفتاح بطلبات فاضية.
+ *          - حد أقصى للتسليمات لكل جهاز في الساعة واليوم.
+ *          - readPapers_ بيرفض الورقة كلها لو فيها صف غلط أو رقم سؤال مكرر
+ *            أو ترقيم مش متسلسل، بدل ما يتخطى السؤال.
+ *          - البصمة بقت تشمل نوع السؤال والمقطع، وفيه بصمة قديمة مقبولة
+ *            مؤقتًا (بس للصفحات اللي في الكاش).
+ *
  *          اللي اتغير في ١٥:
  *          - الأسئلة والإجابة الصح بقت في ورقة «أوراق» جوه الشيت (خاصة
  *            بحساب 3ly)، مش في كود السكريبت ولا في ملفات الموقع. السبب:
@@ -96,7 +109,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = &#x27;15&#x27;;
+var SCRIPT_VERSION = &#x27;16&#x27;;
 
 /* معرّف الشيت. الكود ده منشور على صفحة code.html، فالمعرّف بيبان لأي حد — وده
    مش سر: الشيت نفسه خاص بحساب 3ly، ومعرّف الشيت لوحده مش بيدّي أي صلاحية عليه،
@@ -204,7 +217,8 @@ var HEADER = [
   &#x27;معرّف الطالب&#x27;,
   &#x27;معرّف المحاولة&#x27;,
   &#x27;عدد الغلط&#x27;,
-  &#x27;أرقام الأسئلة الغلط&#x27;
+  &#x27;أرقام الأسئلة الغلط&#x27;,
+  &#x27;معرّف الامتحان&#x27;
 ];
 
 /* ============================================================
@@ -225,6 +239,9 @@ var MAX_EXAM = 120;
 var MAX_WRONG = 60;
 
 /* الإجابات المقالية: قد إيه نقبل لكل محاولة، وطول النص المسموح. */
+var SUB_PER_HOUR = 20;   /* أقصى تسليمات من نفس الجهاز في الساعة */
+var SUB_PER_DAY = 60;    /* وأقصى تسليمات في اليوم */
+
 var MAX_WRITTEN = 40;
 var MAX_ANSWER = 1500;
 var MAX_QUESTION = 400;
@@ -264,11 +281,27 @@ function paperSig_(questions) {
   var s = &#x27;&#x27;;
   for (var i = 0; i &lt; questions.length; i++) {
     var q = questions[i];
+    s += q.n + &#x27;\u0001&#x27; + q.text + &#x27;\u0001&#x27; + (q.options || []).join(&#x27;\u0002&#x27;) +
+         &#x27;\u0001&#x27; + (q.kind || &#x27;mcq&#x27;) + &#x27;\u0001&#x27; + (q.passage || &#x27;&#x27;) + &#x27;\u0003&#x27;;
+  }
+  return hash32_(s);
+}
+
+/* البصمة القديمة (من غير النوع والمقطع). مقبولة مؤقتًا للصفحات اللي لسه
+   في الكاش، وبعد ما الكاش يتحدّث ممكن تتشال. */
+function paperSigLegacy_(questions) {
+  var s = &#x27;&#x27;;
+  for (var i = 0; i &lt; questions.length; i++) {
+    var q = questions[i];
     s += q.n + &#x27;\u0001&#x27; + q.text + &#x27;\u0001&#x27; + (q.options || []).join(&#x27;\u0002&#x27;) + &#x27;\u0003&#x27;;
   }
+  return hash32_(s);
+}
+
+function hash32_(str) {
   var h = 0x811c9dc5;
-  for (var k = 0; k &lt; s.length; k++) {
-    h ^= s.charCodeAt(k);
+  for (var k = 0; k &lt; str.length; k++) {
+    h ^= str.charCodeAt(k);
     h = Math.imul(h, 0x01000193) &gt;&gt;&gt; 0;
   }
   var hex = h.toString(16);
@@ -282,6 +315,7 @@ function readPapers_() {
   var sheet = papersSheet_();
   var last = sheet.getLastRow();
   var out = {};
+  var broken = {};   /* امتحان فيه صف غلط: بنرفضه كله، مش بنتخطى السؤال */
   if (last &lt; 2) return out;
   var rows = sheet.getRange(2, 1, last - 1, PAPER_HEADER.length).getValues();
   for (var i = 0; i &lt; rows.length; i++) {
@@ -289,13 +323,16 @@ function readPapers_() {
     var id = String(r[PAPER_COL.exam - 1] == null ? &#x27;&#x27; : r[PAPER_COL.exam - 1]).trim();
     if (!id) continue;
     var paper = out[id];
-    if (!paper) paper = out[id] = { id: id, title: &#x27;&#x27;, questions: [] };
+    if (!paper) paper = out[id] = { id: id, title: &#x27;&#x27;, questions: [], broken: &#x27;&#x27; };
     var title = String(r[PAPER_COL.title - 1] == null ? &#x27;&#x27; : r[PAPER_COL.title - 1]).trim();
     if (!paper.title &amp;&amp; title) paper.title = title;
+    if (paper.broken) continue;
+
     var text = String(r[PAPER_COL.text - 1] == null ? &#x27;&#x27; : r[PAPER_COL.text - 1]).trim();
-    if (!text) continue;
     var n = Number(r[PAPER_COL.n - 1]);
-    if (!isFinite(n) || n &lt;= 0 || n % 1 !== 0) continue;
+    if (!text) { paper.broken = &#x27;empty_text_row_&#x27; + (i + 2); continue; }
+    if (!isFinite(n) || n &lt;= 0 || n % 1 !== 0) { paper.broken = &#x27;bad_number_row_&#x27; + (i + 2); continue; }
+
     var kind = String(r[PAPER_COL.kind - 1] || &#x27;&#x27;).trim() === &#x27;written&#x27; ? &#x27;written&#x27; : &#x27;mcq&#x27;;
     var rawOptions = String(r[PAPER_COL.options - 1] == null ? &#x27;&#x27; : r[PAPER_COL.options - 1]).trim();
     var options = [];
@@ -304,11 +341,24 @@ function readPapers_() {
       if (!Array.isArray(options)) options = [];
     }
     var opts = [];
-    for (var k = 0; k &lt; options.length; k++) opts.push(String(options[k] == null ? &#x27;&#x27; : options[k]).trim());
+    var emptyOption = false;
+    for (var k = 0; k &lt; options.length; k++) {
+      var opt = String(options[k] == null ? &#x27;&#x27; : options[k]).trim();
+      if (!opt) emptyOption = true;
+      opts.push(opt);
+    }
     var rawCorrect = r[PAPER_COL.correct - 1];
     var correct = (rawCorrect === &#x27;&#x27; || rawCorrect == null) ? -1 : Number(rawCorrect);
-    /* سؤال اختياري من غير إجابة صح صالحة بيتم تجاهله، مش بيتصحح بالغلط. */
-    if (kind === &#x27;mcq&#x27; &amp;&amp; (!isFinite(correct) || correct % 1 !== 0 || correct &lt; 0 || correct &gt;= opts.length)) continue;
+
+    if (kind === &#x27;written&#x27;) {
+      if (!opts.length) { /* عادي: سؤال كتابة من غير اختيارات */ }
+    } else {
+      if (opts.length &lt; 2 || opts.length &gt; 6 || emptyOption) { paper.broken = &#x27;bad_options_row_&#x27; + (i + 2); continue; }
+      if (!isFinite(correct) || correct % 1 !== 0 || correct &lt; 0 || correct &gt;= opts.length) {
+        paper.broken = &#x27;bad_answer_row_&#x27; + (i + 2);
+        continue;
+      }
+    }
     paper.questions.push({
       n: n,
       text: text,
@@ -321,15 +371,23 @@ function readPapers_() {
   for (var key in out) {
     if (!Object.prototype.hasOwnProperty.call(out, key)) continue;
     var p = out[key];
-    if (!p.questions.length) { delete out[key]; continue; }
+    if (p.broken || !p.questions.length) { delete out[key]; continue; }
     p.questions.sort(function (a, b) { return a.n - b.n; });
+    /* الترقيم لازم يكون ١..ن بالظبط ومن غير تكرار، وإلا الورقة مش موثوقة. */
+    var okNumbering = true;
+    for (var j = 0; j &lt; p.questions.length; j++) {
+      if (p.questions[j].n !== j + 1) { okNumbering = false; break; }
+    }
+    if (!okNumbering) { delete out[key]; continue; }
     p.count = p.questions.length;
     var mcq = 0;
-    for (var j = 0; j &lt; p.questions.length; j++) {
-      if (p.questions[j].kind !== &#x27;written&#x27;) mcq++;
+    for (var m = 0; m &lt; p.questions.length; m++) {
+      if (p.questions[m].kind !== &#x27;written&#x27;) mcq++;
     }
     p.mcq = mcq;
     p.sig = paperSig_(p.questions);
+    p.sigLegacy = paperSigLegacy_(p.questions);
+    delete p.broken;
   }
   return out;
 }
@@ -665,7 +723,13 @@ function submit_(data) {
   if (!answers) return json({ ok: false, error: &#x27;no_answers&#x27; });
   if (!sig) return json({ ok: false, error: &#x27;no_sig&#x27; });
   /* الورقة اللي في المتصفح لازم تكون هي نفسها اللي هنا، بنفس الترتيب. */
-  if (sig !== paper.sig) return json({ ok: false, error: &#x27;paper_mismatch&#x27;, sig: paper.sig });
+  if (sig !== paper.sig &amp;&amp; sig !== paper.sigLegacy) {
+    return json({ ok: false, error: &#x27;paper_mismatch&#x27;, sig: paper.sig });
+  }
+
+  /* سقف تسليمات لكل جهاز: مش حماية كاملة، بس بتمنع استخراج المفتاح بسرعة. */
+  var limited = submitLimit_(studentId);
+  if (limited) return json({ ok: false, error: limited });
 
   var score = 0;
   var total = 0;
@@ -682,11 +746,14 @@ function submit_(data) {
     if (pick === null || !isFinite(pick) || pick % 1 !== 0 || pick &lt; 0 || pick &gt;= q.options.length) pick = null;
     if (pick === q.correct) { score++; continue; }
     wrong.push(q.n);
+    /* الإجابة الصح بترجع بس لو الطالب جاوب فعلًا. سؤال فاضي = مفيش إجابة
+       صح في الرد، عشان محدش يستخرج المفتاح بطلب كله فاضي. */
     review.push({
       n: q.n,
       text: q.text,
-      correct: q.options[q.correct],
-      picked: pick === null ? &#x27;&#x27; : q.options[pick]
+      correct: pick === null ? &#x27;&#x27; : q.options[q.correct],
+      picked: pick === null ? &#x27;&#x27; : q.options[pick],
+      unanswered: pick === null
     });
   }
 
@@ -703,6 +770,24 @@ function submit_(data) {
   );
   if (written.busy) return json({ ok: false, error: &#x27;busy&#x27; });
 
+  /* المحاولة اتسجلت قبل كده: بنرجّع الدرجة الأصلية من الشيت، مش حساب جديد. */
+  if (written.duplicate) {
+    var stored = written.stored || {};
+    return json({
+      ok: true,
+      version: SCRIPT_VERSION,
+      exam: id,
+      score: stored.score == null ? null : stored.score,
+      total: stored.total == null ? total : stored.total,
+      wrong: stored.wrong || [],
+      review: [],
+      duplicate: true,
+      stored: true,
+      repeat: !!written.repeat,
+      written: 0
+    });
+  }
+
   return json({
     ok: true,
     version: SCRIPT_VERSION,
@@ -711,10 +796,27 @@ function submit_(data) {
     total: total,
     wrong: wrong,
     review: review,
-    duplicate: !!written.duplicate,
+    duplicate: false,
     repeat: !!written.repeat,
     written: written.written || 0
   });
+}
+
+/* سقف التسليمات لنفس الجهاز في الساعة واليوم. بيرجّع &#x27;&#x27; لو تمام، أو كود خطأ. */
+function submitLimit_(studentId) {
+  try {
+    var cache = CacheService.getScriptCache();
+    var hourKey = &#x27;sub:h:&#x27; + studentId + &#x27;:&#x27; + Math.floor(Date.now() / 3600000);
+    var dayKey = &#x27;sub:d:&#x27; + studentId + &#x27;:&#x27; + Math.floor(Date.now() / 86400000);
+    var hour = Number(cache.get(hourKey) || 0);
+    var day = Number(cache.get(dayKey) || 0);
+    if (hour &gt;= SUB_PER_HOUR || day &gt;= SUB_PER_DAY) return &#x27;too_many&#x27;;
+    cache.put(hourKey, String(hour + 1), 3600);
+    cache.put(dayKey, String(day + 1), 21600);
+    return &#x27;&#x27;;
+  } catch (e) {
+    return &#x27;&#x27;;
+  }
 }
 
 /* عناوين أول صف مطابقة للعناوين المتوقعة؟ بنستخدمها عشان نلاقي تاب اتغير اسمه. */
@@ -917,15 +1019,31 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
     var rows = last &gt; 1 ? sheet.getRange(2, 1, last - 1, width).getValues() : [];
 
     var sameExam = 0;
-    var already = false;
+    var already = null;
     for (var i = 0; i &lt; rows.length; i++) {
       if (String(rows[i][7]) !== studentId) continue;          /* معرّف الطالب */
-      if (String(rows[i][8]) === attemptId) already = true;    /* نفس المحاولة */
-      if (String(rows[i][2]) === exam) sameExam++;
+      var rowExamId = String(rows[i][11] == null ? &#x27;&#x27; : rows[i][11]).trim();
+      /* الامتحان: بالمعرّف لو موجود، وإلا بعنوانه (للصفوف القديمة). */
+      var samePaper = rowExamId ? rowExamId === String(examId || &#x27;&#x27;) : String(rows[i][2]) === exam;
+      /* نفس المحاولة = نفس الطالب + نفس المحاولة + نفس الامتحان. */
+      if (String(rows[i][8]) === attemptId &amp;&amp; samePaper) already = rows[i];
+      if (samePaper) sameExam++;
     }
 
-    /* نفس المحاولة اتبعتت تاني (دبل كليك أو نت قطع وردّت) — مش بنسجّل صف جديد. */
-    if (already) return { duplicate: true, repeat: sameExam &gt; 1, written: 0 };
+    /* نفس المحاولة اتبعتت تاني (دبل كليك أو نت قطع وردّت) — مش بنسجّل صف
+       جديد، وبنرجّع الدرجة الأصلية اللي في الشيت زي ما هي. */
+    if (already) {
+      var storedWrong = String(already[10] || &#x27;&#x27;)
+        .split(/[,،]/)
+        .map(function (v) { return v.trim().replace(/^&#x27;/, &#x27;&#x27;); })
+        .filter(function (v) { return v !== &#x27;&#x27;; });
+      return {
+        duplicate: true,
+        repeat: sameExam &gt; 1,
+        written: 0,
+        stored: { score: num_(already[3]), total: num_(already[4]), wrong: storedWrong }
+      };
+    }
 
     var repeat = sameExam &gt; 0;
 
@@ -953,7 +1071,8 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
       /* حاجتين مع بعض عشان مفيش لغة في الشيت تحوّلها تاريخ:
          الشرطة اللي في الأول بتجبر الخلية تبقى نص حرفي، والفاصلة العربي مش فاصل أرقام.
          الشيت بيشيل الشرطة وقت الحفظ، والموقع بيفصل على النوعين. */
-      &quot;&#x27;&quot; + wrong.join(&#x27;، &#x27;)
+      &quot;&#x27;&quot; + wrong.join(&#x27;، &#x27;),
+      examId || &#x27;&#x27;
     ]);
 
     var writtenRows = writeWritten_(written, name, exam, studentId, attemptId, examId);
@@ -1270,34 +1389,10 @@ function mineMessages_(data) {
 
 /* كتابة فقط، للصفحات القديمة أو أي امتحان بيبعت درجته جاهزة. */
 function saveAttempt_(data) {
-  var name = clean_(data.name, MAX_NAME);
-  var exam = clean_(data.exam, MAX_EXAM);
-  var studentId = clean_(data.studentId, 64);
-  var attemptId = clean_(data.attemptId, 64);
-  var total = Number(data.total);
-
-  /* امتحان من أوراق الشيت: الدرجة بتتحسب هنا بس. لو الصفحة بعتت درجة
-     جاهزة من غير إجابات، بنرفض — أي حد يقدر يبعت أي درجة من بره الصفحة. */
-  if (!data.answers) {
-    var known = data.examId ? paperById_(clean_(data.examId, MAX_EXAM)) : paperByTitle_(exam);
-    if (known) return json({ ok: false, error: &#x27;use_submit&#x27; });
-  }
-  /* امتحان الاختياري بيتصحح لوحده، فبييجي معاه درجته. امتحان التكملة بييجي من غير درجة. */
-  var hasScore = data.score !== undefined &amp;&amp; data.score !== null &amp;&amp; String(data.score).trim() !== &#x27;&#x27;;
-  var score = hasScore ? Number(data.score) : null;
-
-  if (!name || !exam) return json({ ok: false, error: &#x27;missing&#x27; });
-  if (studentId.length &lt; MIN_ID) return json({ ok: false, error: &#x27;no_id&#x27; });
-  if (attemptId.length &lt; 8) return json({ ok: false, error: &#x27;no_attempt&#x27; });
-  if (!isFinite(total) || total &lt; 0 || total &gt; 1000) return json({ ok: false, error: &#x27;bad_total&#x27; });
-  if (hasScore &amp;&amp; (!isFinite(score) || score &lt; 0 || (total &gt; 0 &amp;&amp; score &gt; total))) {
-    return json({ ok: false, error: &#x27;bad_score&#x27; });
-  }
-
-  var wrong = wrongNumbers_(data);
-  var written = writeRow_(name, exam, score, total, wrong, studentId, attemptId, normalizeWritten_(data));
-  if (written.busy) return json({ ok: false, error: &#x27;busy&#x27; });
-  return json({ ok: true, version: SCRIPT_VERSION, duplicate: written.duplicate, repeat: written.repeat, scored: score !== null, written: written.written || 0 });
+  /* مفيش أي درجة جاهزة من المتصفح، ولا لأي امتحان. كل تصحيح لازم يعدّي على
+     submit، والدرجة بتتحسب من إجابات الطالب هنا. (المسار ده سايبينه بيرد
+     خطأ واضح للصفحات القديمة اللي لسه في الكاش، ومش بيسجل أي حاجة.) */
+  return json({ ok: false, error: &#x27;use_submit&#x27; });
 }
 
 /* قراءة نتيجة طالب واحد بس، بمعرّف جهازه. مفيش أسماء ولا صفوف حد تاني. */

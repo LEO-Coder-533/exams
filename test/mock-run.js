@@ -178,7 +178,7 @@ check("ورقة «أوراق» اتقرت من ملف الصفوف", paperRows.l
 
 /* ---------- 1. السكريبت عايش ورقم النسخة ١٥ ---------- */
 const alive = get({});
-check("doGet بيرد alive ونسخة ١٥", alive.ok === true && alive.version === "15", alive);
+check("doGet بيرد alive ونسخة ١٦", alive.ok === true && alive.version === "16", alive);
 
 /* ---------- 2. كلمة السر ---------- */
 const noPass = post({ action: "adminLogin", password: "x" });
@@ -202,7 +202,7 @@ const sent = post({
   text: "السؤال ١٢ فيه اختيارين صح",
   studentId: STUDENT
 });
-check("msg: الرسالة اتقبلت", sent.ok === true && sent.version === "15", sent);
+check("msg: الرسالة اتقبلت", sent.ok === true && sent.version === "16", sent);
 
 const msgSheet = sheets["رسايل"];
 check("ورقة «رسايل» اتعملت بعناوينها",
@@ -247,26 +247,23 @@ check("الرسالة راجعة بنصها ونوعها ووقتها",
   listMsgs.rows[1].kind === "غلط في امتحان" && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(listMsgs.rows[1].at),
   listMsgs.rows[1]);
 
-/* ---------- 6. النتايج لسه شغالة زي الأول ---------- */
+/* ---------- 6. save مرفوض خالص (v16) ---------- */
 const saved = post({
   action: "save", name: "طالب تجربة", exam: "امتحان تجربة", total: 10, score: 8,
   studentId: STUDENT, attemptId: "at-test-0001", wrong: [2, 5]
 });
-check("save: النتيجة اتسجلت", saved.ok === true && saved.scored === true, saved);
+check("save: مرفوض حتى من غير إجابات", saved.ok === false && saved.error === "use_submit", saved);
 
-const resultsSheet = sheets["النتائج"];
-check("ورقة «النتائج» فيها صف واحد",
-  !!resultsSheet && resultsSheet.rows.length === 2 && resultsSheet.rows[1][1] === "طالب تجربة",
-  resultsSheet && resultsSheet.rows[1]);
+const savedWithAnswers = post({
+  action: "save", name: "طالب تجربة", exam: "امتحان تجربة", examId: "science-u1-chem",
+  total: 10, score: 10, studentId: STUDENT, attemptId: "at-test-0002", answers: {}, wrong: []
+});
+check("save: مرفوض كمان لو بعت answers فاضية",
+  savedWithAnswers.ok === false && savedWithAnswers.error === "use_submit", savedWithAnswers);
 
-const adminRows = post({ action: "list", token });
-check("list بالتوكن: صف واحد ودرجة ٨ من ١٠",
-  adminRows.ok === true && adminRows.count === 1 && adminRows.rows[0].score === 8 &&
-  adminRows.rows[0].total === 10 && adminRows.rows[0].percent === "80%",
-  adminRows.rows && adminRows.rows[0]);
-
-const mine = post({ action: "mine", studentId: STUDENT });
-check("mine: الطالب بيشوف نتيجته", mine.ok === true && mine.results.length === 1, mine);
+check("مفيش أي صف اتكتب من save",
+  !sheets["النتائج"] || sheets["النتائج"].rows.length <= 1,
+  sheets["النتائج"] && sheets["النتائج"].rows.length);
 
 /* ---------- 7. نص فيه HTML بيتخزن زي ما هو (العرض هو اللي بيهرب) ---------- */
 post({
@@ -425,6 +422,74 @@ if (paperRows.length) {
   check("صف الامتحان في الشيت فيه اسم الامتحان من الشيت والدرجة",
     !!knownRow && knownRow[2] === papersList.exams.filter((e) => e.id === listIds[0])[0].title &&
     Number(knownRow[3]) === totalOf(listIds[0]), knownRow);
+  check("صف الامتحان فيه معرّف الامتحان (عمود ١٢)", !!knownRow && knownRow[11] === listIds[0], knownRow && knownRow[11]);
+
+  const adminRows = post({ action: "list", token });
+  const firstTitle = papersList.exams.filter((e) => e.id === listIds[0])[0].title;
+  const listRow = (adminRows.rows || []).filter((r) => r.exam === firstTitle && r.score === totalOf(listIds[0]))[0];
+  check("list بالتوكن: الصف ظاهر بالدرجة الصح",
+    adminRows.ok === true && !!listRow && listRow.score === totalOf(listIds[0]) &&
+    listRow.total === totalOf(listIds[0]) && listRow.percent === "100%",
+    listRow);
+
+  const mine = post({ action: "mine", studentId: STUDENT });
+  check("mine: الطالب بيشوف محاولاته", mine.ok === true && mine.results.length === 2, mine.results && mine.results.length);
+
+  /* المحاولة المكررة بإجابات مختلفة: لازم ترجّع الدرجة الأصلية، مش حساب جديد. */
+  const dupChanged = post({
+    action: "submit", exam: listIds[1], sig: sigOf(listIds[1]),
+    name: "طالب تجربة", studentId: STUDENT, attemptId: "at-paper-0002",
+    answers: answersFor(listIds[1], 0)
+  });
+  check("تكرار المحاولة بإجابات مختلفة: بيرجّع الدرجة الأصلية",
+    dupChanged.ok === true && dupChanged.duplicate === true &&
+    dupChanged.score === totalOf(listIds[1]) - 3 && dupChanged.review.length === 0,
+    dupChanged);
+
+  /* سؤال ماسابش عليه إجابة: مفيش إجابة صح في الرد. */
+  const blanks = answersFor(listIds[2], 0);
+  blanks[1] = null;
+  blanks[2] = null;
+  const withBlank = post({
+    action: "submit", exam: listIds[2], sig: sigOf(listIds[2]),
+    name: "طالب تجربة", studentId: STUDENT, attemptId: "at-paper-0006",
+    answers: blanks
+  });
+  const blankReview = (withBlank.review || []).filter((r) => r.n === 1 || r.n === 2);
+  check("السؤال الفاضي: مفيش إجابة صح في الرد",
+    withBlank.ok === true && blankReview.length === 2 &&
+    blankReview.every((r) => r.correct === "" && r.unanswered === true),
+    blankReview);
+
+  /* البصمة القديمة (من غير النوع والمقطع) لسه مقبولة للصفحات اللي في الكاش. */
+  const legacySig = (function () {
+    let t = "";
+    for (const row of byExam[listIds[3]]) {
+      const options = JSON.parse(row[3] || "[]").map((o) => String(o).trim());
+      t += row[1] + "\u0001" + String(row[2]).trim() + "\u0001" + options.join("\u0002") + "\u0003";
+    }
+    let h = 0x811c9dc5;
+    for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return h.toString(16).padStart(8, "0");
+  })();
+  const legacy = post({
+    action: "submit", exam: listIds[3], sig: legacySig,
+    name: "طالب تجربة", studentId: STUDENT, attemptId: "at-paper-0007",
+    answers: answersFor(listIds[3], 0)
+  });
+  check("البصمة القديمة مقبولة (فترة انتقال)", legacy.ok === true && legacy.score === totalOf(listIds[3]), legacy);
+
+  /* سقف التسليمات لنفس الجهاز. */
+  let limited = null;
+  for (let i = 0; i < 25 && !limited; i++) {
+    const r = post({
+      action: "submit", exam: listIds[0], sig: sigOf(listIds[0]),
+      name: "طالب تجربة", studentId: "st-limit-0000000001", attemptId: "at-limit-" + i,
+      answers: answersFor(listIds[0], 1)
+    });
+    if (r.error === "too_many") limited = r;
+  }
+  check("سقف التسليمات: too_many بعد عدد كبير في نفس الساعة", !!limited, limited);
 }
 
 console.log("\n" + (failures ? failures + " فشل" : "كله عدّى"));

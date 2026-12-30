@@ -29,7 +29,8 @@ function paperSig(questions) {
   let s = "";
   for (const q of questions) {
     const options = Array.isArray(q.options) ? q.options.map((o) => String(o == null ? "" : o).trim()) : [];
-    s += q.n + "\u0001" + String(q.text == null ? "" : q.text).trim() + "\u0001" + options.join("\u0002") + "\u0003";
+    s += q.n + "\u0001" + String(q.text == null ? "" : q.text).trim() + "\u0001" + options.join("\u0002") +
+      "\u0001" + (q.kind === "written" ? "written" : "mcq") + "\u0001" + String(q.passage == null ? "" : q.passage).trim() + "\u0003";
   }
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {

@@ -970,7 +970,9 @@ function richText(node, value) {
  var options = Array.isArray(q.options)
  ? q.options.map(function (o) { return String(o == null ? "" : o).trim(); })
  : [];
- s += q.n + "\u0001" + String(q.text == null ? "" : q.text).trim() + "\u0001" + options.join("\u0002") + "\u0003";
+ /* النوع والمقطع داخل البصمة كمان، زي السيرفر بالظبط. */
+ s += q.n + "\u0001" + String(q.text == null ? "" : q.text).trim() + "\u0001" + options.join("\u0002") +
+ "\u0001" + (q.kind === "written" ? "written" : "mcq") + "\u0001" + String(q.passage == null ? "" : q.passage).trim() + "\u0003";
  }
  var h = 0x811c9dc5;
  for (var k = 0; k < s.length; k++) {
@@ -1048,6 +1050,11 @@ function richText(node, value) {
  isSubmitting = false;
  if (res && res.ok) { applyResult(res, built); return; }
  if (res && res.error === "paper_mismatch") { paperChanged(); return; }
+ if (res && res.error === "too_many") {
+ if (saved) updateAttempt({ sendState: "failed" });
+ paintSendState("too_many", saved);
+ return;
+ }
  if (saved) updateAttempt({ sendState: "failed" });
  paintSendState("failed", saved);
  });
@@ -1058,10 +1065,12 @@ function richText(node, value) {
  score: Number(res.score) || 0,
  total: res.total == null ? (built ? built.mcqTotal : questions.length) : Number(res.total),
  wrong: Array.isArray(res.wrong) ? res.wrong : [],
- review: Array.isArray(res.review) ? res.review : [],
  sendState: "sent",
  sentAt: new Date().toISOString()
  };
+ /* المحاولة المكررة بترجع من غير review (السيرفر بيرجّع الدرجة الأصلية بس)،
+    فممسحش مراجعة محفوظة قبل كده. */
+ if (Array.isArray(res.review) && res.review.length) patch.review = res.review;
  updateAttempt(patch);
  showDone({
  saved: true,
@@ -1159,6 +1168,7 @@ function richText(node, value) {
  return sendSubmit(payload).then(function (res) {
  if (res && res.ok) { applyResult(res, null); return true; }
  if (res && res.error === "paper_mismatch") { paperChanged(); return false; }
+ if (res && res.error === "too_many") { paintSendState("too_many", true); return false; }
  updateAttempt({ sendState: "failed" });
  paintSendState("failed", true);
  return false;
@@ -1316,6 +1326,8 @@ function richText(node, value) {
  note.textContent = "النسخة اللي عندك من الامتحان قديمة. بنحدّث الصفحة ونعيد التسليم…";
  } else if (navigator.onLine === false) {
  note.textContent = "النت مقطوع. إجاباتك محفوظة على الجهاز، وهتتبعت لوحدها أول ما النت يرجع.";
+ } else if (state === "too_many") {
+ note.textContent = "بعّتت كتير في وقت قصير. استنى شوية وجرّب تاني — إجاباتك محفوظة على الجهاز.";
  } else if (state === "pending") {
  note.textContent = "إجاباتك اتبعتت، ولسه بنستنى الدرجة من السيرفر…";
  } else {

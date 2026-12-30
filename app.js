@@ -265,7 +265,12 @@
   }
 
   function writeAttempts(list) {
-    try { localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(list.slice(-60))); } catch (e) {}
+    try {
+      /* المحاولات اللي لسه ما وصلتش للسجل مابتتشالش أبدًا، والباقي آخر ٦٠. */
+      var pending = list.filter(function (a) { return a && a.sendState && a.sendState !== "sent"; });
+      var done = list.filter(function (a) { return !(a && a.sendState && a.sendState !== "sent"); }).slice(-60);
+      localStorage.setItem(ATTEMPTS_KEY, JSON.stringify(pending.concat(done)));
+    } catch (e) {}
   }
 
   function isReady(attempt) {
@@ -426,7 +431,8 @@
       var options = Array.isArray(q.options)
         ? q.options.map(function (o) { return String(o == null ? "" : o).trim(); })
         : [];
-      s += q.n + "\u0001" + String(q.text == null ? "" : q.text).trim() + "\u0001" + options.join("\u0002") + "\u0003";
+      s += q.n + "\u0001" + String(q.text == null ? "" : q.text).trim() + "\u0001" + options.join("\u0002") +
+        "\u0001" + (q.kind === "written" ? "written" : "mcq") + "\u0001" + String(q.passage == null ? "" : q.passage).trim() + "\u0003";
     }
     var h = 0x811c9dc5;
     for (var k = 0; k < s.length; k++) {
@@ -477,9 +483,25 @@
     };
   }
 
+  /* قفل إرسال لكل محاولة: مفيش طلبين لنفس المحاولة في نفس الوقت. */
+  var sending = {};
+
+  function claimSend(attempt) {
+    var key = attempt.id || attempt.startedAt;
+    if (!key || sending[key]) return false;
+    sending[key] = true;
+    return true;
+  }
+
+  function releaseSend(attempt) {
+    var key = attempt.id || attempt.startedAt;
+    if (key) delete sending[key];
+  }
+
   function resendAttempt(attempt, button) {
     var payload = attemptPayload(attempt);
     if (!RESULTS_ENDPOINT || !payload) return;
+    if (!claimSend(attempt)) return;
     if (button) {
       button.disabled = true;
       button.textContent = "بيتبعت…";
@@ -508,7 +530,8 @@
           button.disabled = false;
           button.textContent = "ابعت النتيجة تاني";
         }
-      });
+      })
+      .then(function () { releaseSend(attempt); });
   }
 
   /* المحاولات اللي اتسلمت والنت كان مقطوع وقتها: بتتبعت لوحدها أول ما
@@ -516,7 +539,9 @@
   function flushQueue() {
     if (!RESULTS_ENDPOINT) return;
     var pending = readAttempts().filter(function (a) {
-      return a && a.sendState !== "sent" && (a.submit || a.answers);
+      /* المحاولة اللي السيرفر رفضها بسبب اختلاف الورقة مابتتبعتش لوحدها تاني. */
+      if (!a || a.sendState === "sent" || a.stuck === "paper_mismatch") return false;
+      return !!(a.submit || a.answers);
     });
     if (!pending.length) return;
     var i = 0;
@@ -527,9 +552,12 @@
       }
       var attempt = pending[i++];
       var payload = attemptPayload(attempt);
-      if (!payload) { next(); return; }
+      if (!payload || !claimSend(attempt)) { next(); return; }
       postToSheet(payload)
         .then(function (res) {
+          if (res && res.error === "paper_mismatch") {
+            patchAttempt(attempt, { stuck: "paper_mismatch", sendState: "failed" });
+          }
           if (res && res.ok) {
             patchAttempt(attempt, {
               score: Number(res.score) || 0,
@@ -542,7 +570,8 @@
           }
           next();
         })
-        .catch(function () { next(); });
+        .catch(function () { next(); })
+        .then(function () { releaseSend(attempt); });
     })();
   }
 
@@ -1296,8 +1325,12 @@
         /* السيرفر بيرجّع نص الاختيار اللي الطالب اختاره، وده أدق من العلامة لوحدها. */
         if (fromServer && fromServer.picked) mine = String(fromServer.picked);
         item.appendChild(lineWith("wrong-mine", "إجابتك: ", mine ? optionText(question, mine) : "ماسبتش إجابة"));
-        if (question && question.answer != null) {
+        /* سؤال الطالب ماسابش عليه إجابة: السيرفر مش بيرجّع الإجابة الصح (حماية
+           من استخراج المفتاح)، فبنقول كده بدل سطر فاضي. */
+        if (question && question.answer) {
           item.appendChild(lineWith("wrong-right", "الصح: ", optionText(question, question.answer)));
+        } else if (question && fromServer && fromServer.unanswered) {
+          item.appendChild(lineWith("wrong-right", "الصح: ", "الإجابة الصح مش بتظهر لسؤال ماسبتش عليه إجابة"));
         }
         wrap.appendChild(item);
       });
