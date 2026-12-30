@@ -757,12 +757,16 @@
 
         var first = null;
         [main, core].forEach(function (node) {
-          var anim = node.animate(
-            [{ strokeDashoffset: String(from) }, { strokeDashoffset: String(to) }],
-            { duration: ms, easing: easing, fill: "both" }
-          );
-          anims.push(anim);
-          if (!first) first = anim;
+          try {
+            var anim = node.animate(
+              [{ strokeDashoffset: String(from) }, { strokeDashoffset: String(to) }],
+              { duration: ms, easing: easing, fill: "both" }
+            );
+            anims.push(anim);
+            if (!first) first = anim;
+          } catch (e) {
+            /* الحركة مش متاحة: بنكمّل من غيرها. */
+          }
         });
 
         if (!first) { finish(); return; }
@@ -806,6 +810,12 @@
           resolve();
         }
 
+        var done = 0;
+        function one() {
+          done += 1;
+          if (done === 2) finish();
+        }
+
         [main, core].forEach(function (node, index) {
           var anim = node.animate(
             [
@@ -815,8 +825,8 @@
             { duration: 200, fill: "both" }
           );
           anims.push(anim);
-          if (anim.finished && anim.finished.then) anim.finished.then(finish, finish);
-          else anim.addEventListener("finish", finish);
+          if (anim.finished && anim.finished.then) anim.finished.then(one, one);
+          else anim.addEventListener("finish", one);
         });
 
         timer = setTimeout(finish, 260);
@@ -1018,6 +1028,14 @@
           state.updatedAt = "";
           set(TOKEN_KEY, state.token);
 
+          /* حرس وقت: لو أي خطوة في حركة النجاح اتعلّقت، لوحة المعلّم تظهر برضه. */
+          var watchdog = setTimeout(function () {
+            if (attempt !== attemptId) return;
+            if (liveLine) { liveLine.destroy(); liveLine = null; }
+            screenEl.removeAttribute("aria-busy");
+            renderApp();
+          }, GATE_DRAW + GATE_HOLD + GATE_LEAVE + 1500);
+
           drawn
             .then(function () { return line.confirm(); })
             .then(function () {
@@ -1033,6 +1051,7 @@
               });
             })
             .then(function () {
+              clearTimeout(watchdog);
               if (attempt !== attemptId) return;
               line.destroy();
               liveLine = null;
