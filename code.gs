@@ -2,6 +2,12 @@
  * امتحاناتي — سكريبت النتايج والتصحيح والإجابات الكتابة
  * نسخة ١٥: التصحيح كله على السيرفر، والإجابات الصح بره كود الموقع خالص.
  *
+ *          اللي اتغير في ٢٣:
+ *          - بصمة للإجابات (answersHash) بتتحفظ مع المحاولة وقت الكتابة، ولو
+ *            نفس معرّف المحاولة وصل تاني بإجابات مختلفة بيترفض attempt_conflict
+ *            بدل ما نرجّع درجة مش بتاعة الطلب. لو البصمة مش موجودة (صف قديم
+ *            أو الكاش ضاع) بنرجع لمقارنة الدرجة وقائمة الغلط زي ٢٢.
+ *
  *          اللي اتغير في ٢٢ (تسليم النتايج بقى بتذكرة من السيرفر):
  *          - أكشن جديد ticket: بيرجّع تذكرة موقّعة بـ HMAC بمفتاح سرّي في
  *            ScriptProperties (مش في الكود المنشور)، مربوطة بالورقة وبصمتها
@@ -102,7 +108,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = '22';
+var SCRIPT_VERSION = '23';
 
 /* معرّف الشيت. الكود ده منشور على صفحة code.html، فالمعرّف بيبان لأي حد — وده
    مش سر: الشيت نفسه خاص بحساب 3ly، ومعرّف الشيت لوحده مش بيدّي أي صلاحية عليه،
@@ -791,6 +797,8 @@ function submit_(data) {
     });
   }
 
+  var writtenItems = normalizeWritten_(data);
+  var aHash = answersHash_(answers, writtenItems);
   var written = writeRow_(
     name,
     paper.title || id,
@@ -799,11 +807,12 @@ function submit_(data) {
     wrong,
     studentId,
     attemptId,
-    normalizeWritten_(data),
+    writtenItems,
     id,
     deviceKey,
     sig,
-    data.ticket
+    data.ticket,
+    aHash
   );
   if (written.busy) return json({ ok: false, error: 'busy' });
   /* التذكرة بتتفحص جوه قفل الكتابة (تحت)، وبنرجّع سبب الرفض زي ما هو. */
@@ -1093,7 +1102,7 @@ function writeWritten_(items, name, exam, studentId, attemptId, examId) {
 
 /* كتابة صف واحد في «النتائج» + صفوف الإجابات الكتابة، تحت قفل واحد.
    بترجّع {duplicate, repeat, written} ومش بترجّع أي بيانات تانية. */
-function writeRow_(name, exam, score, total, wrong, studentId, attemptId, written, examId, deviceKey, sig, ticketValue) {
+function writeRow_(name, exam, score, total, wrong, studentId, attemptId, written, examId, deviceKey, sig, ticketValue, answersHash) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return { duplicate: false, repeat: false, busy: true, written: 0 };
 
@@ -1153,12 +1162,21 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
       /* فشل جزئي: الصف اتسجل وإجابات الكتابي لأ. بنكملها هنا قبل ما نرجّع
          نتيجة التكرار، وإلا كانت هتفضل ناقصة للأبد. */
       /* نفس معرّف المحاولة بإجابات مختلفة = مش إعادة إرسال، ده تعارض.
-         بنرفض بدل ما نرجّع درجة مش بتاعة الإجابات اللي في الطلب. */
+         المقارنة الأساسية ببصمة الإجابات اللي اتحفظت وقت الكتابة؛ لو مش
+         موجودة (صف قديم أو الكاش ضاع) بنرجع للدرجة وقائمة الغلط. */
       var storedScore = num_(already[3]);
-      var sameWrong = storedWrong.join(',') === wrong.map(String).join(',');
-      if (storedScore !== null && (Number(storedScore) !== Number(score) || !sameWrong)) {
-        return { duplicate: false, repeat: false, conflict: true, written: 0 };
+      var storedHash = '';
+      try {
+        storedHash = String(CacheService.getScriptCache().get('ah:' + studentId + '|' + attemptId) || '');
+      } catch (e3) { storedHash = ''; }
+      var conflict = false;
+      if (storedHash && answersHash) {
+        conflict = storedHash !== String(answersHash);
+      } else {
+        var sameWrong = storedWrong.join(',') === wrong.map(String).join(',');
+        conflict = storedScore !== null && (Number(storedScore) !== Number(score) || !sameWrong);
       }
+      if (conflict) return { duplicate: false, repeat: false, conflict: true, written: 0 };
       var doneWritten = writeWritten_(written, name, exam, studentId, attemptId, examId);
       return {
         duplicate: true,
@@ -1213,6 +1231,12 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
       examId || '',
       deviceKey || ''
     ]);
+
+    /* بصمة الإجابات بتتحفظ بعد الكتابة، عشان إعادة الإرسال بنفس المحاولة
+       تتقارن بيها. مدة ٦ ساعات كافية جدًا لأي إعادة إرسال. */
+    try {
+      if (answersHash) CacheService.getScriptCache().put('ah:' + studentId + '|' + attemptId, String(answersHash), 21600);
+    } catch (e4) {}
 
     var writtenRows = writeWritten_(written, name, exam, studentId, attemptId, examId);
 
@@ -1815,4 +1839,37 @@ function rejectedToday_() {
     }
   } catch (e) {}
   return out;
+}
+
+/* بصمة إجابات المحاولة: الاختيارات مرتّبة برقم السؤال + الإجابات الكتابية.
+   بتتحفظ وقت الكتابة، وبتتقارن لو نفس معرّف المحاولة وصل تاني. */
+function answersHash_(answers, written) {
+  var keys = [];
+  if (answers && typeof answers === 'object') {
+    for (var k in answers) {
+      if (!Object.prototype.hasOwnProperty.call(answers, k)) continue;
+      keys.push(String(k));
+    }
+  }
+  keys.sort(function (a, b) { return Number(a) - Number(b); });
+  var s = '';
+  for (var i = 0; i < keys.length; i++) {
+    var v = answers[keys[i]];
+    s += keys[i] + ':' + (v === null || v === undefined ? '' : String(v)) + ';';
+  }
+  s += '|';
+  if (written && written.length) {
+    for (var j = 0; j < written.length; j++) {
+      s += String(written[j].n == null ? '' : written[j].n) + ':' +
+        String(written[j].a == null ? '' : written[j].a).replace(/\s+/g, ' ').trim() + ';';
+    }
+  }
+  var h = 0x811c9dc5;
+  for (var p = 0; p < s.length; p++) {
+    h ^= s.charCodeAt(p);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  var hex = h.toString(16);
+  while (hex.length < 8) hex = '0' + hex;
+  return hex;
 }
