@@ -33,6 +33,10 @@
  * امتحاناتي — سكريبت النتايج والتصحيح والإجابات الكتابة
  * نسخة ١٥: التصحيح كله على السيرفر، والإجابات الصح بره كود الموقع خالص.
  *
+ *          اللي اتغير في ٢٤:
+ *          - بصمة الإجابات بقت SHA-256 (Utilities.computeDigest) بدل FNV-1a
+ *            ٣٢ بت، عشان تصادم البصمات يبقى مستحيل عمليًا.
+ *
  *          اللي اتغير في ٢٣:
  *          - بصمة للإجابات (answersHash) بتتحفظ مع المحاولة وقت الكتابة، ولو
  *            نفس معرّف المحاولة وصل تاني بإجابات مختلفة بيترفض attempt_conflict
@@ -139,7 +143,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = &#x27;23&#x27;;
+var SCRIPT_VERSION = &#x27;24&#x27;;
 
 /* معرّف الشيت. الكود ده منشور على صفحة code.html، فالمعرّف بيبان لأي حد — وده
    مش سر: الشيت نفسه خاص بحساب 3ly، ومعرّف الشيت لوحده مش بيدّي أي صلاحية عليه،
@@ -1895,14 +1899,9 @@ function answersHash_(answers, written) {
         String(written[j].a == null ? &#x27;&#x27; : written[j].a).replace(/\s+/g, &#x27; &#x27;).trim() + &#x27;;&#x27;;
     }
   }
-  var h = 0x811c9dc5;
-  for (var p = 0; p &lt; s.length; p++) {
-    h ^= s.charCodeAt(p);
-    h = Math.imul(h, 0x01000193) &gt;&gt;&gt; 0;
-  }
-  var hex = h.toString(16);
-  while (hex.length &lt; 8) hex = &#x27;0&#x27; + hex;
-  return hex;
+  /* SHA-256: مقاوم للتصادم، مش زي FNV-1a اللي كان في ٢٣. */
+  var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8);
+  return Utilities.base64EncodeWebSafe(raw).replace(/=+$/, &#x27;&#x27;);
 }
 </pre>
   <p class="note" id="note">النسخة ٢١ — انشرها مرة واحدة بس. قبل ما تنشر: دوّر في الكود على سطر <b>TEACHER_PASSWORD</b> وامسح «حط كلمة السر هنا» واكتب كلمة السر بتاعتك مكانها. بعدين Deploy &gt; Manage deployments &gt; Edit &gt; Version: New version &gt; Deploy (نفس اللينك بيفضل).</p>

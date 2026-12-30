@@ -2,6 +2,10 @@
  * امتحاناتي — سكريبت النتايج والتصحيح والإجابات الكتابة
  * نسخة ١٥: التصحيح كله على السيرفر، والإجابات الصح بره كود الموقع خالص.
  *
+ *          اللي اتغير في ٢٤:
+ *          - بصمة الإجابات بقت SHA-256 (Utilities.computeDigest) بدل FNV-1a
+ *            ٣٢ بت، عشان تصادم البصمات يبقى مستحيل عمليًا.
+ *
  *          اللي اتغير في ٢٣:
  *          - بصمة للإجابات (answersHash) بتتحفظ مع المحاولة وقت الكتابة، ولو
  *            نفس معرّف المحاولة وصل تاني بإجابات مختلفة بيترفض attempt_conflict
@@ -108,7 +112,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = '23';
+var SCRIPT_VERSION = '24';
 
 /* معرّف الشيت. الكود ده منشور على صفحة code.html، فالمعرّف بيبان لأي حد — وده
    مش سر: الشيت نفسه خاص بحساب 3ly، ومعرّف الشيت لوحده مش بيدّي أي صلاحية عليه،
@@ -1864,12 +1868,7 @@ function answersHash_(answers, written) {
         String(written[j].a == null ? '' : written[j].a).replace(/\s+/g, ' ').trim() + ';';
     }
   }
-  var h = 0x811c9dc5;
-  for (var p = 0; p < s.length; p++) {
-    h ^= s.charCodeAt(p);
-    h = Math.imul(h, 0x01000193) >>> 0;
-  }
-  var hex = h.toString(16);
-  while (hex.length < 8) hex = '0' + hex;
-  return hex;
+  /* SHA-256: مقاوم للتصادم، مش زي FNV-1a اللي كان في ٢٣. */
+  var raw = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8);
+  return Utilities.base64EncodeWebSafe(raw).replace(/=+$/, '');
 }
