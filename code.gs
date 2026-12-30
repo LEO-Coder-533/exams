@@ -86,7 +86,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = '20';
+var SCRIPT_VERSION = '21';
 
 /* معرّف الشيت. الكود ده منشور على صفحة code.html، فالمعرّف بيبان لأي حد — وده
    مش سر: الشيت نفسه خاص بحساب 3ly، ومعرّف الشيت لوحده مش بيدّي أي صلاحية عليه،
@@ -214,7 +214,6 @@ var LOGIN_WINDOW_SECONDS = 600;
 var MIN_ID = 16;      /* أقل طول لمعرّف الطالب اللي نقبله كتوكن */
 var MAX_NAME = 40;
 var MAX_EXAM = 120;
-var MAX_WRONG = 60;
 
 /* الإجابات المقالية: قد إيه نقبل لكل محاولة، وطول النص المسموح. */
 var SUB_PER_HOUR = 20;   /* أقصى تسليمات من نفس الجهاز في الساعة */
@@ -885,7 +884,7 @@ function wrongNumbers_(data) {
   }
   if (!wrong || !wrong.length) return [];
   var out = [];
-  for (var i = 0; i < wrong.length && out.length < MAX_WRONG; i++) {
+  for (var i = 0; i < wrong.length; i++) {
     var v = clean_(wrong[i], 8);
     if (v) out.push(v);
   }
