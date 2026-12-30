@@ -1200,6 +1200,7 @@ function richText(node, value) {
  try {
  job = (navigator.locks && attemptId)
  ? navigator.locks.request("exam-send-" + attemptId, function () { return sendSubmit(payload); })
+ .catch(function () { return sendSubmit(payload); })
  : sendSubmit(payload);
  } catch (e) {
  /* القفل رفض: بنبعت عادي. منع التكرار على السيرفر هو الأساس. */

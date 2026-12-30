@@ -117,7 +117,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = &#x27;19&#x27;;
+var SCRIPT_VERSION = &#x27;20&#x27;;
 
 /* معرّف الشيت. الكود ده منشور على صفحة code.html، فالمعرّف بيبان لأي حد — وده
    مش سر: الشيت نفسه خاص بحساب 3ly، ومعرّف الشيت لوحده مش بيدّي أي صلاحية عليه،
@@ -818,32 +818,31 @@ function submit_(data) {
 function countSubmit_(studentId, deviceKey) {
   var hourBucket = Math.floor(Date.now() / 3600000);
   var day = Utilities.formatDate(new Date(), &#x27;Africa/Cairo&#x27;, &#x27;yyyy-MM-dd&#x27;);
-  /* السقف بيتحسب للجهاز مش لرقم الطالب: رقم الطالب قيمته بيحددها العميل،
-     وأكتر من طالب على نفس الجهاز ليهم نفس الحساب. من غير مفتاح جهاز
-     (صفحة قديمة) بنستخدم مسار توافق بسقف أقل بكتير. */
+  /* السقف بيتحسب للجهاز مش لرقم الطالب. من غير مفتاح جهاز (صفحة قديمة)
+     فيه مسار توافق بسقف أقل بكتير. */
   var key = deviceKey ? &#x27;d:&#x27; + deviceKey : &#x27;s:&#x27; + studentId;
   var dayCap = deviceKey ? SUB_PER_DAY : SUB_PER_DAY_COMPAT;
+  var hourKey = key + &#x27;|&#x27; + hourBucket;
   try {
-    var cache = CacheService.getScriptCache();
-    var hourKey = &#x27;sub:h:&#x27; + key + &#x27;:&#x27; + hourBucket;
-    var hour = Number(cache.get(hourKey) || 0);
-    if (hour &gt;= SUB_PER_HOUR) return false;
-
     var props = PropertiesService.getScriptProperties();
     var raw = props.getProperty(&#x27;sub_daily&#x27;);
     var data = null;
     if (raw) {
       try { data = JSON.parse(raw); } catch (e) { data = null; }
     }
-    if (!data || data.day !== day || !data.counts) data = { day: day, counts: {} };
-    var dayCount = Number(data.counts[key] || 0);
-    if (dayCount &gt;= dayCap) return false;
+    /* يوم جديد: بنصفّر العدّادين مع بعض. */
+    if (!data || data.day !== day || !data.counts || !data.hours) data = { day: day, counts: {}, hours: {} };
 
+    var dayCount = Number(data.counts[key] || 0);
+    var hourCount = Number(data.hours[hourKey] || 0);
+    if (dayCount &gt;= dayCap) return false;
+    if (hourCount &gt;= SUB_PER_HOUR) return false;
+
+    /* عدّاد الساعة واليوم بيتكتبوا في خاصية واحدة: يا الاتنين يتحدّثوا يا ولا
+       واحد، فمفيش زيادة يومية من غير تسليم ولا تجاوز للسقف بسبب فشل الكاش. */
     data.counts[key] = dayCount + 1;
+    data.hours[hourKey] = hourCount + 1;
     props.setProperty(&#x27;sub_daily&#x27;, JSON.stringify(data));
-    /* فشل تحديث الكاش مش فشل تسليم: عداد اليوم اتزاد خلاص، فلو رجعنا false
-       هنا الطالب بيخسر من سقفه من غير ما يسلم. بنبلع فشل الكاش بس. */
-    try { cache.put(hourKey, String(hour + 1), 3600); } catch (e2) {}
     return true;
   } catch (e) {
     /* فشل العدّاد مش سبب للسماح: بنمنع التسليم، والطالب يعيد المحاولة.
@@ -1459,7 +1458,14 @@ function legacyExpired_(value) {
     s = Utilities.formatDate(value, &#x27;Africa/Cairo&#x27;, &#x27;yyyy-MM-dd&#x27;);
   } else {
     var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value == null ? &#x27;&#x27; : value).trim());
-    if (m) s = m[1] + &#x27;-&#x27; + m[2] + &#x27;-&#x27; + m[3];
+    if (m) {
+      /* لازم يكون تاريخ حقيقي في التقويم، مش مجرد أرقام. */
+      var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+      var probe = new Date(Date.UTC(y, mo - 1, d));
+      if (probe.getUTCFullYear() === y &amp;&amp; probe.getUTCMonth() === mo - 1 &amp;&amp; probe.getUTCDate() === d) {
+        s = m[1] + &#x27;-&#x27; + m[2] + &#x27;-&#x27; + m[3];
+      }
+    }
   }
   /* تاريخ مش معروف أو مش صالح: بنعتبره منتهي، مش صالح للأبد. */
   if (!s) return true;
