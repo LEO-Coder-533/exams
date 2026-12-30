@@ -55,7 +55,10 @@
     try {
       if (value) sessionStorage.setItem(key, value);
       else sessionStorage.removeItem(key);
-    } catch (e) {}
+      return true;
+    } catch (e) {
+      return false;
+    }
   }
 
   function notice(text) {
@@ -691,6 +694,11 @@
     var empty = emptyLine();
     if (!gate || !card || !card.offsetWidth || !document.createElementNS) return empty;
 
+    /* تفضيل تقليل الحركة: من النظام مباشرة، ومن window.motion لو موجود.
+       بيتحسب قبل أي إنشاء SVG، عشان أي استثناء هنا مايسيبش عنصر على الصفحة. */
+    var calm = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
+      (window.motion && window.motion.reduced ? window.motion.reduced() : false);
+
     var box = gateVars(gate);
     var geom = gatePathData(box, card.offsetWidth, card.offsetHeight);
     var w = card.offsetWidth + geom.margin * 2;
@@ -731,8 +739,6 @@
     try { len = main.getTotalLength(); } catch (e) { len = 0; }
 
     /* تفضيل تقليل الحركة: من النظام مباشرة، ومن window.motion لو موجود. */
-    var calm = (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) ||
-      (window.motion && window.motion.reduced ? window.motion.reduced() : false);
     if (!len || calm || typeof main.animate !== "function") {
       /* من غير حركة الخط مايبانش خالص: بنشيل الـSVG فورًا، مش بنسيب
          إطار ثابت حوالين الكارت. */
@@ -1034,8 +1040,9 @@
             return;
           }
 
-          /* التوكن يتخزن الأول (set نفسها بتبلع أخطاء التخزين)، وبعدين
-             الحالة تتغيّر: مفيش حالة شبه مكتملة لو التخزين رفض. */
+          /* التوكن يتخزن الأول، وبعدين الحالة تتغيّر. لو التخزين نفسه فشل
+             (sessionStorage مقفول)، الجلسة بتكمل في الذاكرة لحد ما التاب
+             يتقفل، وده نفس اللي مكتوب في ملاحظة الشاشة. */
           set(TOKEN_KEY, token);
           state.token = token;
           state.tab = "results";
