@@ -2,6 +2,22 @@
  * امتحاناتي — سكريبت النتايج والتصحيح والإجابات الكتابة
  * نسخة ١٥: التصحيح كله على السيرفر، والإجابات الصح بره كود الموقع خالص.
  *
+ *          اللي اتغير في ٢٢ (تسليم النتايج بقى بتذكرة من السيرفر):
+ *          - أكشن جديد ticket: بيرجّع تذكرة موقّعة بـ HMAC بمفتاح سرّي في
+ *            ScriptProperties (مش في الكود المنشور)، مربوطة بالورقة وبصمتها
+ *            وبمفتاح الجهاز وبمعرّف الطالب وبمعرّف المحاولة، ومتخزّنة في
+ *            الكاش ٤ ساعات.
+ *          - submit بقى بيرفض أي طلب من غير تذكرة صالحة (no_ticket /
+ *            bad_ticket). الفحص والحرق بقوا جوه نفس القفل بتاع الكتابة،
+ *            والتذكرة بتتحرق قبل الصف، فمفيش إعادة استخدام ولا طلبين
+ *            متزامنين بنفس التذكرة يعدّوا.
+ *          - الاسم بقى بيتفحص: حروف بس، من غير أرقام ولا رموز ولا لينكات.
+ *          - سقوف جديدة: لكل اسم في اليوم، ولكل اسم في الامتحان، وسقف عام
+ *            للموقع في الساعة واليوم. العدّ بيتحسب من صفوف الشيت نفسها
+ *            (مش كاش) فمش بيضيع، وسقف إصدار التذاكر لكل جهاز بقى تحت قفل.
+ *          - سجل للمحاولات المرفوضة: عدّاد لكل سبب في اليوم + آخر ١٥ محاولة،
+ *            وبيظهر في لوحة المعلّم في list تحت blocked.
+ *
  *          اللي اتغير في ١٧ (الجولة التانية من المراجعة):
  *          - سقف التسليمات بقى جوه القفل وبعد فحص التكرار (المحاولة المكررة
  *            مابتاكلش من السقف ومابترجعش too_many)، وعدّاد اليوم بقى في
@@ -86,7 +102,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = '21';
+var SCRIPT_VERSION = '22';
 
 /* معرّف الشيت. الكود ده منشور على صفحة code.html، فالمعرّف بيبان لأي حد — وده
    مش سر: الشيت نفسه خاص بحساب 3ly، ومعرّف الشيت لوحده مش بيدّي أي صلاحية عليه،
@@ -224,6 +240,20 @@ var LEGACY_KEY_UNTIL = '2027-01-31';  /* بعد التاريخ ده مفيش ق�
 var MAX_WRITTEN = 40;
 var MAX_ANSWER = 1500;
 var MAX_QUESTION = 400;
+
+/* ============================================================
+   تذكرة التسليم (v22): كل تسليم لازم يبقى معاه تذكرة طلعت من السيرفر،
+   مربوطة بالورقة والجهاز والطالب والمحاولة، وبتتحرق قبل ما الصف يتكتب.
+   ============================================================ */
+var TICKET_TTL = 14400;            /* ٤ ساعات (أقصى الكاش ٦) */
+var TICKET_PER_DEVICE_HOUR = 40;   /* تذاكر لنفس الجهاز في الساعة */
+var TICKET_TOTAL_HOUR = 500;       /* وتذاكر للموقع كله في الساعة */
+var SUB_PER_NAME_DAY = 12;         /* تسليمات لنفس الاسم في اليوم */
+var SUB_PER_NAME_EXAM_DAY = 8;     /* ومنها لنفس الامتحان */
+var SUB_TOTAL_PER_DAY = 900;       /* سقف الموقع كله في اليوم */
+var SUB_TOTAL_PER_HOUR = 400;      /* وسقفه في الساعة */
+var REJECT_REASONS = ['bad_name', 'no_id', 'no_attempt', 'no_device',
+  'paper_mismatch', 'no_ticket', 'bad_ticket', 'too_many', 'ticket_flood'];
 
 /* ============================================================
    الأوراق — الأسئلة والإجابة الصح بتعيش في ورقة «أوراق» جوه الشيت
@@ -600,6 +630,7 @@ function adminList_(data) {
     count: count,
     shown: out.length,
     pending: pending.total,
+    blocked: rejectedToday_(),
     rows: out
   });
 }
@@ -628,6 +659,7 @@ function doPost(e) {
   var action = String(data.action || '');
   if (action === 'paper') return paper_(data);
   if (action === 'papers') return papers_(data);
+  if (action === 'ticket') return issueTicket_(data);
   if (action === 'submit') return submit_(data);
   if (action === 'save') return saveAttempt_(data);
   if (action === 'mine') return mine_(data);
@@ -695,14 +727,33 @@ function submit_(data) {
   var attemptId = clean_(data.attemptId, 64);
   var answers = data.answers && typeof data.answers === 'object' ? data.answers : null;
   var sig = clean_(data.sig, 40);
+  var deviceKey = clean_(data.deviceKey, 64);
 
   if (!name) return json({ ok: false, error: 'missing' });
-  if (studentId.length < MIN_ID) return json({ ok: false, error: 'no_id' });
-  if (attemptId.length < 8) return json({ ok: false, error: 'no_attempt' });
+  /* الاسم لازم يبقى اسم طالب حقيقي: حروف عربي/إنجليزي، من غير أرقام ولا
+     رموز ولا لينكات. اللي مش كده بيترفض قبل ما يوصل للشيت. */
+  var nameProblem = nameProblem_(name);
+  if (nameProblem) {
+    noteReject_(nameProblem, name, id, deviceKey);
+    return json({ ok: false, error: nameProblem });
+  }
+  if (studentId.length < MIN_ID) {
+    noteReject_('no_id', name, id, deviceKey);
+    return json({ ok: false, error: 'no_id' });
+  }
+  if (attemptId.length < 8) {
+    noteReject_('no_attempt', name, id, deviceKey);
+    return json({ ok: false, error: 'no_attempt' });
+  }
   if (!answers) return json({ ok: false, error: 'no_answers' });
   if (!sig) return json({ ok: false, error: 'no_sig' });
+  if (deviceKey.length < MIN_ID) {
+    noteReject_('no_device', name, id, deviceKey);
+    return json({ ok: false, error: 'no_device' });
+  }
   /* الورقة اللي في المتصفح لازم تكون هي نفسها اللي هنا، بنفس الترتيب. */
   if (sig !== paper.sig && sig !== paper.sigLegacy) {
+    noteReject_('paper_mismatch', name, id, deviceKey);
     return json({ ok: false, error: 'paper_mismatch', sig: paper.sig });
   }
 
@@ -742,10 +793,20 @@ function submit_(data) {
     attemptId,
     normalizeWritten_(data),
     id,
-    clean_(data.deviceKey, 64)
+    deviceKey,
+    sig,
+    data.ticket
   );
   if (written.busy) return json({ ok: false, error: 'busy' });
-  if (written.limited) return json({ ok: false, error: 'too_many' });
+  /* التذكرة بتتفحص جوه قفل الكتابة (تحت)، وبنرجّع سبب الرفض زي ما هو. */
+  if (written.ticketError) {
+    noteReject_(written.ticketError, name, id, deviceKey);
+    return json({ ok: false, error: written.ticketError });
+  }
+  if (written.limited) {
+    noteReject_('too_many', name, id, deviceKey);
+    return json({ ok: false, error: 'too_many' });
+  }
 
   /* المحاولة اتسجلت قبل كده: بنرجّع الدرجة الأصلية من الشيت، مش حساب جديد. */
   if (written.duplicate) {
@@ -1023,7 +1084,7 @@ function writeWritten_(items, name, exam, studentId, attemptId, examId) {
 
 /* كتابة صف واحد في «النتائج» + صفوف الإجابات الكتابة، تحت قفل واحد.
    بترجّع {duplicate, repeat, written} ومش بترجّع أي بيانات تانية. */
-function writeRow_(name, exam, score, total, wrong, studentId, attemptId, written, examId, deviceKey) {
+function writeRow_(name, exam, score, total, wrong, studentId, attemptId, written, examId, deviceKey, sig, ticketValue) {
   var lock = LockService.getScriptLock();
   if (!lock.tryLock(20000)) return { duplicate: false, repeat: false, busy: true, written: 0 };
 
@@ -1034,21 +1095,48 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
     /* بنقرأ معرّف الطالب (٨) ومعرّف المحاولة (٩) واسم الامتحان (٣) على الأقل. */
     var rows = last > 1 ? sheet.getRange(2, 1, last - 1, width).getValues() : [];
 
+    /* فحص واحد لكل الصفوف: التكرار، وعدّاد اليوم لكل اسم/امتحان، والسقف
+       العام. العدّ من الشيت نفسه مش من كاش، فمش بيضيع ولا بيرجع صفر. */
     var sameExam = 0;
     var already = null;
+    var day = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd');
+    var hourAgo = new Date().getTime() - 3600000;
+    var wantName = normName_(name);
+    var todayName = 0;
+    var todayNameExam = 0;
+    var todayTotal = 0;
+    var hourTotal = 0;
     for (var i = 0; i < rows.length; i++) {
-      if (String(rows[i][7]) !== studentId) continue;          /* معرّف الطالب */
       var rowExamId = String(rows[i][11] == null ? '' : rows[i][11]).trim();
       /* الامتحان: بالمعرّف لو موجود، وإلا بعنوانه (للصفوف القديمة). */
       var samePaper = rowExamId ? rowExamId === String(examId || '') : String(rows[i][2]) === exam;
+      var rowAt = rowTime_(rows[i][0]);
+      if (rowAt) {
+        if (rowAt >= hourAgo) hourTotal++;
+        if (Utilities.formatDate(new Date(rowAt), 'Africa/Cairo', 'yyyy-MM-dd') === day) {
+          todayTotal++;
+          if (normName_(rows[i][1]) === wantName) {
+            todayName++;
+            if (samePaper) todayNameExam++;
+          }
+        }
+      }
+      if (String(rows[i][7]) !== studentId) continue;          /* معرّف الطالب */
       /* نفس المحاولة = نفس الطالب + نفس المحاولة + نفس الامتحان. */
       if (String(rows[i][8]) === attemptId && samePaper) already = rows[i];
       if (samePaper) sameExam++;
     }
 
+    /* التذكرة بتتفحص هنا جوه القفل، مربوطة بالورقة والجهاز والطالب والمحاولة.
+       كده طلبين متزامنين بنفس التذكرة مايعدّوش: واحد بس بيلاقيها في الكاش. */
+    var ticket = ticketCheck_(ticketValue, examId, sig, studentId, attemptId, deviceKey);
+
     /* نفس المحاولة اتبعتت تاني (دبل كليك أو نت قطع وردّت) — مش بنسجّل صف
        جديد، وبنرجّع الدرجة الأصلية اللي في الشيت زي ما هي. */
     if (already) {
+      /* المحاولة مسجلة قبل كده: مفيش صف جديد، بس التذكرة لازم تكون صالحة
+         (الصفحة بتطلب واحدة جديدة لو القديمة اتحرقت). */
+      if (!ticket.ok) return { duplicate: false, repeat: false, ticketError: ticket.error, written: 0 };
       var storedWrong = String(already[10] || '')
         .split(/[,،]/)
         .map(function (v) { return v.trim().replace(/^'/, ''); })
@@ -1064,9 +1152,20 @@ function writeRow_(name, exam, score, total, wrong, studentId, attemptId, writte
       };
     }
 
-    /* سقف التسليمات بيتحسب بعد فحص التكرار: المحاولة المكررة مابتاكلش من
-       السقف، وردّها بيرجع الدرجة الأصلية مش too_many. */
+    if (!ticket.ok) return { duplicate: false, repeat: false, ticketError: ticket.error, written: 0 };
+
+    /* السقوف بتتحسب بعد فحص التكرار: المحاولة المكررة مابتاكلش من السقف.
+       سقف الاسم والامتحان والسقف العام من صفوف الشيت (فوق)، وسقف الجهاز
+       من ScriptProperties زي الأول. */
+    if (todayName >= SUB_PER_NAME_DAY || todayNameExam >= SUB_PER_NAME_EXAM_DAY ||
+        todayTotal >= SUB_TOTAL_PER_DAY || hourTotal >= SUB_TOTAL_PER_HOUR) {
+      return { duplicate: false, repeat: false, limited: true, written: 0 };
+    }
     if (!countSubmit_(studentId, deviceKey)) return { duplicate: false, repeat: false, limited: true, written: 0 };
+
+    /* التذكرة بتتحرق قبل الكتابة: مفيش استخدام تاني ليها، ولو الكتابة فشلت
+       الصفحة بتطلب تذكرة جديدة وتعيد بنفس معرّف المحاولة. */
+    ticketBurn_(ticket.nonce);
 
     var repeat = sameExam > 0;
 
@@ -1512,4 +1611,192 @@ function mine_(data) {
     });
   }
   return json({ ok: true, results: out });
+}
+
+/* ============================================================
+   تذكرة التسليم (v22)
+   قبل كده submit كان بيقبل أي اسم وأي معرّف، فأي حد يعرف لينك السكريبت
+   (اللي في كود الموقع) يقدر يكتب صفوف في الشيت. دلوقتي الصفحة بتطلب تذكرة
+   من السيرفر قبل التسليم، والتذكرة:
+     - موقّعة بـ HMAC بمفتاح سرّي في ScriptProperties (مش في الكود المنشور)،
+     - مربوطة بمعرّف الورقة وبصمتها وبمفتاح الجهاز وبمعرّف الطالب والمحاولة،
+     - متخزّنة في الكاش بمدة محدودة، وبتتفحص وبتتحرق جوه قفل الكتابة.
+   الطالب مش بيعمل أي خطوة زيادة: الصفحة بتطلبها لوحدها وقت التسليم.
+   ============================================================ */
+
+function ticketSecret_() {
+  var props = PropertiesService.getScriptProperties();
+  var secret = props.getProperty('SUBMIT_SECRET');
+  if (!secret || secret.length < 32) {
+    secret = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '');
+    props.setProperty('SUBMIT_SECRET', secret);
+  }
+  return secret;
+}
+
+function ticketMac_(body) {
+  var raw = Utilities.computeHmacSha256Signature(body, ticketSecret_());
+  return Utilities.base64EncodeWebSafe(raw).replace(/=+$/, '');
+}
+
+/* مقارنة بوقت ثابت (مش بترجع أول حرف مختلف). */
+function constantTimeEqual_(a, b) {
+  a = String(a == null ? '' : a);
+  b = String(b == null ? '' : b);
+  if (a.length !== b.length) return false;
+  var diff = 0;
+  for (var i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+/* إصدار تذكرة: بترفض ورقة مش معروفة أو بصمة مش مطابقة، وبسقف لكل جهاز
+   وللموقع، والعدّ تحت قفل عشان طلبين متزامنين ماياخدوش نفس الرقم. */
+function issueTicket_(data) {
+  var id = clean_(data.exam, MAX_EXAM);
+  var paper = paperById_(id);
+  if (!paper) return json({ ok: false, error: 'unknown_exam' });
+
+  var sig = clean_(data.sig, 40);
+  var deviceKey = clean_(data.deviceKey, 64);
+  if (!sig || (sig !== paper.sig && sig !== paper.sigLegacy)) {
+    noteReject_('paper_mismatch', '', id, deviceKey);
+    return json({ ok: false, error: 'paper_mismatch', sig: paper.sig });
+  }
+  if (deviceKey.length < MIN_ID) return json({ ok: false, error: 'no_device' });
+
+  var studentId = clean_(data.studentId, 64);
+  var attemptId = clean_(data.attemptId, 64);
+  if (studentId.length < MIN_ID) return json({ ok: false, error: 'no_id' });
+  if (attemptId.length < 8) return json({ ok: false, error: 'no_attempt' });
+
+  var cache = CacheService.getScriptCache();
+  var hourBucket = Math.floor(Date.now() / 3600000);
+  var devKey = 'tkd:' + deviceKey + '|' + hourBucket;
+  var allKey = 'tkall:' + hourBucket;
+
+  var lock = LockService.getScriptLock();
+  var locked = false;
+  try { locked = lock.tryLock(5000); } catch (e) { locked = false; }
+  if (!locked) return json({ ok: false, error: 'busy' });
+  try {
+    var devCount = Number(cache.get(devKey) || 0);
+    var allCount = Number(cache.get(allKey) || 0);
+    if (devCount >= TICKET_PER_DEVICE_HOUR || allCount >= TICKET_TOTAL_HOUR) {
+      noteReject_('ticket_flood', '', id, deviceKey);
+      return json({ ok: false, error: 'too_many' });
+    }
+    cache.put(devKey, String(devCount + 1), 3600);
+    cache.put(allKey, String(allCount + 1), 3600);
+  } finally {
+    if (locked) { try { lock.releaseLock(); } catch (e2) {} }
+  }
+
+  var nonce = Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8);
+  var body = id + '\u0001' + sig + '\u0001' + deviceKey + '\u0001' + studentId + '\u0001' + attemptId +
+    '\u0001' + Date.now();
+  cache.put('tk:' + nonce, body, TICKET_TTL);
+  return json({
+    ok: true,
+    version: SCRIPT_VERSION,
+    ticket: nonce + '.' + ticketMac_(nonce + '\u0001' + body),
+    ttl: TICKET_TTL
+  });
+}
+
+/* فحص التذكرة: التوقيع + وجودها في الكاش + مطابقتها للورقة والجهاز
+   والطالب والمحاولة + إن وقت إصدارها لسه في المدة. */
+function ticketCheck_(value, examId, sig, studentId, attemptId, deviceKey) {
+  var raw = String(value == null ? '' : value).trim();
+  var dot = raw.indexOf('.');
+  if (dot < 16 || raw.length > 400) return { ok: false, error: 'no_ticket' };
+  var nonce = raw.slice(0, dot);
+  var mac = raw.slice(dot + 1);
+  if (!mac) return { ok: false, error: 'no_ticket' };
+
+  var body = CacheService.getScriptCache().get('tk:' + nonce);
+  if (!body) return { ok: false, error: 'no_ticket' };
+  if (!constantTimeEqual_(mac, ticketMac_(nonce + '\u0001' + body))) {
+    return { ok: false, error: 'bad_ticket' };
+  }
+
+  var parts = String(body).split('\u0001');
+  if (parts.length !== 6) return { ok: false, error: 'bad_ticket' };
+  if (parts[0] !== String(examId || '')) return { ok: false, error: 'bad_ticket' };
+  if (parts[1] !== String(sig || '')) return { ok: false, error: 'bad_ticket' };
+  if (parts[2] !== String(deviceKey || '')) return { ok: false, error: 'bad_ticket' };
+  if (parts[3] !== String(studentId || '')) return { ok: false, error: 'bad_ticket' };
+  if (parts[4] !== String(attemptId || '')) return { ok: false, error: 'bad_ticket' };
+  var issued = Number(parts[5]);
+  if (!isFinite(issued) || issued <= 0) return { ok: false, error: 'bad_ticket' };
+  if (Date.now() - issued > TICKET_TTL * 1000) return { ok: false, error: 'no_ticket' };
+  return { ok: true, nonce: nonce };
+}
+
+function ticketBurn_(nonce) {
+  if (!nonce) return;
+  try { CacheService.getScriptCache().remove('tk:' + nonce); } catch (e) {}
+}
+
+/* الاسم لازم يبقى اسم طالب حقيقي: حروف عربي/إنجليزي ومسافات وشرطة،
+   من غير أرقام ولا رموز ولا لينكات، ومش حرف واحد متكرر. */
+function nameProblem_(name) {
+  var s = String(name == null ? '' : name).trim();
+  if (s.length < 2) return 'bad_name';
+  if (!/[\u0621-\u064Aa-zA-Z]/.test(s)) return 'bad_name';
+  if (/[0-9\u0660-\u0669\u06F0-\u06F9]/.test(s)) return 'bad_name';
+  if (/[<>@\/\\:;=+*#$%^&|~`"\[\]{}()!?]/.test(s)) return 'bad_name';
+  if (/https?:/i.test(s)) return 'bad_name';
+  if (/^(.)\1+$/.test(s.replace(/\s/g, ''))) return 'bad_name';
+  return '';
+}
+
+/* توحيد الاسم للمقارنة: مسافات واحدة، من غير فراغات زيادة، وحروف صغيرة. */
+function normName_(value) {
+  return String(value == null ? '' : value).replace(/\s+/g, ' ').trim().toLowerCase();
+}
+
+/* عدّاد المحاولات المرفوضة لكل سبب في اليوم + آخر ١٥ محاولة. كتابة الخاصية
+   متقيّدة بـ ٣٠ ثانية لكل سبب، عشان موجة محاولات مرفوضة ماتاكلش حصة الكتابة. */
+function noteReject_(reason, name, examId, deviceKey) {
+  var code = String(reason || '').slice(0, 40);
+  try {
+    var cache = CacheService.getScriptCache();
+    var day = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd');
+    var countKey = 'rej:' + day + ':' + code;
+    cache.put(countKey, String(Number(cache.get(countKey) || 0) + 1), 21600);
+
+    var throttleKey = 'rejlog:' + code;
+    if (cache.get(throttleKey)) return;
+    cache.put(throttleKey, '1', 30);
+
+    var props = PropertiesService.getScriptProperties();
+    var raw = props.getProperty('reject_log');
+    var list = [];
+    if (raw) {
+      try { list = JSON.parse(raw) || []; } catch (e) { list = []; }
+    }
+    list.push({
+      t: Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd HH:mm:ss'),
+      r: code,
+      n: String(name || '').slice(0, 40),
+      e: String(examId || '').slice(0, 60),
+      d: String(deviceKey || '').slice(0, 10)
+    });
+    while (list.length > 15) list.shift();
+    props.setProperty('reject_log', JSON.stringify(list));
+  } catch (e) {}
+}
+
+/* عدّاد اليوم من الكاش، بيتعرض في لوحة المعلّم (list) تحت blocked. */
+function rejectedToday_() {
+  var out = {};
+  try {
+    var cache = CacheService.getScriptCache();
+    var day = Utilities.formatDate(new Date(), 'Africa/Cairo', 'yyyy-MM-dd');
+    for (var i = 0; i < REJECT_REASONS.length; i++) {
+      var n = Number(cache.get('rej:' + day + ':' + REJECT_REASONS[i]) || 0);
+      if (n) out[REJECT_REASONS[i]] = n;
+    }
+  } catch (e) {}
+  return out;
 }

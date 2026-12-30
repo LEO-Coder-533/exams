@@ -1113,6 +1113,11 @@ function richText(node, value) {
  paintSendState("too_many", saved);
  return;
  }
+ if (res && res.error === "bad_name") {
+ if (saved) updateAttempt({ sendState: "failed" });
+ paintSendState("bad_name", saved);
+ return;
+ }
  if (saved) updateAttempt({ sendState: "failed" });
  paintSendState("failed", saved);
  });
@@ -1205,17 +1210,70 @@ function richText(node, value) {
  return ok;
  }
 
- /* بيرجّع رد السيرفر زي ما هو (ok / error) عشان نعرف نتعامل مع كل حالة. */
- function sendSubmit(payload) {
- var endpoint = String(window.RESULTS_ENDPOINT || "").trim();
- if (!endpoint) return Promise.resolve({ ok: false, error: "no_endpoint" });
+ /* نسخة من الطلب فيها مفتاح الجهاز دايمًا: الطلبات القديمة اللي في
+    التخزين المحلي اتحفظت قبل ما مفتاح الجهاز يتضاف. */
+ function withDeviceKey(payload) {
+ var next = {};
+ for (var k in payload) {
+ if (Object.prototype.hasOwnProperty.call(payload, k)) next[k] = payload[k];
+ }
+ if (!next.deviceKey) next.deviceKey = deviceKey();
+ return next;
+ }
+
+ /* طلب واحد للسيرفر بيرجّع رده زي ما هو. */
+ function postJson(endpoint, body) {
  return fetch(endpoint, {
  method: "POST",
  headers: { "Content-Type": "text/plain;charset=utf-8" },
- body: JSON.stringify(payload)
+ body: JSON.stringify(body)
  })
  .then(function (res) { return res.json(); })
  .catch(function () { return { ok: false, error: "offline" }; });
+ }
+
+ /* تذكرة التسليم: السيرفر بيديها لكل صفحة قبل ما تسلّم، ومربوطة بالورقة
+    وبالجهاز. من غيرها السيرفر بيرفض. الطالب مش بيعمل أي خطوة زيادة. */
+ function requestTicket(payload) {
+ var endpoint = String(window.RESULTS_ENDPOINT || "").trim();
+ if (!endpoint) return Promise.resolve("");
+ return postJson(endpoint, {
+ action: "ticket",
+ exam: payload.exam,
+ sig: payload.sig,
+ deviceKey: payload.deviceKey,
+ studentId: payload.studentId,
+ attemptId: payload.attemptId
+ })
+ .then(function (res) { return res && res.ok && res.ticket ? String(res.ticket) : ""; })
+ .catch(function () { return ""; });
+ }
+
+ /* بيرجّع رد السيرفر زي ما هو (ok / error) عشان نعرف نتعامل مع كل حالة.
+    التذكرة بتتطلب هنا لوحدها: لو الرد قال إنها ناقصة أو باطلة (أو الصفحة
+    قديمة من غير مفتاح جهاز) بنطلب واحدة جديدة ونبعت تاني مرة واحدة. */
+ function sendSubmit(payload) {
+ var endpoint = String(window.RESULTS_ENDPOINT || "").trim();
+ if (!endpoint) return Promise.resolve({ ok: false, error: "no_endpoint" });
+ var body = withDeviceKey(payload || {});
+ /* تذكرة الأول، وبعدين التسليم. لو السيرفر رفض التذكرة (أو رفض التسليم
+    عشان التذكرة) بنجرب مرة واحدة كمان، ومش أكتر — عشان مفيش لوب. */
+ function once(tryIndex) {
+ return requestTicket(body).then(function (ticket) {
+ if (ticket) {
+ body = withDeviceKey(body);
+ body.ticket = ticket;
+ }
+ return postJson(endpoint, body).then(function (res) {
+ var err = res && res.error;
+ if (tryIndex === 0 && (err === "no_ticket" || err === "bad_ticket" || err === "no_device")) {
+ return once(1);
+ }
+ return res;
+ });
+ });
+ }
+ return once(0);
  }
 
  /* طلب واحد بس في نفس الوقت لنفس الصفحة: لو التسليم شغال، «ابعت تاني»
@@ -1252,6 +1310,7 @@ function richText(node, value) {
  if (res && res.ok) { applyResult(res, null); return true; }
  if (res && res.error === "paper_mismatch") { paperChanged(); return false; }
  if (res && res.error === "too_many") { paintSendState("too_many", true); return false; }
+ if (res && res.error === "bad_name") { paintSendState("bad_name", true); return false; }
  updateAttempt({ sendState: "failed" });
  paintSendState("failed", true);
  return false;
@@ -1411,6 +1470,8 @@ function richText(node, value) {
  note.textContent = "النت مقطوع. إجاباتك محفوظة على الجهاز، وهتتبعت لوحدها أول ما النت يرجع.";
  } else if (state === "too_many") {
  note.textContent = "بعّتت كتير في وقت قصير. استنى شوية وجرّب تاني — إجاباتك محفوظة على الجهاز.";
+ } else if (state === "bad_name") {
+ note.textContent = "الاسم مش مقبول. ارجع واكتب اسمك الحقيقي (حروف بس، من غير أرقام أو رموز) وبعدين ابعت تاني — إجاباتك محفوظة على الجهاز.";
  } else if (state === "pending") {
  note.textContent = "إجاباتك اتبعتت، ولسه بنستنى الدرجة من السيرفر…";
  } else {
