@@ -1196,9 +1196,15 @@ function richText(node, value) {
  if (pendingSend) return pendingSend;
  /* قفل مشترك بين التابات (Web Locks) لو المتصفح بيدعمه: تابين على نفس
     المحاولة ميبعتوش في نفس اللحظة. حماية السيرفر من التكرار هي الأساس. */
- var job = (navigator.locks && attemptId)
+ var job;
+ try {
+ job = (navigator.locks && attemptId)
  ? navigator.locks.request("exam-send-" + attemptId, function () { return sendSubmit(payload); })
  : sendSubmit(payload);
+ } catch (e) {
+ /* القفل رفض: بنبعت عادي. منع التكرار على السيرفر هو الأساس. */
+ job = sendSubmit(payload);
+ }
  pendingSend = Promise.resolve(job).then(
  function (res) { pendingSend = null; return res; },
  function () { pendingSend = null; return { ok: false, error: "offline" }; }

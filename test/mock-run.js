@@ -188,7 +188,8 @@ check("ورقة «أوراق» اتقرت من ملف الصفوف", paperRows.l
 
 /* ---------- 1. السكريبت عايش ورقم النسخة ١٥ ---------- */
 const alive = get({});
-check("doGet بيرد alive ونسخة ١٧", alive.ok === true && alive.version === "17", alive);
+const SCRIPT_VERSION_EXPECTED = /var SCRIPT_VERSION = '(\d+)'/.exec(require("fs").readFileSync(require("path").join(__dirname, "..", "code.gs"), "utf8"))[1];
+check("doGet بيرد alive ونسخة السكريبت", alive.ok === true && alive.version === SCRIPT_VERSION_EXPECTED, alive);
 
 /* ---------- 2. كلمة السر ---------- */
 const noPass = post({ action: "adminLogin", password: "x" });
@@ -212,7 +213,7 @@ const sent = post({
   text: "السؤال ١٢ فيه اختيارين صح",
   studentId: STUDENT
 });
-check("msg: الرسالة اتقبلت", sent.ok === true && sent.version === "17", sent);
+check("msg: الرسالة اتقبلت", sent.ok === true && sent.version === SCRIPT_VERSION_EXPECTED, sent);
 
 const msgSheet = sheets["رسايل"];
 check("ورقة «رسايل» اتعملت بعناوينها",

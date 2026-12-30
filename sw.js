@@ -17,7 +17,7 @@
 
 "use strict";
 
-var VERSION = "2026-12-30.7";
+var VERSION = "2026-12-30.8";
 var CACHE = "exams-" + VERSION;
 var NET_TIMEOUT = 5000;   /* طلب الشبكة */
 var CACHE_TIMEOUT = 3000; /* قراءة من الكاش (عملية محلية) */

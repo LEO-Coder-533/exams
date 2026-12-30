@@ -86,7 +86,7 @@
  * (نفس الرابط بيفضل، فمش محتاج يغيّر حاجة في الموقع).
  */
 /* رقم النسخة — بيظهر في رد doGet عشان نتأكد إن اللي شغال هو الكود الجديد. */
-var SCRIPT_VERSION = '18';
+var SCRIPT_VERSION = '19';
 
 /* معرّف الشيت. الكود ده منشور على صفحة code.html، فالمعرّف بيبان لأي حد — وده
    مش سر: الشيت نفسه خاص بحساب 3ly، ومعرّف الشيت لوحده مش بيدّي أي صلاحية عليه،
@@ -810,7 +810,9 @@ function countSubmit_(studentId, deviceKey) {
 
     data.counts[key] = dayCount + 1;
     props.setProperty('sub_daily', JSON.stringify(data));
-    cache.put(hourKey, String(hour + 1), 3600);
+    /* فشل تحديث الكاش مش فشل تسليم: عداد اليوم اتزاد خلاص، فلو رجعنا false
+       هنا الطالب بيخسر من سقفه من غير ما يسلم. بنبلع فشل الكاش بس. */
+    try { cache.put(hourKey, String(hour + 1), 3600); } catch (e2) {}
     return true;
   } catch (e) {
     /* فشل العدّاد مش سبب للسماح: بنمنع التسليم، والطالب يعيد المحاولة.
@@ -1421,9 +1423,15 @@ function saveAttempt_(data) {
 
 /* قراءة نتيجة طالب واحد بس، بمعرّف جهازه. مفيش أسماء ولا صفوف حد تاني. */
 function legacyExpired_(value) {
-  var s = value instanceof Date
-    ? Utilities.formatDate(value, 'Africa/Cairo', 'yyyy-MM-dd')
-    : String(value || '').slice(0, 10);
+  var s = '';
+  if (value instanceof Date && !isNaN(value.getTime())) {
+    s = Utilities.formatDate(value, 'Africa/Cairo', 'yyyy-MM-dd');
+  } else {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value == null ? '' : value).trim());
+    if (m) s = m[1] + '-' + m[2] + '-' + m[3];
+  }
+  /* تاريخ مش معروف أو مش صالح: بنعتبره منتهي، مش صالح للأبد. */
+  if (!s) return true;
   return s > LEGACY_KEY_UNTIL;
 }
 
