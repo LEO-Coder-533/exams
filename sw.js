@@ -17,7 +17,7 @@
 
 "use strict";
 
-var VERSION = "2026-12-30.19";
+var VERSION = "2027-01-01.1";
 var CACHE = "exams-" + VERSION;
 var NET_TIMEOUT = 5000;   /* طلب الشبكة */
 var CACHE_TIMEOUT = 3000; /* قراءة من الكاش (عملية محلية) */
@@ -41,6 +41,7 @@ var SHELL_REQUIRED = [
   "app.js",
   "exam.js",
   "motion.js",
+  "mascot.js",
   "pwa.js",
   "manifest.webmanifest",
   "icons/icon-192.png",
@@ -65,6 +66,7 @@ var NETWORK_FIRST = [
   "exam.js",
   "admin.js",
   "motion.js",
+  "mascot.js",
   "pwa.js"
 ];
 

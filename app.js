@@ -19,6 +19,7 @@
   var noticeEl = document.getElementById("notice");
   var sheetEl = document.getElementById("sheet");
   var sheetBody = document.getElementById("sheet-body");
+  var sheetMascot = null;   /* وش الماسكوت في كارت المراجعة — واحد بس في المرة */
 
   /* الحركة والهزّة من motion.js. البديل ده بيخلي الصفحة تشتغل عادي لو الملف ماحملش. */
   var motion = window.motion || {
@@ -1283,6 +1284,7 @@
   }
 
   function openWrongSheet(attempt) {
+    if (sheetMascot) { sheetMascot.destroy(); sheetMascot = null; }
     sheetBody.innerHTML = "";
     sheetBody.classList.remove("has-scroll");
 
@@ -1318,18 +1320,51 @@
     var subject = subjectsById[attempt.subjectId] || { name: attempt.subject, color: "#334155" };
     var head = el("div", "sheet-head");
     head.style.setProperty("--c", subject.color);
-    head.appendChild(el("p", "sheet-subject", "امتحان " + (attempt.subject || "")));
+
+    /* الاستيك مان جنب عنوان المراجعة، وشه من نفس نتيجة المحاولة:
+       كلها صح = فرحان، ولا حاجة صح = مستغرب، مستنيين الدرجة = نعسان، غير كده عادي. */
+    var headText = el("div", "stk-row-text");
+    headText.appendChild(el("p", "sheet-subject", "امتحان " + (attempt.subject || "")));
     var title = el("h2", "sheet-title", "امتحان " + (attempt.subject || "") + " تم تصحيحه");
     title.id = "sheet-title";
     title.setAttribute("dir", "auto");
-    head.appendChild(title);
-    head.appendChild(
+    headText.appendChild(title);
+    headText.appendChild(
       el("p", "sheet-meta", "درجتك " + ar(attempt.score) + " من " + ar(attempt.total || attempt.count))
     );
+
+    /* الوش + كلمته من نفس نتيجة المحاولة (نفس دالة كارت النتيجة). */
+    var msg = window.Stickman
+      ? Stickman.resultMessage({
+        waiting: attempt.score == null,
+        score: attempt.score,
+        total: attempt.total || attempt.count
+      })
+      : null;
+    if (msg && msg.text) {
+      /* منطقة حيّة بتتحط فاضية الأول وبعدين يتكتب فيها، عشان قارئ الشاشة
+         يعلن التغيير بدل ما يفوت سطر اتولد مليان. */
+      var sayLine = el("p", "stk-say");
+      sayLine.setAttribute("role", "status");
+      sayLine.setAttribute("aria-live", "polite");
+      headText.appendChild(sayLine);
+      window.setTimeout(function () { sayLine.textContent = msg.text; }, 0);
+    }
+
     if (wrongNums && wrongNums.length) {
-      head.appendChild(
+      headText.appendChild(
         el("p", "sheet-meta2", "أخطأت في " + plural(wrongNums.length, WRONG_FORMS) + " من " + ar(attempt.total || attempt.count))
       );
+    }
+
+    if (msg) {
+      var headRow = el("div", "stk-row");
+      sheetMascot = Stickman.create({ face: msg.face, size: 52 });
+      headRow.appendChild(sheetMascot.el);
+      headRow.appendChild(headText);
+      head.appendChild(headRow);
+    } else {
+      head.appendChild(headText);
     }
     sheetBody.appendChild(head);
 

@@ -79,6 +79,16 @@
  var passageState = {};
  var isSubmitting = false;
  var currentSubmit = null;   /* طلب التسليم الأخير، عشان الإعادة لو النت قطع */
+ var doneMascot = null;      /* وش الاستيك مان في شاشة الخلاص — بيتعاد بناؤه كل مرة */
+ var stripEl = null;         /* شريط الماسكوت الصغير تحت كارت السؤال */
+ var stripFace = null;
+ var stripText = null;
+ var stripTimer = 0;
+ var sayToken = 0;           /* رقم آخر سطر اتكتب، عشان المؤقت القديم مايمسحش الجديد */
+ var sayPriority = 0;
+ var examActive = false;     /* الطالب في الأسئلة دلوقتي (مش على النتيجة) */
+ var returnTimer = 0;        /* مؤقت رسالة «رجعت؟» — واحد بس */
+ var encouraged = false;     /* اطمنّاه عند ٨٠٪ — مرة واحدة في المحاولة */
  var lastFocus = null;
  var deadline = 0;
  var timerId = null;
@@ -388,7 +398,13 @@ function richText(node, value) {
  if (!attemptId) return;
  try {
  var all = readDrafts();
- all[attemptKey()] = { examId: examId, studentId: studentId, answers: answers, savedAt: new Date().toISOString() };
+ all[attemptKey()] = {
+ examId: examId,
+ studentId: studentId,
+ answers: answers,
+ encouraged: !!encouraged,
+ savedAt: new Date().toISOString()
+ };
  localStorage.setItem(DRAFTS_KEY, JSON.stringify(all));
  } catch (e) {}
  }
@@ -399,6 +415,7 @@ function richText(node, value) {
  var draft = all[attemptKey()];
  if (!draft || !draft.answers || typeof draft.answers !== "object") return;
  if (draft.examId !== examId || draft.studentId !== studentId) return;
+ if (draft.encouraged) encouraged = true;
  questions.forEach(function (q) {
  var pick = draft.answers[q.n];
  if (q.kind === "written") {
@@ -520,6 +537,7 @@ function richText(node, value) {
  if (boardEl) boardEl.hidden = true;
  progressEl.hidden = true;
  footEl.hidden = true;
+ setExamActive(false);
  }
 
  function showChrome() {
@@ -527,7 +545,97 @@ function richText(node, value) {
  if (boardEl) boardEl.hidden = false;
  progressEl.hidden = false;
  footEl.hidden = false;
+ setExamActive(true);
  }
+
+ /* ---------- الماسكوت في صفحة الأسئلة ---------- */
+
+ /* شريط صغير تحت كارت السؤال: وش صغير وسطر واحد بس لما يكون فيه حاجة تتقال.
+    مكانه تحت الكارت مش جنب المؤقت، عشان مايزحمش الشريط اللي فوق. */
+ /* حالة «الطالب في الأسئلة» في مكان واحد: هي اللي بتظهر/تخفي الشريط
+    وهي اللي بتسمح برسالة «رجعت؟». */
+ function setExamActive(active) {
+ examActive = !!active;
+ if (stripEl) stripEl.hidden = !examActive;
+ if (!examActive && returnTimer) {
+ window.clearTimeout(returnTimer);
+ returnTimer = 0;
+ }
+ }
+
+ function buildStrip() {
+ if (stripEl || !window.Stickman) return;
+ stripEl = el("div", "stk-strip");
+ stripEl.hidden = !examActive;
+ stripFace = Stickman.create({ size: 34, face: "normal" });
+ stripEl.appendChild(stripFace.el);
+ stripText = el("p", "stk-strip-text");
+ stripText.hidden = true;
+ stripText.setAttribute("role", "status");
+ stripText.setAttribute("aria-live", "polite");
+ stripEl.appendChild(stripText);
+ var host = document.getElementById("exam");
+ var foot = document.getElementById("foot");
+ if (host && foot && foot.parentNode === host) host.insertBefore(stripEl, foot);
+ else if (host) host.appendChild(stripEl);
+ }
+
+ /* سطر من الماسكوت. face فاضية = سيب الوش اللي هو عليه.
+    priority: 2 = تشجيع ٨٠٪، 1 = كلام عادي زي «رجعت؟». الأعلى مايتكتبش فوقه
+    بكلام أقل منه، ولما مدة السطر تخلص بنمسحه بس لو هو لسه السطر الحالي. */
+ var SAY_PRIORITY = { normal: 1, encourage: 2 };
+
+ function mascotSay(text, face, ms, priority) {
+ if (!stripEl) return;
+ priority = priority || SAY_PRIORITY.normal;
+ if (!stripText.hidden && sayPriority > priority) return;
+ sayPriority = priority;
+ window.clearTimeout(stripTimer);
+ var token = ++sayToken;
+ if (text) {
+ if (stripText.textContent !== text) stripText.textContent = text;
+ stripText.hidden = false;
+ } else {
+ stripText.textContent = "";
+ stripText.hidden = true;
+ }
+ if (face) stripFace.set(face);
+ if (ms) {
+ stripTimer = window.setTimeout(function () {
+ if (token !== sayToken) return; /* اتكتب سطر أحدث، مانلمسش حالته */
+ stripText.textContent = "";
+ stripText.hidden = true;
+ stripFace.set("normal");
+ sayPriority = 0;
+ }, ms);
+ }
+ }
+
+ /* تشجيع عند ٨٠٪ من الأسئلة: مرة واحدة في المحاولة، وأول ما يعدّي الحد.
+    العلامة بتتحفظ في المسودة، فلو عمل refresh مابيتكررش عليه. */
+ function encourageIfDue() {
+ if (encouraged || !questions.length) return;
+ var need = Math.ceil(questions.length * 0.8);
+ if (answeredCount() < need) return;
+ encouraged = true;
+ saveDraft();
+ mascotSay("قربت تخلص — فاضل شوية", "happy", 6000, SAY_PRIORITY.encourage);
+ }
+
+ /* رجع للصفحة بعد ما سابها: mascot.js بيصحّي الوش، وإحنا بنسيب له سطر قصير
+    بس لو الامتحان لسه شغال (مش على شاشة النتيجة). */
+ document.addEventListener("visibilitychange", function () {
+ if (returnTimer) {
+ window.clearTimeout(returnTimer);
+ returnTimer = 0;
+ }
+ if (document.hidden) return;
+ returnTimer = window.setTimeout(function () {
+ returnTimer = 0;
+ if (document.hidden || !examActive || !stripEl || stripEl.hidden) return;
+ mascotSay("كمّل، إحنا مستنيينك", null, 3500);
+ }, 1000);
+ });
 
 
  /* بلوكات التحميل بتتشال بعد ما المحتوى يترسم فعلًا، مش قبل كده. */
@@ -718,6 +826,7 @@ function richText(node, value) {
  saveDraft();
  paintHud();
  paintMap();
+ encourageIfDue();
  });
  wrap.appendChild(ta);
  return wrap;
@@ -746,6 +855,7 @@ function richText(node, value) {
  saveDraft();
  paintHud();
  paintMap();
+ encourageIfDue();
  });
  label.appendChild(input);
  label.appendChild(el("span", "mark", MARKS[i] || String(i + 1)));
@@ -1100,7 +1210,8 @@ function richText(node, value) {
  total: built.mcqTotal,
  wrong: [],
  review: [],
- written: built.written
+ written: built.written,
+ celebrate: true
  });
 
  /* الدرجة بتتحسب على السيرفر: الصفحة مبقتش فيها الإجابة الصح. */
@@ -1334,6 +1445,7 @@ function richText(node, value) {
 
  function showDone(state) {
  hideChrome();
+ if (doneMascot) { doneMascot.destroy(); doneMascot = null; }
  screenEl.innerHTML = "";
 
  state = state || {};
@@ -1346,6 +1458,28 @@ function richText(node, value) {
  var box = el("div", "done");
  box.appendChild(el("span", "done-badge", "تم التسليم"));
 
+ /* الاستيك مان: وش + جملة واحدة من نفس الحالة (احتفال التسليم / مستنيين الدرجة /
+   درجة عالية / نص نص / واطية بتشجيع). أي تفاعل جديد بعد كده بيستخدم doneMascot. */
+ if (window.Stickman) {
+ var msg = Stickman.resultMessage({
+ celebrate: !!state.celebrate,
+ waiting: score == null,
+ score: score,
+ total: total
+ });
+ doneMascot = Stickman.create({ face: msg.face, size: 72 });
+ var msgRow = el("div", "stk-msg");
+ msgRow.appendChild(doneMascot.el);
+ if (msg.text) {
+ var msgText = el("p", "stk-msg-text", msg.text);
+ msgText.setAttribute("role", "status");
+ msgText.setAttribute("aria-live", "polite");
+ msgRow.appendChild(msgText);
+ }
+ box.appendChild(msgRow);
+ if (state.celebrate) doneMascot.celebrate();
+ }
+
  if (total > 0) {
  var scoreEl = el("p", "score");
  var numEl = el("span", "score-num");
@@ -1357,15 +1491,16 @@ function richText(node, value) {
  scoreNumEl = numEl;
  }
 
+ /* السطر ده بيضيف معلومة بس (عدد الغلط / إن الإجابة محفوظة). لما كل حاجة صح
+    الماسكوت بيقولها، فمفيش داعي لتكرارها. */
  var note = el("p", "done-note");
  if (score == null) {
  note.textContent = "إجاباتك محفوظة، ودرجتك بتتحسب على السيرفر.";
- } else if (!wrong.length) {
- note.textContent = "كل الإجابات صح. تمام كده.";
- } else {
- note.textContent = "غلطت في " + ar(wrong.length) + (wrong.length === 1 ? " سؤال" : " أسئلة") + ". هتشوف غلطك والإجابة الصح في صندوقك.";
- }
  box.appendChild(note);
+ } else if (wrong.length) {
+ note.textContent = "غلطت في " + ar(wrong.length) + (wrong.length === 1 ? " سؤال" : " أسئلة") + ". هتشوف غلطك والإجابة الصح في صندوقك.";
+ box.appendChild(note);
+ }
 
  var sendNote = el("p", "done-note send-note");
  sendNote.id = "done-send";
@@ -1583,6 +1718,9 @@ function richText(node, value) {
 
  loadDraft();
  buildMap();
+ buildStrip();
+ /* لو رجع للامتحان وهو خلاص عدّى ٨٠٪، مانكررش رسالة التشجيع. */
+ if (!encouraged) encouraged = answeredCount() >= Math.ceil(questions.length * 0.8);
  renderQuestion(0);
  startTimer();
  }
