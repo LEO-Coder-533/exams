@@ -394,8 +394,10 @@ function richText(node, value) {
  }
  }
 
+ /* بترجّع true لو المسودة اتخزنت فعلًا. لو المتصفح رافض التخزين بترجّع false،
+    واللي بينده بيتعامل مع ده كأفضل مجهود مش كضمان. */
  function saveDraft() {
- if (!attemptId) return;
+ if (!attemptId) return false;
  try {
  var all = readDrafts();
  all[attemptKey()] = {
@@ -406,7 +408,10 @@ function richText(node, value) {
  savedAt: new Date().toISOString()
  };
  localStorage.setItem(DRAFTS_KEY, JSON.stringify(all));
- } catch (e) {}
+ return true;
+ } catch (e) {
+ return false;
+ }
  }
 
  function loadDraft() {
@@ -612,7 +617,9 @@ function richText(node, value) {
  }
 
  /* تشجيع عند ٨٠٪ من الأسئلة: مرة واحدة في المحاولة، وأول ما يعدّي الحد.
-    العلامة بتتحفظ في المسودة، فلو عمل refresh مابيتكررش عليه. */
+    العلامة بتتحفظ في المسودة فبتفضل بعد الـrefresh — بشرط إن المتصفح يقبل
+    التخزين؛ لو المتصفح رافض التخزين (وضع خاص مثلًا) الرسالة ممكن تتكرر
+    بعد الـrefresh، وده مقبول: مش هنضيّع تشجيع عشان التخزين. */
  function encourageIfDue() {
  if (encouraged || !questions.length) return;
  var need = Math.ceil(questions.length * 0.8);
@@ -629,7 +636,7 @@ function richText(node, value) {
  window.clearTimeout(returnTimer);
  returnTimer = 0;
  }
- if (document.hidden) return;
+ if (document.hidden || !examActive) return;
  returnTimer = window.setTimeout(function () {
  returnTimer = 0;
  if (document.hidden || !examActive || !stripEl || stripEl.hidden) return;

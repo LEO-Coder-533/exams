@@ -250,8 +250,10 @@
     var token = ++wakeToken;
     if (wakeTimer) window.clearTimeout(wakeTimer);
     wakeTimer = window.setTimeout(function () {
+      /* الفحص قبل تصفير المقبض: نداء قديم مايضيّعش مقبض المؤقت الأحدث. */
+      if (token !== wakeToken) return;
       wakeTimer = 0;
-      if (document.hidden || token !== wakeToken) return;
+      if (document.hidden) return;
       for (var i = 0; i < live.length; i++) live[i].wake();
     }, SLEEP_RESTORE_MS);
   }
