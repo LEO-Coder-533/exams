@@ -337,6 +337,7 @@
     var shown = null;
     var hopTimer = 0;
     var blinkTimer = 0;
+    var animTimers = {};
     var dead = false;
 
     function paint(face) {
@@ -379,10 +380,15 @@
       /* حركة قصيرة واحدة على الوش (كلاس في CSS + وقت بالمللي). */
       play: function (cls, ms) {
         if (dead || reducedMotion() || !el.classList) return api;
+        /* مؤقت لكل حركة: لو نفس الحركة اتعادت، القديم بيتلغي عشان مايقطعش الجديدة. */
+        if (animTimers[cls]) window.clearTimeout(animTimers[cls]);
         el.classList.remove(cls);
         void el.offsetWidth;
         el.classList.add(cls);
-        window.setTimeout(function () { el.classList.remove(cls); }, ms);
+        animTimers[cls] = window.setTimeout(function () {
+          animTimers[cls] = 0;
+          el.classList.remove(cls);
+        }, ms);
         return api;
       },
       /* نطة الدخول: ٢ بكسل مرة واحدة. */
@@ -408,7 +414,9 @@
       startBlink: function (everyMs) {
         if (dead || reducedMotion()) return api;
         api.stopBlink();
-        blinkTimer = window.setInterval(function () { api.blink(); }, everyMs || 5000);
+        /* أقل مدة مسموحة ثانية واحدة، عشان مايتعملش مؤقت بيشتغل بسرعة غلط. */
+        var every = Math.max(1000, Number(everyMs) || 5000);
+        blinkTimer = window.setInterval(function () { api.blink(); }, every);
         return api;
       },
       stopBlink: function () {
@@ -448,6 +456,10 @@
           window.clearInterval(blinkTimer);
           blinkTimer = 0;
         }
+        for (var cls in animTimers) {
+          if (animTimers[cls]) window.clearTimeout(animTimers[cls]);
+        }
+        animTimers = {};
         var i = live.indexOf(api);
         if (i > -1) live.splice(i, 1);
         if (el.parentNode) el.parentNode.removeChild(el);
@@ -464,6 +476,7 @@
      يفتح فقاعة كلام. اسمه محفوظ على الجهاز والطالب يقدر يغيّره من الفقاعة. */
 
   var STORE_KEY = "exams.mascot";
+  var bubbleSeq = 0;
   var DEFAULT_NAME = "زكي";
   var NAME_MAX = 16;
   var EDGE = 10;        /* أقل مسافة بينه وبين حدود الشاشة */
@@ -516,6 +529,7 @@
 
     var bubble = document.createElement("div");
     bubble.className = "mst-bubble";
+    bubble.id = "mst-bubble-" + (++bubbleSeq);
     bubble.hidden = true;
     bubble.setAttribute("role", "status");
     bubble.setAttribute("aria-live", "polite");
@@ -598,6 +612,8 @@
 
     function label() {
       wrap.setAttribute("aria-label", name + " — مساعدك في الموقع. دوس تفتح الكلام");
+      wrap.setAttribute("aria-controls", bubble.id);
+      wrap.setAttribute("aria-expanded", bubble.hidden ? "false" : "true");
     }
 
     function greet() {
@@ -607,12 +623,14 @@
     function show() {
       if (!line.textContent) greet();
       bubble.hidden = false;
+      wrap.setAttribute("aria-expanded", "true");
       placeBubble();
     }
 
     function hide() {
       bubble.hidden = true;
       form.hidden = true;
+      wrap.setAttribute("aria-expanded", "false");
     }
 
     function toggle() {
@@ -627,6 +645,7 @@
       line.textContent = "تمام، اسمي " + name;
       form.hidden = true;
       placeBubble();
+      try { wrap.focus(); } catch (e) {}
     }
 
     wrap.addEventListener("pointerdown", function (event) {
@@ -664,9 +683,19 @@
     }
 
     wrap.addEventListener("pointerup", endDrag);
+    /* المقاطعة أو فقدان اللمسة: بنحفظ المكان اللي وقف عنده عشان اللي على
+       الشاشة واللي متحفظش يبقوا حاجة واحدة، ومنعملش دوسة. */
     wrap.addEventListener("pointercancel", function () {
+      if (!dragging) return;
       dragging = false;
       moved = false;
+      writeStore({ x: pos.x, y: pos.y });
+    });
+    wrap.addEventListener("lostpointercapture", function () {
+      if (!dragging) return;
+      dragging = false;
+      moved = false;
+      writeStore({ x: pos.x, y: pos.y });
     });
 
     wrap.addEventListener("keydown", function (event) {
@@ -690,15 +719,21 @@
       saveName(input.value);
     });
 
-    document.addEventListener("pointerdown", function (event) {
+    function onDocPointerDown(event) {
       if (bubble.hidden) return;
       if (wrap.contains(event.target) || bubble.contains(event.target)) return;
       hide();
-    });
+    }
 
-    window.addEventListener("resize", function () {
+    function onViewportChange() {
       place(pos.x == null ? EDGE : pos.x, pos.y == null ? defaultY() : pos.y);
-    });
+    }
+
+    document.addEventListener("pointerdown", onDocPointerDown);
+    window.addEventListener("resize", onViewportChange);
+    if (window.visualViewport && window.visualViewport.addEventListener) {
+      window.visualViewport.addEventListener("resize", onViewportChange);
+    }
 
     function defaultY() {
       var h = window.innerHeight || 640;
@@ -754,6 +789,11 @@
       wake: function () { face.wake(); return api; },
       destroy: function () {
         if (hideTimer) window.clearTimeout(hideTimer);
+        document.removeEventListener("pointerdown", onDocPointerDown);
+        window.removeEventListener("resize", onViewportChange);
+        if (window.visualViewport && window.visualViewport.removeEventListener) {
+          window.visualViewport.removeEventListener("resize", onViewportChange);
+        }
         face.destroy();
         if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
         if (bubble.parentNode) bubble.parentNode.removeChild(bubble);

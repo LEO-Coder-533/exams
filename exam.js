@@ -81,6 +81,8 @@
  var currentSubmit = null;   /* طلب التسليم الأخير، عشان الإعادة لو النت قطع */
  var mascotFloat = null;     /* الماسكوت العايم اللي بيلف في الصفحة */
  var sayPriority = 0;        /* أولوية آخر سطر اتقال */
+ var sayToken = 0;           /* رقم آخر سطر، عشان مؤقت قديم مايقطعش جديد */
+ var changeToken = 0;        /* رقم آخر «غيّرت إجابتك» */
  var glanced = false;       /* نظرة المؤقت في آخر ١٠ ثواني — مرة واحدة */
  var examActive = false;     /* الطالب في الأسئلة دلوقتي (مش على النتيجة) */
  var returnTimer = 0;        /* مؤقت رسالة «رجعت؟» — واحد بس */
@@ -613,9 +615,12 @@ function richText(node, value) {
  priority = priority || SAY_PRIORITY.normal;
  if (priority < sayPriority) return;
  sayPriority = priority;
+ var token = ++sayToken;
  mascotFloat.say(text, { face: face || null, ms: ms || 0 });
  if (ms) {
  window.setTimeout(function () {
+ /* سطر أحدث بقى هو المسؤول: المؤقت القديم مايلمسش حالته ولا وشه. */
+ if (token !== sayToken) return;
  sayPriority = 0;
  if (mascotFloat && mascotFloat.getFace() !== "sleepy") mascotRestFace();
  }, ms);
@@ -631,7 +636,9 @@ function richText(node, value) {
  changeTakes[q.n] = n + 1;
  mascotFloat.setFace("surprised");
  mascotFloat.tilt();
+ var token = ++changeToken;
  window.setTimeout(function () {
+ if (token !== changeToken) return;
  if (mascotFloat && mascotFloat.getFace() === "surprised") mascotRestFace();
  }, 900);
  }

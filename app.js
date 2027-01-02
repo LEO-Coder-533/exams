@@ -815,6 +815,12 @@
      ويرجع التركيز لمكانه. أي نداء تاني وهو بيتقفل بيتجاهل. */
   function closeSheet() {
     if (sheetEl.hidden) return;
+    /* أي حاجة شغالة جوه الشيت بتتقفل معاه: مؤقت السكرول ورمشة الماسكوت. */
+    if (reviewScrollTimer) {
+      window.clearTimeout(reviewScrollTimer);
+      reviewScrollTimer = 0;
+    }
+    if (sheetMascot) sheetMascot.stopBlink();
     if (floatMascot) floatMascot.show();
     motion.closeSheet(sheetEl, function () {
       document.body.classList.remove("locked");
