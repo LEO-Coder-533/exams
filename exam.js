@@ -627,6 +627,18 @@ function richText(node, value) {
  }
  }
 
+ /* كل ١٠ إجابات (١٠، ٢٠، ٣٠…) الماسكوت يقول كلمة قصيرة. مش ردة فعل على كل
+    إجابة: الطالب طلب إنه يسكت غير كل عشر إجابات. */
+ var lastMilestone = 0;
+ function answeredMilestone() {
+ if (!mascotFloat) return;
+ var done = answeredCount();
+ var step = Math.floor(done / 10) * 10;
+ if (step < 10 || step <= lastMilestone) return;
+ lastMilestone = step;
+ mascotSay("خلصت " + ar(step) + " — كمّل كده", "happy", 3500);
+ }
+
  /* الطالب غيّر إجابة اختارها: ميل راس ونظرة مستغربة، مرتين بحد أقصى للسؤال. */
  var changeTakes = {};
  function answerChanged(q) {
@@ -893,6 +905,7 @@ function richText(node, value) {
  paintMap();
  encourageIfDue();
  if (wasAnswered) answerChanged(q);
+ else answeredMilestone(); /* كل ١٠ إجابات: كلمة تحفيزية قصيرة، غير كده ساكت */
  });
  label.appendChild(input);
  label.appendChild(el("span", "mark", MARKS[i] || String(i + 1)));
@@ -1746,8 +1759,13 @@ function richText(node, value) {
 
  loadDraft();
  buildMap();
- /* لو رجع للامتحان وهو خلاص عدّى ٨٠٪، مانكررش رسالة التشجيع. */
+ /* أول ما يفتح الامتحان: ترحيب باسم المادة، مرة واحدة، وبعدها يختفي لوحده. */
+ var greetSubject = paper && paper.subject ? String(paper.subject) : "";
+ if (greetSubject) mascotSay("هتمتحن " + greetSubject + "؟ يلا بينا", "focus", 4000);
+ /* لو رجع للامتحان وهو خلاص عدّى ٨٠٪، مانكررش رسالة التشجيع.
+    ونفس الحكاية لكلمة كل ١٠ إجابات: بنبدأ من آخر مرحلة عدّها، مش من الصفر. */
  if (!encouraged) encouraged = answeredCount() >= Math.ceil(questions.length * 0.8);
+ lastMilestone = Math.floor(answeredCount() / 10) * 10;
  renderQuestion(0);
  startTimer();
  }

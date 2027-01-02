@@ -85,9 +85,11 @@
     "color:var(--c,#047857)}",
     /* ---------- الماسكوت العايم ---------- */
     ".mst{position:fixed;z-index:20;display:block;margin:0;padding:0;border:0;",
+    "transition:transform .18s ease;",
     "background:none;color:var(--ink,#14161a);touch-action:none;cursor:grab;",
     "-webkit-tap-highlight-color:transparent}",
     ".mst:active{cursor:grabbing}",
+    ".mst.is-dragging{transition:none}",
     ".mst:focus-visible{outline:2px solid var(--c,#047857);outline-offset:3px;",
     "border-radius:14px}",
     ".mst[hidden]{display:none}",
@@ -111,6 +113,7 @@
     "background:#047857;color:#fff;font:inherit;font-size:12.5px;",
     "font-weight:700;cursor:pointer}",
     "@media (prefers-reduced-motion: reduce){",
+    ".mst{transition:none}",
     ".stk .stk-face{transition:none}",
     ".stk .stk-eyes,.stk .stk-blink{transition:none}",
     ".stk.is-hop svg,.stk.is-nod svg,.stk.is-tilt svg,",
@@ -651,6 +654,7 @@
     wrap.addEventListener("pointerdown", function (event) {
       if (event.button != null && event.button !== 0) return;
       dragging = true;
+      wrap.classList.add("is-dragging");
       moved = false;
       startX = event.clientX;
       startY = event.clientY;
@@ -669,11 +673,19 @@
       if (!moved) return;
       if (event.cancelable) event.preventDefault();
       place(originX + dx, originY + dy);
+      /* جسمه يميل في اتجاه السحب كأنه بيتجر، بحد أقصى ١٢ درجة. */
+      if (!reducedMotion()) {
+        var lean = Math.max(-12, Math.min(12, dx / 6));
+        wrap.style.transform = "rotate(" + lean.toFixed(1) + "deg)";
+      }
     });
 
     function endDrag() {
       if (!dragging) return;
       dragging = false;
+      wrap.classList.remove("is-dragging");
+      wrap.style.transform = ""; /* يرجع عدل لما يسيب */
+
       if (moved) {
         writeStore({ x: pos.x, y: pos.y });
       } else {
@@ -688,12 +700,16 @@
     wrap.addEventListener("pointercancel", function () {
       if (!dragging) return;
       dragging = false;
+      wrap.classList.remove("is-dragging");
+      wrap.style.transform = "";
       moved = false;
       writeStore({ x: pos.x, y: pos.y });
     });
     wrap.addEventListener("lostpointercapture", function () {
       if (!dragging) return;
       dragging = false;
+      wrap.classList.remove("is-dragging");
+      wrap.style.transform = "";
       moved = false;
       writeStore({ x: pos.x, y: pos.y });
     });
