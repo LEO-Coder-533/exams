@@ -58,24 +58,39 @@
     "34%{transform:rotate(-2deg) translateY(-9px) scale(1.05)}",
     "68%{transform:rotate(-2deg) translateY(1px) scale(.985)}",
     "100%{transform:rotate(-2deg) translateY(0) scale(1)}}",
-    /* صف الوش جنب كلام الكارت (كارت المراجعة) */
+    /* صف الوش جنب كلام كارت المراجعة */
     ".stk-row{display:flex;align-items:flex-start;gap:12px}",
     ".stk-row>.stk{flex:none;margin-top:2px}",
     ".stk-row-text{flex:1 1 auto;min-width:0}",
-    /* كارت النتيجة: الوش فوق الدرجة */
-    ".stk-msg{display:flex;align-items:center;justify-content:center;gap:10px;",
-    "margin:14px 0 0;text-align:start}",
-    ".stk-msg>.stk{flex:none}",
-    ".stk-msg-text{margin:0;min-width:0;font-size:15.5px;font-weight:700;",
-    "line-height:1.5;color:var(--ink,#14161a);max-width:24ch}",
-    /* سطر الماسكوت في كارت المراجعة */
     ".stk-say{margin:8px 0 0;font-size:13px;font-weight:700;line-height:1.6;",
     "color:var(--c,#047857)}",
-    /* شريط الماسكوت في صفحة الأسئلة (تحت كارت السؤال، مش عند المؤقت) */
-    ".stk-strip{display:flex;align-items:center;justify-content:center;gap:9px;",
-    "margin:10px 4px 2px;color:var(--muted,#626871)}",
-    ".stk-strip-text{margin:0;min-width:0;font-size:13px;font-weight:700;",
-    "line-height:1.5;color:var(--muted,#626871)}",
+    /* ---------- الماسكوت العايم ---------- */
+    ".mst{position:fixed;z-index:20;display:block;margin:0;padding:0;border:0;",
+    "background:none;color:var(--ink,#14161a);touch-action:none;cursor:grab;",
+    "-webkit-tap-highlight-color:transparent}",
+    ".mst:active{cursor:grabbing}",
+    ".mst:focus-visible{outline:2px solid var(--c,#047857);outline-offset:3px;",
+    "border-radius:14px}",
+    ".mst[hidden]{display:none}",
+    ".mst-bubble{position:fixed;z-index:21;width:max-content;",
+    "max-width:min(240px,72vw);padding:10px 12px;background:#fff;",
+    "border:1px solid var(--line,#e7e7e5);border-radius:14px;",
+    "box-shadow:0 14px 30px -20px rgba(20,22,26,.6);font:inherit;",
+    "font-size:13px;font-weight:700;line-height:1.6;color:var(--ink,#14161a);",
+    "text-align:start}",
+    ".mst-bubble[hidden]{display:none}",
+    ".mst-line{margin:0}",
+    ".mst-rename{margin:6px 0 0;padding:0;border:0;background:none;font:inherit;",
+    "font-size:12px;font-weight:700;color:#047857;cursor:pointer;",
+    "text-decoration:underline}",
+    ".mst-form{display:flex;gap:6px;margin-top:8px}",
+    ".mst-form[hidden]{display:none}",
+    ".mst-input{flex:1 1 auto;min-width:0;height:34px;padding:0 8px;",
+    "border:1px solid var(--line,#e7e7e5);border-radius:9px;font:inherit;",
+    "font-size:13px;font-weight:600;color:inherit;background:#fcfcfc}",
+    ".mst-form button{height:34px;padding:0 10px;border:0;border-radius:9px;",
+    "background:#047857;color:#fff;font:inherit;font-size:12.5px;",
+    "font-weight:700;cursor:pointer}",
     "@media (prefers-reduced-motion: reduce){",
     ".stk .stk-face{transition:none}",
     ".stk.is-hop svg{animation:none}}"
@@ -359,6 +374,305 @@
     return api;
   }
 
+  /* ---------- الماسكوت العايم ----------
+     كاراكتر واحد بيلف في الصفحة: بيتسحب بالصباع، وبيتحفظ مكانه، ويدوس عليه
+     يفتح فقاعة كلام. اسمه محفوظ على الجهاز والطالب يقدر يغيّره من الفقاعة. */
+
+  var STORE_KEY = "exams.mascot";
+  var DEFAULT_NAME = "شخبط";
+  var NAME_MAX = 16;
+  var EDGE = 10;        /* أقل مسافة بينه وبين حدود الشاشة */
+  var TAP_SLOP = 6;     /* أقل حركة تعتبر سحب مش دوس */
+  var BOTTOM_ROOM = 74; /* مساحة الفوتر في صفحة الامتحان */
+
+  function readStore() {
+    try {
+      var saved = JSON.parse(window.localStorage.getItem(STORE_KEY) || "null");
+      return saved && typeof saved === "object" ? saved : {};
+    } catch (e) {
+      return {};
+    }
+  }
+
+  function writeStore(patch) {
+    var all = readStore();
+    for (var k in patch) {
+      if (Object.prototype.hasOwnProperty.call(patch, k)) all[k] = patch[k];
+    }
+    try {
+      window.localStorage.setItem(STORE_KEY, JSON.stringify(all));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function cleanName(value) {
+    var text = String(value == null ? "" : value).replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
+    return text || DEFAULT_NAME;
+  }
+
+  function floating(options) {
+    options = options || {};
+    injectStyle();
+
+    var size = validSize(options.size);
+    var stored = readStore();
+    var name = cleanName(stored.name);
+
+    var face = create({ size: size, face: options.face || "normal" });
+
+    var wrap = document.createElement("button");
+    wrap.type = "button";
+    wrap.className = "mst";
+    wrap.style.width = size + "px";
+    wrap.style.height = size + "px";
+    wrap.appendChild(face.el);
+
+    var bubble = document.createElement("div");
+    bubble.className = "mst-bubble";
+    bubble.hidden = true;
+    bubble.setAttribute("role", "status");
+    bubble.setAttribute("aria-live", "polite");
+
+    var line = document.createElement("p");
+    line.className = "mst-line";
+    bubble.appendChild(line);
+
+    var rename = document.createElement("button");
+    rename.type = "button";
+    rename.className = "mst-rename";
+    rename.textContent = "غيّر الاسم";
+    bubble.appendChild(rename);
+
+    var form = document.createElement("form");
+    form.className = "mst-form";
+    form.hidden = true;
+    var input = document.createElement("input");
+    input.className = "mst-input";
+    input.type = "text";
+    input.maxLength = NAME_MAX;
+    input.setAttribute("aria-label", "اسم الماسكوت");
+    var save = document.createElement("button");
+    save.type = "submit";
+    save.textContent = "حفظ";
+    form.appendChild(input);
+    form.appendChild(save);
+    bubble.appendChild(form);
+
+    var pos = { x: null, y: null };
+    var dragging = false;
+    var moved = false;
+    var startX = 0;
+    var startY = 0;
+    var originX = 0;
+    var originY = 0;
+    var hideTimer = 0;
+
+    function bounds() {
+      var w = window.innerWidth || 360;
+      var h = window.innerHeight || 640;
+      return { maxX: Math.max(EDGE, w - size - EDGE), maxY: Math.max(EDGE, h - size - EDGE) };
+    }
+
+    function clampPos(x, y) {
+      var b = bounds();
+      return { x: Math.min(Math.max(EDGE, x), b.maxX), y: Math.min(Math.max(EDGE, y), b.maxY) };
+    }
+
+    function place(x, y) {
+      var next = clampPos(x, y);
+      pos.x = next.x;
+      pos.y = next.y;
+      wrap.style.left = pos.x + "px";
+      wrap.style.top = pos.y + "px";
+      if (!bubble.hidden) placeBubble();
+    }
+
+    /* الفقاعة جنب الماسكوت (يمين أو شمال) عشان ما تغطّيش الكارت اللي فوقه،
+       ولو مفيش مكان على الجناب بتروح فوقه أو تحته. */
+    function placeBubble() {
+      var rect = wrap.getBoundingClientRect();
+      var vw = window.innerWidth || 360;
+      var vh = window.innerHeight || 640;
+      var bw = bubble.offsetWidth || 200;
+      var bh = bubble.offsetHeight || 60;
+      var left = rect.right + 8;
+      if (left + bw > vw - EDGE) left = rect.left - bw - 8;
+      var top = rect.top + rect.height / 2 - bh / 2;
+      top = Math.min(Math.max(EDGE, top), Math.max(EDGE, vh - bh - EDGE));
+      if (left < EDGE || left + bw > vw - EDGE) {
+        left = rect.left + rect.width / 2 - bw / 2;
+        left = Math.min(Math.max(EDGE, left), Math.max(EDGE, vw - bw - EDGE));
+        top = rect.top - bh - 8;
+        if (top < EDGE) top = rect.bottom + 8;
+      }
+      bubble.style.left = Math.round(left) + "px";
+      bubble.style.top = Math.round(top) + "px";
+    }
+
+    function label() {
+      wrap.setAttribute("aria-label", name + " — مساعدك في الموقع. دوس تفتح الكلام");
+    }
+
+    function greet() {
+      line.textContent = "أهلاً أنا " + name + "، مساعدك هنا";
+    }
+
+    function show() {
+      if (!line.textContent) greet();
+      bubble.hidden = false;
+      placeBubble();
+    }
+
+    function hide() {
+      bubble.hidden = true;
+      form.hidden = true;
+    }
+
+    function toggle() {
+      if (bubble.hidden) show();
+      else hide();
+    }
+
+    function saveName(value) {
+      name = cleanName(value);
+      writeStore({ name: name });
+      label();
+      line.textContent = "تمام، اسمي " + name;
+      form.hidden = true;
+      placeBubble();
+    }
+
+    wrap.addEventListener("pointerdown", function (event) {
+      if (event.button != null && event.button !== 0) return;
+      dragging = true;
+      moved = false;
+      startX = event.clientX;
+      startY = event.clientY;
+      originX = pos.x;
+      originY = pos.y;
+      if (wrap.setPointerCapture) {
+        try { wrap.setPointerCapture(event.pointerId); } catch (e) {}
+      }
+    });
+
+    wrap.addEventListener("pointermove", function (event) {
+      if (!dragging) return;
+      var dx = event.clientX - startX;
+      var dy = event.clientY - startY;
+      if (!moved && Math.abs(dx) + Math.abs(dy) > TAP_SLOP) moved = true;
+      if (!moved) return;
+      if (event.cancelable) event.preventDefault();
+      place(originX + dx, originY + dy);
+    });
+
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      if (moved) {
+        writeStore({ x: pos.x, y: pos.y });
+      } else {
+        toggle();
+      }
+      moved = false;
+    }
+
+    wrap.addEventListener("pointerup", endDrag);
+    wrap.addEventListener("pointercancel", function () {
+      dragging = false;
+      moved = false;
+    });
+
+    wrap.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " " || event.key === "Spacebar") {
+        event.preventDefault();
+        toggle();
+      } else if (event.key === "Escape") {
+        hide();
+      }
+    });
+
+    rename.addEventListener("click", function () {
+      form.hidden = false;
+      input.value = name;
+      try { input.focus(); input.select(); } catch (e) {}
+      placeBubble();
+    });
+
+    form.addEventListener("submit", function (event) {
+      event.preventDefault();
+      saveName(input.value);
+    });
+
+    document.addEventListener("pointerdown", function (event) {
+      if (bubble.hidden) return;
+      if (wrap.contains(event.target) || bubble.contains(event.target)) return;
+      hide();
+    });
+
+    window.addEventListener("resize", function () {
+      place(pos.x == null ? EDGE : pos.x, pos.y == null ? defaultY() : pos.y);
+    });
+
+    function defaultY() {
+      var h = window.innerHeight || 640;
+      return h - size - EDGE - BOTTOM_ROOM;
+    }
+
+    function startPos() {
+      var x = typeof stored.x === "number" ? stored.x : EDGE;
+      var y = typeof stored.y === "number" ? stored.y : defaultY();
+      place(x, y);
+    }
+
+    label();
+    startPos();
+    (document.body || document.documentElement).appendChild(wrap);
+    (document.body || document.documentElement).appendChild(bubble);
+
+    var api = {
+      el: wrap,
+      bubble: bubble,
+      name: function () { return name; },
+      setName: function (value) { saveName(value); return api; },
+      setFace: function (faceName) { face.set(faceName); return api; },
+      getFace: function () { return face.get(); },
+      /* سطر في الفقاعة. ms = 0 يعني يفضل لحد ما الطالب يقفلها. */
+      say: function (text, opts) {
+        opts = opts || {};
+        if (opts.face) face.set(opts.face);
+        if (text) line.textContent = String(text);
+        if (hideTimer) { window.clearTimeout(hideTimer); hideTimer = 0; }
+        show();
+        if (opts.ms) {
+          hideTimer = window.setTimeout(function () {
+            hideTimer = 0;
+            hide();
+          }, opts.ms);
+        }
+        return api;
+      },
+      greet: function () { greet(); show(); return api; },
+      open: function () { show(); return api; },
+      close: function () { hide(); return api; },
+      celebrate: function () { face.celebrate(); return api; },
+      show: function () { wrap.hidden = false; return api; },
+      hide: function () { hide(); wrap.hidden = true; return api; },
+      sleep: function () { face.sleep(); return api; },
+      wake: function () { face.wake(); return api; },
+      destroy: function () {
+        if (hideTimer) window.clearTimeout(hideTimer);
+        face.destroy();
+        if (wrap.parentNode) wrap.parentNode.removeChild(wrap);
+        if (bubble.parentNode) bubble.parentNode.removeChild(bubble);
+        return api;
+      }
+    };
+
+    return api;
+  }
+
   var say = {};
   for (var key in SAY) {
     if (Object.prototype.hasOwnProperty.call(SAY, key)) say[key] = SAY[key];
@@ -369,6 +683,7 @@
     SAY: say,
     isFace: isFace,
     resultMessage: resultMessage,
-    create: create
+    create: create,
+    floating: floating
   };
 })(window, document);

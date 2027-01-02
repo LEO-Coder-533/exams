@@ -20,6 +20,7 @@
   var sheetEl = document.getElementById("sheet");
   var sheetBody = document.getElementById("sheet-body");
   var sheetMascot = null;   /* وش الماسكوت في كارت المراجعة — واحد بس في المرة */
+  var floatMascot = null;   /* الماسكوت العايم اللي بيلف في الصفحة */
 
   /* الحركة والهزّة من motion.js. البديل ده بيخلي الصفحة تشتغل عادي لو الملف ماحملش. */
   var motion = window.motion || {
@@ -813,6 +814,7 @@
      ويرجع التركيز لمكانه. أي نداء تاني وهو بيتقفل بيتجاهل. */
   function closeSheet() {
     if (sheetEl.hidden) return;
+    if (floatMascot) floatMascot.show();
     motion.closeSheet(sheetEl, function () {
       document.body.classList.remove("locked");
       if (pageEl.inert !== undefined) pageEl.inert = false;
@@ -1336,6 +1338,7 @@
   }
 
   function openWrongSheet(attempt) {
+    if (floatMascot) floatMascot.hide();
     if (sheetMascot) { sheetMascot.destroy(); sheetMascot = null; }
     sheetBody.innerHTML = "";
     sheetBody.classList.remove("has-scroll");
@@ -1528,6 +1531,9 @@
   /* أي محاولة اتسلمت والنت كان مقطوع بتتبعت لوحدها. */
   flushQueue();
   window.addEventListener("online", flushQueue);
+
+  /* الماسكوت العايم: بيظهر مع الصفحة، ومكانه واسمه محفوظين على الجهاز. */
+  if (window.Stickman) floatMascot = Stickman.floating({ size: 56 });
 
   /* الرسم خلص — نشيل بلوكات التحميل (لو كانت ظهرت). */
   if (window.__skeletonDone) window.__skeletonDone();
