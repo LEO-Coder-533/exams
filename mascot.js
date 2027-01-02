@@ -26,7 +26,7 @@
 
   if (window.Stickman) return;
 
-  var FACES = ["normal", "happy", "sleepy", "surprised"];
+  var FACES = ["normal", "happy", "sleepy", "surprised", "focus"];
   var STYLE_ID = "stickman-style";
   var STYLE_OWNER = "stickman";
   var SLEEP_RESTORE_MS = 700; /* بيصحى بعد ما الطالب يرجع بكام مللي */
@@ -51,7 +51,26 @@
     ".stk[data-face=\"normal\"] .stk-face[data-name=\"normal\"],",
     ".stk[data-face=\"happy\"] .stk-face[data-name=\"happy\"],",
     ".stk[data-face=\"sleepy\"] .stk-face[data-name=\"sleepy\"],",
-    ".stk[data-face=\"surprised\"] .stk-face[data-name=\"surprised\"]{opacity:1}",
+    ".stk[data-face=\"surprised\"] .stk-face[data-name=\"surprised\"],",
+    ".stk[data-face=\"focus\"] .stk-face[data-name=\"focus\"]{opacity:1}",
+    /* الرمشة: العين تختفي وطبقة العين المقفولة تظهر */
+    ".stk .stk-eyes{transition:opacity .06s linear}",
+    ".stk .stk-blink{opacity:0;transition:opacity .06s linear}",
+    ".stk.is-blink .stk-eyes{opacity:0}",
+    ".stk.is-blink .stk-blink{opacity:1}",
+    /* نطة الدخول ٢ بكسل */
+    ".stk.is-nod svg{animation:stk-nod .26s ease-out both}",
+    "@keyframes stk-nod{0%{transform:rotate(-2deg) translateY(0)}",
+    "50%{transform:rotate(-2deg) translateY(2px)}",
+    "100%{transform:rotate(-2deg) translateY(0)}}",
+    /* ميل الراس لما الطالب يغيّر إجابته */
+    ".stk.is-tilt svg{animation:stk-tilt .9s ease-in-out both}",
+    "@keyframes stk-tilt{0%,100%{transform:rotate(-2deg)}",
+    "35%,65%{transform:rotate(3deg)}}",
+    /* نظرة المؤقت في آخر ١٠ ثواني */
+    ".stk.is-glance svg{animation:stk-glance .7s ease-in-out both}",
+    "@keyframes stk-glance{0%,100%{transform:rotate(-2deg) translateX(0)}",
+    "40%,60%{transform:rotate(-2deg) translateX(-1px)}}",
     /* نقزة الاحتفال */
     ".stk.is-hop svg{animation:stk-hop " + (HOP_MS / 1000) + "s cubic-bezier(.3,.9,.4,1) both}",
     "@keyframes stk-hop{0%{transform:rotate(-2deg) translateY(0) scale(1)}",
@@ -93,7 +112,9 @@
     "font-weight:700;cursor:pointer}",
     "@media (prefers-reduced-motion: reduce){",
     ".stk .stk-face{transition:none}",
-    ".stk.is-hop svg{animation:none}}"
+    ".stk .stk-eyes,.stk .stk-blink{transition:none}",
+    ".stk.is-hop svg,.stk.is-nod svg,.stk.is-tilt svg,",
+    ".stk.is-glance svg{animation:none}}"
   ].join("");
 
   function injectStyle() {
@@ -123,30 +144,47 @@
     '<path class="stk-line" d="M24.3 37.8c1.4 2.4 2.5 4.6 3.4 7.1"/>' +
     "</g>";
 
+  /* كل وش مقسوم نصين: عين (stk-eyes) وبق (stk-mouth)، عشان الرمشة تقفل
+     العين لوحدها من غير ما تلمس البق. */
+  function face(name, eyes, mouth) {
+    return (
+      '<g class="stk-face" data-name="' + name + '">' +
+      '<g class="stk-eyes">' + eyes + "</g>" +
+      '<g class="stk-mouth">' + mouth + "</g>" +
+      "</g>"
+    );
+  }
+
   var FACES_SVG =
     /* عادي: عينين نقط، وبق خط صغير مايل */
-    '<g class="stk-face" data-name="normal">' +
-    '<circle class="stk-dot" cx="20.3" cy="14.6" r="1.3"/>' +
-    '<circle class="stk-dot" cx="27.7" cy="14.5" r="1.3"/>' +
-    '<path class="stk-line thin" d="M21.5 19.3c1.6.9 3.4.9 5-.1"/>' +
-    "</g>" +
+    face("normal",
+      '<circle class="stk-dot" cx="20.3" cy="14.6" r="1.3"/>' +
+      '<circle class="stk-dot" cx="27.7" cy="14.5" r="1.3"/>',
+      '<path class="stk-line thin" d="M21.5 19.3c1.6.9 3.4.9 5-.1"/>') +
     /* فرحان: عينين مقفولين لفوق، وبق ضحكة كبيرة */
-    '<g class="stk-face" data-name="happy">' +
-    '<path class="stk-line thin" d="M18.6 15.3c.5-1.2 1.3-1.8 2.2-1.8.9 0 1.7.6 2.1 1.6"/>' +
-    '<path class="stk-line thin" d="M25.7 15.2c.5-1.2 1.3-1.8 2.2-1.8.9 0 1.7.6 2.1 1.6"/>' +
-    '<path class="stk-line thin" d="M19.9 18.6c1.3 2.5 6.9 2.6 8.2.1"/>' +
-    "</g>" +
+    face("happy",
+      '<path class="stk-line thin" d="M18.6 15.3c.5-1.2 1.3-1.8 2.2-1.8.9 0 1.7.6 2.1 1.6"/>' +
+      '<path class="stk-line thin" d="M25.7 15.2c.5-1.2 1.3-1.8 2.2-1.8.9 0 1.7.6 2.1 1.6"/>',
+      '<path class="stk-line thin" d="M19.9 18.6c1.3 2.5 6.9 2.6 8.2.1"/>') +
     /* نعسان: عينين مقفولين لتحت، وبق مفتوح شوية */
-    '<g class="stk-face" data-name="sleepy">' +
-    '<path class="stk-line thin" d="M18.8 14.5c.9 1 2.3 1 3.2.1"/>' +
-    '<path class="stk-line thin" d="M25.9 14.4c.9 1 2.3 1 3.2.1"/>' +
-    '<ellipse class="stk-line thin" cx="24" cy="19.6" rx="1.5" ry="1.8"/>' +
-    "</g>" +
+    face("sleepy",
+      '<path class="stk-line thin" d="M18.8 14.5c.9 1 2.3 1 3.2.1"/>' +
+      '<path class="stk-line thin" d="M25.9 14.4c.9 1 2.3 1 3.2.1"/>',
+      '<ellipse class="stk-line thin" cx="24" cy="19.6" rx="1.5" ry="1.8"/>') +
     /* مستغرب: عينين مفتوحين، وبق دايرة صغيرة */
-    '<g class="stk-face" data-name="surprised">' +
-    '<circle class="stk-line thin" cx="20.3" cy="14.4" r="1.8"/>' +
-    '<circle class="stk-line thin" cx="27.7" cy="14.3" r="1.8"/>' +
-    '<ellipse class="stk-line thin" cx="24" cy="19.9" rx="1.5" ry="2"/>' +
+    face("surprised",
+      '<circle class="stk-line thin" cx="20.3" cy="14.4" r="1.8"/>' +
+      '<circle class="stk-line thin" cx="27.7" cy="14.3" r="1.8"/>',
+      '<ellipse class="stk-line thin" cx="24" cy="19.9" rx="1.5" ry="2"/>') +
+    /* مركّز: عينين مضيّقين وبق مستقيم — وش الطالب وهو شغال في الامتحان */
+    face("focus",
+      '<path class="stk-line thin" d="M18.9 14.9h3"/>' +
+      '<path class="stk-line thin" d="M26 14.8h3"/>',
+      '<path class="stk-line thin" d="M21.8 19.6h4.4"/>') +
+    /* طبقة الرمشة: عين مقفولة بخط أفقي، بتظهر لحظة الرمش بس */
+    '<g class="stk-blink" aria-hidden="true">' +
+    '<path class="stk-line thin" d="M18.9 14.7h3"/>' +
+    '<path class="stk-line thin" d="M26 14.6h3"/>' +
     "</g>";
 
   function markup() {
@@ -298,6 +336,7 @@
     var desired = isFace(options.face) ? options.face : "normal";
     var shown = null;
     var hopTimer = 0;
+    var blinkTimer = 0;
     var dead = false;
 
     function paint(face) {
@@ -337,6 +376,48 @@
         paint(desired);
         return api;
       },
+      /* حركة قصيرة واحدة على الوش (كلاس في CSS + وقت بالمللي). */
+      play: function (cls, ms) {
+        if (dead || reducedMotion() || !el.classList) return api;
+        el.classList.remove(cls);
+        void el.offsetWidth;
+        el.classList.add(cls);
+        window.setTimeout(function () { el.classList.remove(cls); }, ms);
+        return api;
+      },
+      /* نطة الدخول: ٢ بكسل مرة واحدة. */
+      nod: function () {
+        return api.play("is-nod", 280);
+      },
+      /* ميل الراس لما الطالب يغيّر إجابته. */
+      tilt: function () {
+        return api.play("is-tilt", HOP_MS + 300);
+      },
+      /* نظرة على الجنب في آخر ١٠ ثواني. */
+      glance: function () {
+        return api.play("is-glance", 720);
+      },
+      /* رمشة واحدة: العين تقفل ~١٢٠ مللي. */
+      blink: function () {
+        if (dead || reducedMotion() || !el.classList) return api;
+        el.classList.add("is-blink");
+        window.setTimeout(function () { el.classList.remove("is-blink"); }, 120);
+        return api;
+      },
+      /* رمشة كل فترة (٥ ثواني مثلًا). */
+      startBlink: function (everyMs) {
+        if (dead || reducedMotion()) return api;
+        api.stopBlink();
+        blinkTimer = window.setInterval(function () { api.blink(); }, everyMs || 5000);
+        return api;
+      },
+      stopBlink: function () {
+        if (blinkTimer) {
+          window.clearInterval(blinkTimer);
+          blinkTimer = 0;
+        }
+        return api;
+      },
       /* نقزة احتفال صغيرة. لو الجهاز طالب تقليل حركة، مفيش نقزة. */
       celebrate: function () {
         if (dead || document.hidden || reducedMotion() || !el.classList) return api;
@@ -363,6 +444,10 @@
           window.clearTimeout(hopTimer);
           hopTimer = 0;
         }
+        if (blinkTimer) {
+          window.clearInterval(blinkTimer);
+          blinkTimer = 0;
+        }
         var i = live.indexOf(api);
         if (i > -1) live.splice(i, 1);
         if (el.parentNode) el.parentNode.removeChild(el);
@@ -379,7 +464,7 @@
      يفتح فقاعة كلام. اسمه محفوظ على الجهاز والطالب يقدر يغيّره من الفقاعة. */
 
   var STORE_KEY = "exams.mascot";
-  var DEFAULT_NAME = "شخبط";
+  var DEFAULT_NAME = "زكي";
   var NAME_MAX = 16;
   var EDGE = 10;        /* أقل مسافة بينه وبين حدود الشاشة */
   var TAP_SLOP = 6;     /* أقل حركة تعتبر سحب مش دوس */
@@ -638,6 +723,12 @@
       setName: function (value) { saveName(value); return api; },
       setFace: function (faceName) { face.set(faceName); return api; },
       getFace: function () { return face.get(); },
+      nod: function () { face.nod(); return api; },
+      tilt: function () { face.tilt(); return api; },
+      glance: function () { face.glance(); return api; },
+      blink: function () { face.blink(); return api; },
+      startBlink: function (ms) { face.startBlink(ms); return api; },
+      stopBlink: function () { face.stopBlink(); return api; },
       /* سطر في الفقاعة. ms = 0 يعني يفضل لحد ما الطالب يقفلها. */
       say: function (text, opts) {
         opts = opts || {};

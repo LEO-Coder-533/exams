@@ -21,6 +21,7 @@
   var sheetBody = document.getElementById("sheet-body");
   var sheetMascot = null;   /* وش الماسكوت في كارت المراجعة — واحد بس في المرة */
   var floatMascot = null;   /* الماسكوت العايم اللي بيلف في الصفحة */
+  var reviewScrollTimer = 0;
 
   /* الحركة والهزّة من motion.js. البديل ده بيخلي الصفحة تشتغل عادي لو الملف ماحملش. */
   var motion = window.motion || {
@@ -1475,6 +1476,19 @@
         wrap.appendChild(item);
       });
       var scroller = el("div", "sheet-scroll");
+      /* Review Companion: وهو بيسكرول في غلطه الوش يبقى مستغرب، وبعد ٢٥٠ مللي
+         من الوقوف يرجع عادي. */
+      if (sheetMascot) {
+        sheetMascot.startBlink(5000);
+        scroller.addEventListener("scroll", function () {
+          sheetMascot.set("surprised");
+          if (reviewScrollTimer) window.clearTimeout(reviewScrollTimer);
+          reviewScrollTimer = window.setTimeout(function () {
+            reviewScrollTimer = 0;
+            if (sheetMascot) sheetMascot.set("normal");
+          }, 250);
+        }, { passive: true });
+      }
       scroller.appendChild(wrap);
       sheetBody.appendChild(scroller);
       sheetBody.classList.add("has-scroll");
@@ -1533,7 +1547,12 @@
   window.addEventListener("online", flushQueue);
 
   /* الماسكوت العايم: بيظهر مع الصفحة، ومكانه واسمه محفوظين على الجهاز. */
-  if (window.Stickman) floatMascot = Stickman.floating({ size: 56 });
+  if (window.Stickman) {
+    floatMascot = Stickman.floating({ size: 56 });
+    /* Quiet Entry Nod + Idle Blink (في صندوق النتايج بس، مش في الامتحان). */
+    floatMascot.nod();
+    floatMascot.startBlink(5000);
+  }
 
   /* الرسم خلص — نشيل بلوكات التحميل (لو كانت ظهرت). */
   if (window.__skeletonDone) window.__skeletonDone();

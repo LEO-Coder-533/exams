@@ -81,6 +81,7 @@
  var currentSubmit = null;   /* طلب التسليم الأخير، عشان الإعادة لو النت قطع */
  var mascotFloat = null;     /* الماسكوت العايم اللي بيلف في الصفحة */
  var sayPriority = 0;        /* أولوية آخر سطر اتقال */
+ var glanced = false;       /* نظرة المؤقت في آخر ١٠ ثواني — مرة واحدة */
  var examActive = false;     /* الطالب في الأسئلة دلوقتي (مش على النتيجة) */
  var returnTimer = 0;        /* مؤقت رسالة «رجعت؟» — واحد بس */
  var encouraged = false;     /* اطمنّاه عند ٨٠٪ — مرة واحدة في المحاولة */
@@ -533,6 +534,14 @@ function richText(node, value) {
  timerEl.classList.toggle("is-warn", left <= WARN_MS && left > LOW_MS);
  timerEl.classList.toggle("is-low", left <= LOW_MS);
  timerEl.setAttribute("title", "الوقت الباقي " + arDigits(text));
+ /* Restrained 10-Second Glance: أول ما يفضل ١٠ ثواني، نظرة على الجنب مرة واحدة. */
+ if (!glanced && left <= 10000 && left > 0) {
+ glanced = true;
+ if (mascotFloat) {
+ mascotFloat.glance();
+ mascotFloat.setFace("focus");
+ }
+ }
  if (left <= 0) {
  stopTimer();
  openTimeUpSheet();
@@ -574,7 +583,15 @@ function richText(node, value) {
     مكانه واسمه محفوظين على الجهاز جوه mascot.js. */
  function buildMascot() {
  if (mascotFloat || !window.Stickman) return;
- mascotFloat = Stickman.floating({ size: 56 });
+ mascotFloat = Stickman.floating({ size: 56, face: "focus" });
+ /* Quiet Entry Nod: نطة ٢ بكسل مرة واحدة أول ما الصفحة تفتح، وبعدها يثبت
+    على وش «مركّز» طول ما الطالب بيحل. */
+ mascotFloat.nod();
+ }
+
+ /* وش الطالب وهو شغال: مركّز. أي رسالة مؤقتة بترجّعه ليه بعد ما تخلص. */
+ function mascotRestFace() {
+ if (mascotFloat) mascotFloat.setFace("focus");
  }
 
  /* حالة «الطالب في الأسئلة» في مكان واحد: هي اللي بتسمح برسالة «رجعت؟». */
@@ -598,8 +615,25 @@ function richText(node, value) {
  sayPriority = priority;
  mascotFloat.say(text, { face: face || null, ms: ms || 0 });
  if (ms) {
- window.setTimeout(function () { sayPriority = 0; }, ms);
+ window.setTimeout(function () {
+ sayPriority = 0;
+ if (mascotFloat && mascotFloat.getFace() !== "sleepy") mascotRestFace();
+ }, ms);
  }
+ }
+
+ /* الطالب غيّر إجابة اختارها: ميل راس ونظرة مستغربة، مرتين بحد أقصى للسؤال. */
+ var changeTakes = {};
+ function answerChanged(q) {
+ if (!mascotFloat) return;
+ var n = changeTakes[q.n] || 0;
+ if (n >= 2) return;
+ changeTakes[q.n] = n + 1;
+ mascotFloat.setFace("surprised");
+ mascotFloat.tilt();
+ window.setTimeout(function () {
+ if (mascotFloat && mascotFloat.getFace() === "surprised") mascotRestFace();
+ }, 900);
  }
 
  /* تشجيع عند ٨٠٪ من الأسئلة: مرة واحدة في المحاولة، وأول ما يعدّي الحد.
@@ -837,6 +871,9 @@ function richText(node, value) {
  input.checked = answers[q.n] === i;
  if (input.checked) label.classList.add("sel");
  input.addEventListener("change", function () {
+ /* Answer-Change Double-Take: لو الطالب بيغيّر إجابة كان مختارها، الماسكوت
+    يبصله مستغرب ويميل راسه ٠.٩ ثانية — بحد أقصى مرتين في السؤال. */
+ var wasAnswered = answers[q.n] != null && answers[q.n] !== i;
  answers[q.n] = i;
  motion.haptic(10);
  var labels = group.querySelectorAll(".opt");
@@ -848,6 +885,7 @@ function richText(node, value) {
  paintHud();
  paintMap();
  encourageIfDue();
+ if (wasAnswered) answerChanged(q);
  });
  label.appendChild(input);
  label.appendChild(el("span", "mark", MARKS[i] || String(i + 1)));
