@@ -348,16 +348,37 @@ function richText(node, value) {
  }
  }
 
- /* المحاولة لازم تكون بنفس المعرّف والامتحان والطالب. */
+ /* المحاولة لازم تكون بنفس المعرّف والامتحان والطالب.
+    سجل الموقع (اللي بيتكتب أول ما الطالب يبدأ) ممكن يكون من غير معرّف طالب،
+    فبنعتبره نفس المحاولة وبنكمّله بدل ما نكتب سجل تاني لنفس المعرّف. */
+ function sameAttempt(row) {
+ if (!row || !attemptId) return false;
+ if (row.id !== attemptId) return false;
+ if (row.examId !== examId) return false;
+ return !row.studentId || row.studentId === studentId;
+ }
+
+ /* بيكمّل معرّف الطالب في سجل ناقص، عشان مايتكررش. */
+ function adoptAttempt(row) {
+ if (!row || row.studentId) return;
+ row.studentId = studentId;
+ if (!row.name && identity) row.name = identity.name;
+ var list = readAttempts();
+ for (var i = 0; i < list.length; i++) {
+ if (!list[i] || list[i].id !== row.id) continue;
+ if (list[i].examId !== examId) continue;
+ if (!list[i].studentId) list[i].studentId = studentId;
+ }
+ writeAttempts(list);
+ }
+
  function findAttempt() {
  if (!attemptId) return null;
  var list = readAttempts();
  for (var i = list.length - 1; i >= 0; i--) {
  var entry = list[i];
- if (!entry || entry.id !== attemptId) continue;
- /* المطابقة صارمة: سجل ناقص بيانات الهوية مش بيتعامل كمحاولة لنفس الطالب. */
- if (entry.examId !== examId) continue;
- if (entry.studentId !== studentId) continue;
+ if (!sameAttempt(entry)) continue;
+ adoptAttempt(entry);
  return entry;
  }
  return null;
@@ -366,9 +387,8 @@ function richText(node, value) {
  function updateAttempt(patch) {
  var list = readAttempts();
  for (var i = list.length - 1; i >= 0; i--) {
- if (!list[i] || list[i].id !== attemptId) continue;
- if (list[i].examId !== examId) continue;
- if (list[i].studentId !== studentId) continue;
+ if (!sameAttempt(list[i])) continue;
+ if (!list[i].studentId) list[i].studentId = studentId;
  for (var key in patch) {
  if (Object.prototype.hasOwnProperty.call(patch, key)) list[i][key] = patch[key];
  }
@@ -1293,14 +1313,12 @@ function richText(node, value) {
  var list = readAttempts();
  var entry = null;
  for (var i = list.length - 1; i >= 0; i--) {
- var row = list[i];
- if (!row || row.id !== attemptId) continue;
- if (row.examId !== examId) continue;
- if (row.studentId !== studentId) continue;
- entry = row;
+ if (!sameAttempt(list[i])) continue;
+ entry = list[i];
  break;
  }
  var now = new Date().toISOString();
+ if (entry && !entry.studentId) entry.studentId = studentId;
  if (!entry) {
  entry = {
  id: attemptId,

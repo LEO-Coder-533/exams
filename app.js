@@ -256,10 +256,59 @@
 
   /* ---------- attempts (صندوق النتايج) ---------- */
 
+  /* محاولة واحدة ممكن يكون ليها سجلين: سجل الموقع اللي بيتكتب أول ما الطالب
+     يبدأ (من غير إجابات)، وسجل صفحة الامتحان اللي فيه الإجابات والمراجعة.
+     الاتنين بنفس معرّف المحاولة، فبنجمعهم في سجل واحد بدل ما يطلعوا كرتين في
+     الصندوق، وواحدة منهم تقول «ماسبتش إجابة» على كل سؤال.
+     بترجّع قائمة جديدة لو حصل دمج، أو null لو مفيش حاجة اتغيرت. */
+  function mergeDuplicateAttempts(list) {
+    var out = [];
+    var byId = {};
+    var merged = false;
+    for (var i = 0; i < list.length; i++) {
+      var row = list[i];
+      if (!row || typeof row !== "object") { merged = true; continue; }
+      var id = row.id ? String(row.id) : "";
+      var first = id ? byId[id] : null;
+      if (!first) {
+        if (id) byId[id] = row;
+        out.push(row);
+        continue;
+      }
+      merged = true;
+      /* الإجابات والمراجعة والدرجة بتاخد من السجل اللي فيهم. */
+      if (!first.answers && row.answers) first.answers = row.answers;
+      if (!first.submit && row.submit) first.submit = row.submit;
+      if (!first.review && row.review) first.review = row.review;
+      if (!first.writtenReview && row.writtenReview) first.writtenReview = row.writtenReview;
+      if (first.score == null && row.score != null) first.score = row.score;
+      if (first.total == null && row.total != null) first.total = row.total;
+      if (!first.wrong && row.wrong) first.wrong = row.wrong;
+      if (!first.studentId && row.studentId) first.studentId = row.studentId;
+      if (!first.name && row.name) first.name = row.name;
+      if (!first.title && row.title) first.title = row.title;
+      if (!first.seenAt && row.seenAt) first.seenAt = row.seenAt;
+      if (!first.sentAt && row.sentAt) first.sentAt = row.sentAt;
+      if (!first.submittedAt && row.submittedAt) first.submittedAt = row.submittedAt;
+      if (first.sendState !== "sent" && row.sendState === "sent") first.sendState = "sent";
+      /* أقدم بداية وأحدث تسليم، عشان وقت الكارت يبقى صح. */
+      if (row.startedAt && (!first.startedAt || String(row.startedAt) < String(first.startedAt))) {
+        first.startedAt = row.startedAt;
+      }
+    }
+    return merged ? out : null;
+  }
+
   function readAttempts() {
     try {
       var list = JSON.parse(localStorage.getItem(ATTEMPTS_KEY) || "[]");
-      return Array.isArray(list) ? list : [];
+      if (!Array.isArray(list)) return [];
+      var merged = mergeDuplicateAttempts(list);
+      if (merged) {
+        writeAttempts(merged);
+        return merged;
+      }
+      return list;
     } catch (e) {
       return [];
     }
@@ -308,6 +357,9 @@
         score: null,
         total: null,
         seenAt: null,
+        /* معرّف الطالب لازم يتسجل هنا: صفحة الامتحان بتطابق المحاولة بيه،
+           ومن غيره كانت بتفتكر إن السجل ده مش للطالب وتكتب سجل تاني. */
+        studentId: identity ? identity.studentId : "",
         name: identity ? identity.name : ""
       });
     }
@@ -1405,7 +1457,11 @@
         var mine = attempt.answers && attempt.answers[num] != null ? String(attempt.answers[num]) : "";
         /* السيرفر بيرجّع نص الاختيار اللي الطالب اختاره، وده أدق من العلامة لوحدها. */
         if (fromServer && fromServer.picked) mine = String(fromServer.picked);
-        item.appendChild(lineWith("wrong-mine", "إجابتك: ", mine ? optionText(question, mine) : "ماسبتش إجابة"));
+        /* «ماسبتش إجابة» بنقولها بس لما نبقى عارفين إنه ماجاوبش فعلًا (السيرفر
+           قال كده). لو إجابته مش محفوظة عندنا أصلًا، مانخترعش كلام عنه. */
+        if (mine || (fromServer && fromServer.unanswered)) {
+          item.appendChild(lineWith("wrong-mine", "إجابتك: ", mine ? optionText(question, mine) : "ماسبتش إجابة"));
+        }
         /* سؤال الطالب ماسابش عليه إجابة: السيرفر مش بيرجّع الإجابة الصح (حماية
            من استخراج المفتاح)، فبنقول كده بدل سطر فاضي. */
         if (question && question.answer) {
